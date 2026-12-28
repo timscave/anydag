@@ -131,7 +131,7 @@
 
 /* The editor: the same steps, through BlockNote's own `--level` for a heading. */
 .dag-note-view .dag-blocks .bn-editor { font-size: var(--chrome-note-text); }
-.dag-note-view .dag-blocks [data-content-type="heading"][data-level="1"] { --level: var(--chrome-note-h1); }
+.dag-note-view .dag-blocks [data-content-type="heading"]:not([data-level]) { --level: var(--chrome-note-h1); }
 .dag-note-view .dag-blocks [data-content-type="heading"][data-level="2"] { --level: var(--chrome-note-h2); }
 .dag-note-view .dag-blocks [data-content-type="heading"][data-level="3"] { --level: var(--chrome-note-h3); }
 .dag-note-view .dag-blocks [data-content-type="heading"][data-level="4"],

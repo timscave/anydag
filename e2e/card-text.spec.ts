@@ -76,6 +76,21 @@ test("a one-line card is typed in at its own height, clear of the handles under 
   await expect.poll(read).toContain("New note\n\nand a second line\n");
 });
 
+for (const level of [1, 2, 3]) {
+  test(`a card that starts with a level-${level} heading is typed in at its own height and size`, { tag: "@J-CANVAS" }, async ({
+    page,
+  }) => {
+    const TITLED = `\`\`\`md {#one x=0 y=0}\n${"#".repeat(level)} A title\n\`\`\`\n`;
+    fs.writeFileSync(file, TITLED);
+    await openText(page, "one");
+    const size = (sel: string) => page.locator(sel).evaluate((el) => getComputedStyle(el).fontSize);
+    expect(await size(`[data-dag-card-text="one"] h${level}`)).toBe(await size(`[data-dag-item="one"] .dag-md h${level}`));
+    const card = await heightOf(page, '[data-dag-item="one"] .dag-item__body');
+    expect(Math.abs((await heightOf(page, '[data-dag-card-text="one"]')) - card)).toBeLessThanOrEqual(2);
+    expect(read()).toBe(TITLED);
+  });
+}
+
 test("a card that ends in a list has no empty strip under it", { tag: "@J-CANVAS" }, async ({ page }) => {
   await openText(page, "list");
   await expect(boxOf(page, "list").locator(".bn-trailing-block")).toBeHidden();

@@ -294,6 +294,11 @@
 /* BlockNote stands every block 3px clear of the next; the first has nothing above it and the last
    nothing below, and the card draws no such room. */
 .dag-card-text .bn-editor > .bn-block-group { margin-block: -3px; }
+/* BlockNote pads a heading from above, and the card draws nothing above the one it starts with. Further
+   down the padding stands in for the card's own gap, so it stays. And a level-1 heading has its own
+   leading on the card (`markdown.css`). With either, the box was taller than the card (#1251). */
+.dag-card-text .bn-editor > .bn-block-group > .bn-block-outer:first-child > .bn-block > .bn-block-content[data-content-type="heading"] { padding-top: 0; }
+.dag-card-text .dag-blocks [data-content-type="heading"]:not([data-level]) { line-height: 1.2; }
 /* The card's `align=`, over the blocks the card moves (`markdown.css`). In CSS and never as BlockNote's
    own alignment, which is a property of a block and would have nowhere to go in the Markdown. */
 .dag-card-text:is([data-dag-align="center"], [data-dag-align="right"])
