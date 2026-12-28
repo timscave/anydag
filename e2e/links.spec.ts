@@ -344,6 +344,10 @@ test("a double-click on a link writes a text card in its middle, in one undo", a
   await page.mouse.dblclick(at.x, at.y);
 
   await expect(writing(page)).toBeFocused();
+  /* The box stands on the middle of the line while it is typed in, as the card will (#1246). */
+  const box = await middle(page, "[data-dag-card-text]");
+  expect(Math.abs(box.x - at.x)).toBeLessThan(3);
+  expect(Math.abs(box.y - at.y)).toBeLessThan(3);
   await page.keyboard.type("## Why");
   await page.keyboard.press("Enter");
   await page.keyboard.type("- one");
