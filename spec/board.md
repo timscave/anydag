@@ -150,10 +150,11 @@ These are checked on every fence of a known type. Loose prose has none.
 | `frame` | `none` or `full` | `EB_BAD_FRAME`, dropped |
 | `layout` | `fixed` | `EB_BAD_LAYOUT`, dropped |
 | `hue` | one of `indigo teal coral spruce ochre violet magenta moss crimson bronze` | `WB_BAD_HUE` (warning), dropped |
+| `align` | `left`, `center` or `right`: where an `md` card's text stands. Absent means the left, and no other kind of item draws it. | `WB_BAD_ALIGN` (warning) at the value's column, dropped |
 | `as` | one of the fourteen diagram types | `WB_BAD_AS` (warning), dropped |
 | `note`, `hidden` | true when written as a bare flag | — |
 
-`note` is also true for every `note` fence. Cases: `bad-values`, `note-and-flags`. What the
+`note` is also true for every `note` fence. Cases: `bad-values`, `note-and-flags`, `card-align`. What the
 values *do* when drawn (a frame, wrapping, a fixed layout) is the app's business and outside this
 spec. A reader must report them as listed.
 
@@ -231,6 +232,7 @@ link that is not drawn does not draw its text. Case: `edges-text`.
 | `EB_EXPECTED_ID` `EB_UNTERMINATED_STRING` `EB_EXPECTED_VALUE` `EB_UNEXPECTED` | error | the opener | 1-based |
 | `EB_BAD_DIR` `EB_BAD_ASPECT` `EB_BAD_FRAME` `EB_BAD_LAYOUT` | error | the opener | — |
 | `WB_BAD_HUE` `WB_BAD_AS` `WB_OPEN_FENCE` | warning | the opener | — |
+| `WB_BAD_ALIGN` | warning | the opener | 1-based, the value |
 | `EB_UNKNOWN_PAGE` | error | the opener | — |
 | `EB_LINK_SYNTAX` | error | the statement's line | 1-based |
 | `W_UNKNOWN_HUE` `WB_BAD_VIA` `WB_BAD_TEXT` | warning | the statement's line | 1-based |

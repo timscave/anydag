@@ -93,6 +93,7 @@ const ITEM_FIELDS = [
   "title",
   "subtitle",
   "hue",
+  "align",
   "group",
   "dir",
   "frame",

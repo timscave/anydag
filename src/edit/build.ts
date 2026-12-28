@@ -475,8 +475,15 @@ export function loneShape(item: Pick<BoardItem, "type" | "body" | "frame" | "tit
   return onlyNode(parseItem(item));
 }
 
-/** Where a lone shape's words stand, as it is drawn, or `null` for an item that has none to align. */
-export function alignShown(item: Parameters<typeof loneShape>[0]): Align | null {
+/** A card whose whole body places a note, a table or a board: it draws that document's card, and has no words of its own. */
+const PLACES_ONE = /^!\[[^\n]*\]\(dag:[^\s)]+\)$/;
+
+/**
+ * Where an item's words stand, as it is drawn, or `null` for one that has none to align: a lone shape
+ * says it on its line (#1212), and a card of text on its fence (#1247).
+ */
+export function alignShown(item: Parameters<typeof loneShape>[0] & Pick<BoardItem, "align">): Align | null {
+  if (item.type === "md") return PLACES_ONE.test(item.body.trim()) ? null : (item.align ?? "left");
   const node = loneShape(item);
   return node ? (node.align ?? ownAlign(node.kind)) : null;
 }

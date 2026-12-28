@@ -41,6 +41,7 @@ same commit.
 | [#1170](https://github.com/timscave/anydag/issues/1170) | board | A link may carry a text card: `text=<id>` names an `md` item, drawn on the middle of the line, and removed with the link. The key was ignored, and the item stood on its own. | `board/read/edges-text`, `board/write/remove-link-text` |
 | [#1211](https://github.com/timscave/anydag/issues/1211) | vault, references | A `.quiz.md` file is a note, named with its `.quiz`: `deck.quiz.md` is the note `deck.quiz`. A wikilink that names it as it was named before, `[[deck]]`, still resolves to it. It was a kind of its own, with a format of questions and answers, and this spec had a page for it. | `vault/paths.json`, `references/resolve.json` |
 | [#1212](https://github.com/timscave/anydag/issues/1212) | grammar | A sketch `box`, `text`, `sticky` or geometric shape may carry `align=left`, `center` or `right`: where its words stand. Without it nothing changes, a box, a text and a sticky from the left and a geometric shape centred. The key was unknown, `W_UNKNOWN_ATTR` with no column. The graph model's node gains `align`. | `grammar/sketch/align`, `grammar/sketch/align-errors` |
+| [#1247](https://github.com/timscave/anydag/issues/1247) | board | An `md` card's fence may carry `align=left`, `center` or `right`: where its text stands. Without it nothing changes. The key was kept and ignored. | `board/read/card-align` |
 
 ## Oddities
 

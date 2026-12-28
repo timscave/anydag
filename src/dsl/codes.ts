@@ -174,6 +174,8 @@ export const CODES = {
    * still whatever it was — the hue is dropped, not the board's parse.
    */
   WB_BAD_HUE: "WB_BAD_HUE",
+  /** An item's `align=` was not `left`, `center` or `right`. Dropped, and the card reads from the left. */
+  WB_BAD_ALIGN: "WB_BAD_ALIGN",
   /**
    * A `prompt` card's `as=` named something that is not a diagram type. `ANYDAG_` for `WB_BAD_HUE`'s
    * reason: the value is dropped and the card still generates, letting the model choose the type.

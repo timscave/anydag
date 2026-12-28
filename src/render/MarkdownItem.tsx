@@ -48,6 +48,7 @@ export const MarkdownItem = memo(function MarkdownItem({ item }: { item: BoardIt
   return (
     <div
       className={classes.join(" ")}
+      data-dag-align={item.align}
       style={{ ...hueVars(item.hue), ...(item.h !== undefined ? { minHeight: item.h } : undefined) }}
     >
       <ReactMarkdown remarkPlugins={PLUGINS} components={REFS()} urlTransform={urlTransform}>

@@ -1,5 +1,5 @@
 import type { Code } from "../dsl/codes";
-import type { Marker } from "../dsl/ir";
+import type { Align, Marker } from "../dsl/ir";
 import type { Attrs } from "./attrs";
 
 export const DIAGRAM_TYPES = [
@@ -107,6 +107,12 @@ export interface BoardItem {
    * layout, so a hue change must not miss the layout cache the way `dir`/`aspect` deliberately do.
    */
   hue?: string;
+  /**
+   * Where an `md` card's text stands, `align=` on its fence (#1247). Absent unless the fence says it, and
+   * then the card reads from the left. A bad value is `WB_BAD_ALIGN` and dropped. Not in `hash`: it moves
+   * words inside the card's box and never changes the box.
+   */
+  align?: Align;
   /** Items that share a group select and move together. Any name; the editor makes `group-xxxx`. */
   group?: string;
   dir?: "LR" | "TB";

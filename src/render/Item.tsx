@@ -286,6 +286,7 @@ export const Item = memo(
        was missing here, so a hue picked in the panel was written and not drawn until something else
        redrew the item — deselecting it, usually. */
     a.item.hue === b.item.hue &&
+    a.item.align === b.item.align &&
     a.item.src === b.item.src &&
     a.item.w === b.item.w &&
     a.item.h === b.item.h &&

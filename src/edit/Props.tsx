@@ -20,7 +20,7 @@ import { isDiagramType, isLinkType, resizeOf, resizeOfItem, type BoardItem, type
 import { FORMS, parseChart, type ChartForm } from "@/dsl/chart";
 import { gitBranchName, gitMetaOf, gitMove, gitSetTag, parseGitgraph } from "@/dsl/graph/gitgraph";
 import { labelOf, moveEntry, parseTimeline, readWhen, sectionOfLine, sectionsOf, setWhen, whenOf } from "@/dsl/graph/timeline";
-import { ALIGNS, HUE_ORDER, LEGEND_GLYPHS, ownAlign, STATUSES, type Hue, type Node, type Status } from "@/dsl/ir";
+import { ALIGNS, HUE_ORDER, LEGEND_GLYPHS, ownAlign, STATUSES, type Align, type Hue, type Node, type Status } from "@/dsl/ir";
 import { containersOf, descriptionSlot, hasRows, kindsOf } from "@/dsl/parse";
 import {
   addChartData,
@@ -102,7 +102,17 @@ import { ASPECT_START, aspectAttr, aspectChoice } from "@/board/settings";
 import { PropLine } from "@/ui/PropLine";
 
 import { ALIGN_CHOICES } from "./aligns";
-import { convertPseudo, detachable, freshNodeId, hasPseudo, LEGACY_PSEUDO, loneNode, wrapPlan, type Pseudo } from "./build";
+import {
+  alignShown,
+  convertPseudo,
+  detachable,
+  freshNodeId,
+  hasPseudo,
+  LEGACY_PSEUDO,
+  loneNode,
+  wrapPlan,
+  type Pseudo,
+} from "./build";
 import { layered } from "./drag";
 import { EdgeEnds, type EndChoices } from "./EdgeEnds";
 import { edgeTargets } from "./pick";
@@ -854,7 +864,11 @@ function AlignRow({ type, kind, src, onLine }: { type: string; kind: string; src
   const own = type === "sketch" ? ownAlign(kind) : null;
   if (!own) return null;
   const said = readModifier(src, "align");
-  const shown = ALIGNS.find((a) => a === said) ?? own;
+  return <AlignChoice shown={ALIGNS.find((a) => a === said) ?? own} onAlign={(to) => onLine(setAlign(src, to))} />;
+}
+
+/** The three buttons, for a shape's line and for a card's fence alike. */
+function AlignChoice({ shown, onAlign }: { shown: Align; onAlign(to: Align): void }) {
   return (
     <div className="dag-props__row" role="group" aria-label="Text alignment">
       {ALIGN_CHOICES.map(({ to, label, Icon }) => (
@@ -866,7 +880,7 @@ function AlignRow({ type, kind, src, onLine }: { type: string; kind: string; src
           aria-pressed={shown === to}
           aria-label={label}
           title={label}
-          onClick={() => onLine(setAlign(src, to))}
+          onClick={() => onAlign(to)}
         >
           <Icon {...ICON} aria-hidden="true" />
         </button>
@@ -2458,6 +2472,12 @@ function Wrapping({ item, editor }: { item: BoardItem; editor: Editor }) {
   );
 }
 
+/** A card's alignment in the panel: the selection bar's answer and its write (#1247). */
+function CardAlign({ item, editor }: { item: BoardItem; editor: Editor }) {
+  const shown = alignShown(item);
+  return shown ? <AlignChoice shown={shown} onAlign={(to) => editor.ctl.align(item.id, to)} /> : null;
+}
+
 function ItemProps({
   item,
   editor,
@@ -2515,7 +2535,10 @@ function ItemProps({
       {links ? null : lone ? (
         <NodeStyle type={item.type} layout={item.layout} body={body} lone={lone} onBody={onBody} />
       ) : !diagram ? (
-        <Hues hue={item.hue ?? ""} onSet={(h) => editor.setAttrs(item.id, { hue: h })} />
+        <>
+          <Hues hue={item.hue ?? ""} onSet={(h) => editor.setAttrs(item.id, { hue: h })} />
+          {item.type === "md" ? <CardAlign item={item} editor={editor} /> : null}
+        </>
       ) : null}
 
       {/*

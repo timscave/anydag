@@ -286,7 +286,7 @@
 }
 .dag-card-text .dag-rich-field .dag-blocks--field .bn-editor {
   display: flow-root;
-  padding: 0 6px;
+  padding: var(--card-top, 0) max(6px, var(--card-right, 0px)) var(--card-bottom, 0) max(6px, var(--card-left, 0px));
   /* A card's text is markdown on the board: the diagram's `--dag-type-*`, not a chrome step. */
   font-size: var(--dag-type-mdBody);
   line-height: var(--dag-type-mdLeading);
@@ -294,6 +294,22 @@
 /* BlockNote stands every block 3px clear of the next; the first has nothing above it and the last
    nothing below, and the card draws no such room. */
 .dag-card-text .bn-editor > .bn-block-group { margin-block: -3px; }
+/* The card's `align=`, over the blocks the card moves (`markdown.css`). In CSS and never as BlockNote's
+   own alignment, which is a property of a block and would have nowhere to go in the Markdown. */
+.dag-card-text:is([data-dag-align="center"], [data-dag-align="right"])
+  .bn-block-content:is(
+    [data-content-type="paragraph"],
+    [data-content-type="heading"],
+    [data-content-type="bulletListItem"],
+    [data-content-type="numberedListItem"],
+    [data-content-type="checkListItem"]
+  ) > .bn-inline-content { width: auto; }
+.dag-card-text[data-dag-align="center"] .bn-block-content { justify-content: center; text-align: center; }
+.dag-card-text[data-dag-align="right"] .bn-block-content { justify-content: flex-end; text-align: right; }
+.dag-card-text[data-dag-align] .bn-block-content:is([data-content-type="table"], [data-content-type="codeBlock"], [data-content-type="quote"], [data-content-type="callout"]) {
+  justify-content: flex-start;
+  text-align: left;
+}
 /* The empty strip BlockNote draws after the last block, to press for a new line. After words, Enter
    makes that line and the strip only made the box taller than its card. It stays under a block with no
    words to press Enter in: a table, code, an equation, a picture. */

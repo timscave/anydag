@@ -1,0 +1,129 @@
+{
+  "about": "`align=` on an `md` or a `note` fence is where the card's text stands (#1247): `left`, `center` or `right`, absent when the fence does not say it. Any other word is a warning at the value's column and is dropped; the raw attribute stays in `attrs`.",
+  "title": null,
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Board"
+    }
+  ],
+  "flow": {
+    "width": 4000,
+    "gap": 80
+  },
+  "items": [
+    {
+      "id": "a",
+      "type": "md",
+      "prose": false,
+      "line": 1,
+      "attrs": [
+        [
+          "id",
+          "a"
+        ],
+        [
+          "align",
+          "left"
+        ]
+      ],
+      "body": "Left.",
+      "page": "page-1",
+      "note": false,
+      "hidden": false,
+      "align": "left"
+    },
+    {
+      "id": "b",
+      "type": "md",
+      "prose": false,
+      "line": 5,
+      "attrs": [
+        [
+          "id",
+          "b"
+        ],
+        [
+          "hue",
+          "teal"
+        ],
+        [
+          "align",
+          "center"
+        ]
+      ],
+      "body": "Centred.",
+      "page": "page-1",
+      "note": false,
+      "hidden": false,
+      "hue": "teal",
+      "align": "center"
+    },
+    {
+      "id": "c",
+      "type": "md",
+      "prose": false,
+      "line": 9,
+      "attrs": [
+        [
+          "id",
+          "c"
+        ],
+        [
+          "align",
+          "right"
+        ]
+      ],
+      "body": "Right.",
+      "page": "page-1",
+      "note": true,
+      "hidden": false,
+      "align": "right"
+    },
+    {
+      "id": "d",
+      "type": "md",
+      "prose": false,
+      "line": 13,
+      "attrs": [
+        [
+          "id",
+          "d"
+        ]
+      ],
+      "body": "Says nothing.",
+      "page": "page-1",
+      "note": false,
+      "hidden": false
+    },
+    {
+      "id": "e",
+      "type": "md",
+      "prose": false,
+      "line": 17,
+      "attrs": [
+        [
+          "id",
+          "e"
+        ],
+        [
+          "align",
+          "centre"
+        ]
+      ],
+      "body": "A bad value.",
+      "page": "page-1",
+      "note": false,
+      "hidden": false
+    }
+  ],
+  "links": [],
+  "diagnostics": [
+    {
+      "line": 17,
+      "col": 17,
+      "code": "WB_BAD_ALIGN",
+      "severity": "warning"
+    }
+  ]
+}

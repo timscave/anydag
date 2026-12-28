@@ -109,6 +109,7 @@ import {
   appendEdge,
   clearSpot,
   alignShape,
+  alignShown,
   cornerOf,
   frameShift,
   detach as detachBody,
@@ -463,8 +464,8 @@ export interface EditorCtl {
   /** Bring to front / send to back (`]` / `[`, and the chip): one `MoveOp` per item, one commit. */
   bringToFront(ids?: string[]): void;
   sendToBack(ids?: string[]): void;
-  /** Put a lone shape's words on the left, in the centre or on the right: `align=` on its own line, one
-      commit. Does nothing to an item `alignShown` has no answer for. */
+  /** Put a lone shape's words, or a card's text, on the left, in the centre or on the right: `align=` on
+      the shape's own line or the card's fence, one commit. Does nothing to an item `alignShown` has no answer for. */
   align(id: string, to: Align): void;
   /**
    * A prompt card's own edits: its text under the key the panel types under, so a burst of typing on
@@ -1699,6 +1700,10 @@ export function useEditor({
   const align = useCallback(
     (id: string, to: Align) => {
       const it = bodyOf(id);
+      if (it?.type === "md") {
+        if (alignShown(it) && it.align !== to) void commit([{ id, attrs: { align: to } }]);
+        return;
+      }
       const body = it && alignShape(it, to);
       /* No undo key: each press is a choice of its own, and one ctrl+Z takes back one. */
       if (it && body && body !== it.body) void commit([{ id, body }]);

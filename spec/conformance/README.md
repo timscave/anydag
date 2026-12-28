@@ -71,7 +71,7 @@ A **diagnostic** is `{"line", "col"?, "code", "severity": "error" | "warning", "
     "body",                                // LF, no fence lines
     "page", "note": bool, "hidden": bool,
     // when present and valid:
-    "x", "y", "w", "h", "title", "subtitle", "hue", "group", "dir", "frame", "aspect", "layout", "as", "src"
+    "x", "y", "w", "h", "title", "subtitle", "hue", "align", "group", "dir", "frame", "aspect", "layout", "as", "src"
   }],
   "links": [{
     "id", "fence",
