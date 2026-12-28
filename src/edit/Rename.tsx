@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import type { Point } from "@/canvas/geometry";
 
+import { nameBox, type Rect, type Side } from "./nameBox";
 import type { Renaming } from "./useEditor";
 
 /**
@@ -55,18 +56,58 @@ function nameElement(r: Renaming): HTMLElement | null {
   return host?.querySelector<HTMLElement>("[data-dag-title]") ?? host;
 }
 
-interface Placed {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
+/** A flex box's word for where its spare room goes, as the side what is in it stands on. */
+const flexSide = (said: string): Side | null => (said === "center" ? "center" : /end|right/.test(said) ? "right" : null);
+
+/**
+ * Which side of its element a name is drawn from.
+ *
+ * Three things on this board put words in the middle, and `text-align` is only one of them: an SVG
+ * label says `text-anchor`, and a button's label is a span as wide as its words that the flex box
+ * round it centres. So the boxes between the name and the card that carries the id are asked too.
+ */
+function sideOf(el: Element, style: CSSStyleDeclaration): Side {
+  if (el instanceof SVGElement) {
+    /* A pseudostate is a drawing with no words in it: the box stands on its middle. */
+    if (!(el instanceof SVGTextContentElement)) return "center";
+    return style.textAnchor === "middle" ? "center" : style.textAnchor === "end" ? "right" : "left";
+  }
+  const own = flexSide(style.textAlign);
+  if (own) return own;
+  const host = el.closest("[data-dag-node], [data-dag-group], [data-dag-frag]");
+  for (let at = el; at !== host && at.parentElement; ) {
+    at = at.parentElement;
+    const box = getComputedStyle(at);
+    if (box.display !== "flex") continue;
+    const side = flexSide(box.flexDirection.startsWith("column") ? box.alignItems : box.justifyContent);
+    if (side) return side;
+  }
+  return "left";
+}
+
+/** Where the words start on the screen: past the dot a group and a band draw before their name. */
+function wordsLeft(el: Element, rect: DOMRect): number {
+  const words = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+  if (!words) return rect.left;
+  const range = document.createRange();
+  range.selectNodeContents(words);
+  return Math.max(rect.left, range.getBoundingClientRect().left);
+}
+
+interface Placed extends Rect {
   font: string;
   weight: string;
-  align: string;
+  side: Side;
 }
 
 const same = (a: Placed | null, b: Placed): boolean =>
-  a !== null && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && a.w === b.w && a.h === b.h && a.font === b.font;
+  a !== null &&
+  Math.abs(a.x - b.x) < 0.5 &&
+  Math.abs(a.y - b.y) < 0.5 &&
+  a.w === b.w &&
+  a.h === b.h &&
+  a.font === b.font &&
+  a.side === b.side;
 
 export function Rename({
   renaming,
@@ -109,8 +150,8 @@ export function Rename({
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 && rect.height === 0) return;
     const style = getComputedStyle(el);
-    const pad = 6;
-    let a = toBoard(rect.left, rect.top);
+    const side = sideOf(el, style);
+    let a = toBoard(side === "left" ? wordsLeft(el, rect) : rect.left, rect.top);
     let b = toBoard(rect.right, rect.bottom);
     /* An edge with no label yet has no `<text>` to measure, so the fallback is its hit stroke —
        whose box is the whole curve. A fixed box on the curve's centre is the honest reading of
@@ -122,13 +163,10 @@ export function Rename({
       b = { x: cx + 70, y: cy + 12 };
     }
     const next: Placed = {
-      x: a.x - pad,
-      y: a.y - pad / 2,
-      w: Math.max(96, b.x - a.x + pad * 2),
-      h: Math.max(22, b.y - a.y + pad),
+      ...nameBox({ x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }, side),
       font: style.font || `${style.fontSize} ${style.fontFamily}`,
       weight: style.fontWeight,
-      align: style.textAlign === "center" ? "center" : "left",
+      side,
     };
     setAt((was) => (same(was, next) ? was : next));
   });
@@ -169,7 +207,7 @@ export function Rename({
           height: at.h,
           font: at.font,
           fontWeight: at.weight,
-          textAlign: at.align,
+          textAlign: at.side,
         } as CSSProperties
       }
       /* The press must not reach the card underneath, which would move the pick or start a drag. */
