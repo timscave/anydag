@@ -53,6 +53,10 @@
   font-weight: 600;
   margin: var(--dag-metric-md-h3GapTop) 0 var(--dag-metric-md-h3GapBottom);
 }
+/* Level 4 is the browser's: the size of the text it stands over. The browser draws 5 and 6 smaller than
+   that text, 9px for a 6, where the editors draw all three alike (#1254). So they are drawn as a 4 is,
+   relative on purpose: a note's page scales its text. */
+.dag-md :is(h5, h6) { font-size: 1em; margin-block: 1.33em; }
 .dag-md p { margin: 0 0 var(--dag-metric-md-blockGap); }
 .dag-md ul, .dag-md ol { margin: 0 0 var(--dag-metric-md-blockGap); padding-left: var(--dag-metric-md-listPad); }
 .dag-md li { margin: var(--dag-metric-md-itemGap) 0; }
