@@ -857,6 +857,11 @@ a press anywhere outside the box and its menus, closes it.
   card opened and left writes nothing.
 - **Over the card, not in it**, for `Rename`'s reasons: a box in the layer on the card's own
   rectangle, growing down while somebody types; the card under it is redrawn from the file.
+- **As tall as its text, and no taller** (#1246). The box lies over the card's own handles, so empty
+  room in it is a handle nobody can reach. BlockNote draws a 30px strip after the last block, to press
+  for a new line, which made a one-line card's box twice its height: it is hidden after words, where
+  Enter does the same, and kept after a table, code, an equation or a picture, which have no other way
+  past them. The box's line is an `outline`, which takes no room.
 - **Each change is the panel's write**: `setBody`, 250 ms after the last keystroke, under the
   `body:<id>` key, so one sitting is one undo, sealed when the box closes.
 - **Escape closes the box wherever the focus is.** The editor takes its own Escape, but the caret

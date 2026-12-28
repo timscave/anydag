@@ -276,17 +276,39 @@
   z-index: 5;
   box-sizing: border-box;
   color: var(--dag-color-ink);
-  background: var(--dag-color-card);
-  border: 1px solid var(--dag-color-accent);
+  /* The editor's own paper, so a card taller than its text is one colour to its foot. */
+  background: var(--dag-color-paper);
+  /* An outline and not a border: it takes no room, so the box is the card's own size and clear of the
+     handles under it (#1246). */
+  outline: 1px solid var(--dag-color-accent);
   border-radius: var(--dag-ui-radius-control);
   box-shadow: var(--dag-ui-elevation-raised);
 }
 .dag-card-text .dag-rich-field .dag-blocks--field .bn-editor {
-  padding: 2px 6px;
+  display: flow-root;
+  padding: 0 6px;
   /* A card's text is markdown on the board: the diagram's `--dag-type-*`, not a chrome step. */
   font-size: var(--dag-type-mdBody);
   line-height: var(--dag-type-mdLeading);
 }
+/* BlockNote stands every block 3px clear of the next; the first has nothing above it and the last
+   nothing below, and the card draws no such room. */
+.dag-card-text .bn-editor > .bn-block-group { margin-block: -3px; }
+/* The empty strip BlockNote draws after the last block, to press for a new line. After words, Enter
+   makes that line and the strip only made the box taller than its card. It stays under a block with no
+   words to press Enter in: a table, code, an equation, a picture. */
+.dag-card-text
+  .bn-block-outer:has(
+    > .bn-block
+      > .bn-block-content:is(
+        [data-content-type="paragraph"],
+        [data-content-type="heading"],
+        [data-content-type="bulletListItem"],
+        [data-content-type="numberedListItem"],
+        [data-content-type="checkListItem"]
+      )
+  )
+  + .bn-trailing-block { display: none; }
 
 .dag-rename {
   position: absolute;

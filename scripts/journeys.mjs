@@ -204,6 +204,7 @@ export const JOURNEYS = {
       "selbar.spec.ts",
       "canvas-menu.spec.ts",
       "sequence.spec.ts",
+      "card-text.spec.ts",
       "shapes.spec.ts",
       "components.spec.ts",
       "board-settings.spec.ts",
