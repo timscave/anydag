@@ -434,6 +434,13 @@ statement. A control that is missing is a line somebody has to go and type.
 into, `src/edit/NodeHandles.tsx` the handles on a picked card, and `src/edit/build.ts` the text
 arithmetic behind the `+` and behind Detach.
 
+**The rename box opens over the word, so the word does not move** (#1245). The box has a least size, so
+over a short name it is wider than the name, and `nameBox` (`src/edit/nameBox.ts`) puts the extra room
+past the edge the words are *not* drawn from, or on both sides of a centred one. Which side that is
+comes from `sideOf` in `Rename.tsx`, and `text-align` alone does not say it: a button's label is
+centred by the flex box round it, and an edge's or a chart's by SVG's `text-anchor`. A new way of
+placing a title needs a case in `e2e/rename-place.spec.ts`.
+
 **One subject at a time.** A pick *replaces* the item's fields rather than stacking under them: a
 diagram's six fields plus a card's twelve plus a rows list is a panel nobody can read, and the thing
 a person is working on is the innermost one they touched.

@@ -205,6 +205,7 @@ export const JOURNEYS = {
       "canvas-menu.spec.ts",
       "sequence.spec.ts",
       "card-text.spec.ts",
+      "rename-place.spec.ts",
       "shapes.spec.ts",
       "components.spec.ts",
       "board-settings.spec.ts",
