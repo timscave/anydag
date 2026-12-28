@@ -48,7 +48,8 @@
   .dag-blocks .bn-editor { padding-inline: 20px; }
   .dag-blocks .bn-block-content[data-content-type="table"] { overflow-x: auto; max-width: 100%; }
 }
-.dag-blocks [data-content-type="heading"][data-level="1"] { --level: var(--dag-type-mdH1); }
+/* BlockNote writes no `data-level` on a level-1 heading (#1251): it is the heading with none. */
+.dag-blocks [data-content-type="heading"]:not([data-level]) { --level: var(--dag-type-mdH1); }
 .dag-blocks [data-content-type="heading"][data-level="2"] { --level: var(--dag-type-mdH2); }
 .dag-blocks [data-content-type="heading"][data-level="3"] { --level: var(--dag-type-mdH3); }
 .dag-blocks [data-content-type="heading"][data-level="4"],

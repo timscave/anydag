@@ -869,6 +869,10 @@ a press anywhere outside the box and its menus, closes it.
   for a new line, which made a one-line card's box twice its height: it is hidden after words, where
   Enter does the same, and kept after a table, code, an equation or a picture, which have no other way
   past them. The box's line is an `outline`, which takes no room.
+- **A heading is the card's** (#1251). BlockNote writes `data-level` on levels 2 to 6 and none on
+  level 1, so level 1 is `:not([data-level])` here and in the note page's sheet. BlockNote also pads
+  every heading by 18px from above: the card's editor drops that on the heading it starts with, and
+  keeps it further down, where it stands in for the card's gap.
 - **Each change is the panel's write**: `setBody`, 250 ms after the last keystroke, under the
   `body:<id>` key, so one sitting is one undo, sealed when the box closes.
 - **Escape closes the box wherever the focus is.** The editor takes its own Escape, but the caret

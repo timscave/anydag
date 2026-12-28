@@ -960,6 +960,18 @@ test("an image pasted into a note is stored beside it and written as Markdown", 
   await expect(page.locator(".bn-visual-media")).toBeVisible();
 });
 
+test("a heading is the same size in the editor as on the read-only page", async ({ page }) => {
+  fs.writeFileSync(file, "# Level 1\n\n## Level 2\n\n### Level 3\n\n#### Level 4\n");
+  const sizes = async (query: string, root: string) => {
+    await page.goto(`/?note=${name}${query}`);
+    await expect(page.locator(`${root} h4`)).toBeVisible({ timeout: 20_000 });
+    return page.locator(`${root} :is(h1, h2, h3, h4)`).evaluateAll((all) => all.map((el) => getComputedStyle(el).fontSize));
+  };
+  const read = await sizes("&view=1", ".dag-note-view__page.dag-md");
+  expect(read).toHaveLength(4);
+  expect(await sizes("", ".dag-note-view .dag-blocks .bn-editor")).toEqual(read);
+});
+
 test("a snapshot draws the note read-only, with no editor", async ({ page }) => {
   await page.goto(`/?note=${name}&snapshot=1`);
   await page.waitForFunction(() => document.documentElement.dataset.dagReady === "1", null, { timeout: 20_000 });
