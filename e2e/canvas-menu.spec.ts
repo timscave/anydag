@@ -203,7 +203,7 @@ test("Export saves what is selected, and a selection of several keeps its place"
   expect(svg).not.toContain("Round");
 });
 
-test("a lone shape's alignments are in its menu, and write what the bar writes", async ({ page }) => {
+test("the alignments of a lone shape and of a text card are in their menus, and write what the bar writes", async ({ page }) => {
   await open(page);
   const at = (await page.locator('[data-dag-item="shape"]').boundingBox())!;
   const middle = { x: at.x + at.width / 2, y: at.y + at.height / 2 };
@@ -213,7 +213,13 @@ test("a lone shape's alignments are in its menu, and write what the bar writes",
   await expect(row(page, "edit")).toBeFocused();
   await row(page, "align-left").click();
   await expect.poll(read, { timeout: 5_000 }).toContain('ellipse a "Round" align=left');
+  /* A card of text says it on its fence (#1247). */
   await rightClick(page, await corner(page, "one"));
+  await expect(row(page, "align-left")).toHaveAttribute("aria-checked", "true");
+  await row(page, "align-right").click();
+  await expect.poll(read, { timeout: 5_000 }).toContain("```md {#one x=0 y=0 w=280 align=right}\n");
+  await rightClick(page, await corner(page, "pair"));
+  await expect(row(page, "edit")).toBeVisible();
   await expect(row(page, "align-left")).toHaveCount(0);
 });
 
@@ -302,7 +308,7 @@ test("locked, the rows that write are drawn refused and say why, and the others 
   await page.keyboard.press("Escape");
   await rightClick(page, await corner(page, "one"));
   await expect(chosen(page)).toHaveAttribute("data-dag-item", "one");
-  await expect(refused).toHaveText([/^Edit/, /^Duplicate/, /^Delete/]);
+  await expect(refused).toHaveText([/^Edit/, /^Duplicate/, /^Align left/, /^Align centre/, /^Align right/, /^Delete/]);
   await row(page, "delete").click({ force: true });
   const [saved] = await Promise.all([page.waitForEvent("download"), row(page, "export-svg").click()]);
   expect(saved.suggestedFilename()).toMatch(/\.svg$/);
