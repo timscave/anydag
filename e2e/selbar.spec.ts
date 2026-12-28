@@ -198,6 +198,10 @@ test("the toolbar follows the selection through a pan", async ({ page }) => {
 test("the toolbar is the same size at every zoom — it is chrome, not part of the board", async ({ page }) => {
   await open(page);
   await clickItem(page, "svc");
+  /* The model chip says "Automatic" until the providers answer and then the model's name, which
+     makes the bar wider (#1224): measured only once it names one. The server asks each installed
+     CLI before it answers, so this can take longer than an assertion's five seconds. */
+  await expect(page.locator('[data-dag-model-chip="rewrite"]')).not.toHaveText("Automatic", { timeout: 20_000 });
   const at1 = (await page.locator(".dag-selbar").boundingBox())!;
   await zoomAt(page, "svc", 4);
   await expect
