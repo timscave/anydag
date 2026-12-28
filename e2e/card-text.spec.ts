@@ -76,7 +76,7 @@ test("a one-line card is typed in at its own height, clear of the handles under 
   await expect.poll(read).toContain("New note\n\nand a second line\n");
 });
 
-for (const level of [1, 2, 3]) {
+for (const level of [1, 2, 3, 4, 5, 6]) {
   test(`a card that starts with a level-${level} heading is typed in at its own height and size`, { tag: "@J-CANVAS" }, async ({
     page,
   }) => {

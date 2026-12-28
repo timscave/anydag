@@ -961,14 +961,16 @@ test("an image pasted into a note is stored beside it and written as Markdown", 
 });
 
 test("a heading is the same size in the editor as on the read-only page", async ({ page }) => {
-  fs.writeFileSync(file, "# Level 1\n\n## Level 2\n\n### Level 3\n\n#### Level 4\n");
+  fs.writeFileSync(file, "# Level 1\n\n## Level 2\n\n### Level 3\n\n#### Level 4\n\n##### Level 5\n\n###### Level 6\n");
   const sizes = async (query: string, root: string) => {
     await page.goto(`/?note=${name}${query}`);
-    await expect(page.locator(`${root} h4`)).toBeVisible({ timeout: 20_000 });
-    return page.locator(`${root} :is(h1, h2, h3, h4)`).evaluateAll((all) => all.map((el) => getComputedStyle(el).fontSize));
+    await expect(page.locator(`${root} h6`)).toBeVisible({ timeout: 20_000 });
+    return page
+      .locator(`${root} :is(h1, h2, h3, h4, h5, h6)`)
+      .evaluateAll((all) => all.map((el) => getComputedStyle(el).fontSize));
   };
   const read = await sizes("&view=1", ".dag-note-view__page.dag-md");
-  expect(read).toHaveLength(4);
+  expect(read).toHaveLength(6);
   expect(await sizes("", ".dag-note-view .dag-blocks .bn-editor")).toEqual(read);
 });
 
