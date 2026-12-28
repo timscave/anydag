@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { BOARDS } from "./boards";
+import { exportAs } from "./export";
 import { expect, test, type Page } from "./fixture";
 
 /** The box an `md` card's text is typed in, against the card it covers (#1246). */
@@ -88,4 +89,82 @@ test("a card that ends in a table can still be written on below it", { tag: "@J-
   await page.keyboard.type("Below the table");
   await expect.poll(read).toContain("| 1 | 2 |\n\nBelow the table\n");
   await expect(boxOf(page, "grid").locator(".bn-trailing-block")).toBeHidden();
+});
+
+/* ----------------------------------------------------------------------- where the text stands (#1247) */
+
+/** The first words of a card, or of the box open over it: their left, right and middle on the screen. */
+const wordsAt = (page: Page, sel: string) =>
+  page
+    .locator(sel)
+    .first()
+    .evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect();
+      return { left: r.left, right: r.right, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+
+for (const word of ["md", "note"]) {
+  test(`a ${word} card is aligned from its bar, and reads the same while it is edited`, { tag: "@J-CANVAS" }, async ({
+    page,
+  }) => {
+    const ALIGNED = `\`\`\`${word} {#one x=0 y=0 w=400}\nNew note\n\`\`\`\n`;
+    fs.writeFileSync(file, ALIGNED);
+    await openText(page, "one");
+    await page.keyboard.press("Escape");
+    await expect(boxOf(page, "one")).toHaveCount(0);
+    const to = (side: string) => page.locator(`[data-dag-selbar-align="${side}"]`);
+    await expect(to("left")).toHaveAttribute("aria-pressed", "true");
+
+    for (const side of ["center", "right", "left"] as const) {
+      await to(side).click();
+      const written = ALIGNED.replace("w=400", `w=400 align=${side}`);
+      await expect.poll(read).toBe(written);
+      await expect(page.locator('[data-dag-item="one"] .dag-md')).toHaveCSS(
+        "text-align",
+        side === "left" ? /^(left|start)$/ : side,
+      );
+      const drawn = await wordsAt(page, '[data-dag-item="one"] .dag-md p');
+      const card = (await page.locator('[data-dag-item="one"] .dag-item__body').boundingBox())!;
+      if (side === "center") expect(Math.abs(drawn.x - (card.x + card.width / 2))).toBeLessThan(1.5);
+
+      await page.locator('[data-dag-item="one"]').dblclick();
+      await expect(boxOf(page, "one").locator('[contenteditable="true"]').first()).toBeFocused({ timeout: 15_000 });
+      const typed = await wordsAt(page, '[data-dag-card-text="one"] .bn-inline-content');
+      /* The box keeps six units clear of its own edge, which a plain card does not. */
+      expect(Math.abs(typed.x - drawn.x), side).toBeLessThanOrEqual(side === "center" ? 1.5 : 7);
+      expect(Math.abs(typed.y - drawn.y), side).toBeLessThanOrEqual(2);
+      await page.keyboard.press("Escape");
+      await expect(boxOf(page, "one")).toHaveCount(0);
+      expect(read()).toBe(written);
+    }
+
+    await page.locator(".dag-viewport").focus();
+    for (const side of [" align=right", " align=center", ""]) {
+      await page.keyboard.press("Control+z");
+      await expect.poll(read).toBe(ALIGNED.replace("w=400", `w=400${side}`));
+    }
+  });
+}
+
+test("typing in a centred card writes words and no alignment, and a table in it stays on the left", { tag: "@J-CANVAS" }, async ({
+  page,
+}) => {
+  const body = "Hello\n\n- one\n- three words here\n\n| a | b |\n|---|---|\n| 1 | 2 |";
+  fs.writeFileSync(file, `\`\`\`md {#one x=0 y=0 w=400 align=center}\n${body}\n\`\`\`\n`);
+  await openText(page, "one");
+  await expect(boxOf(page, "one").locator("td, th").first()).toHaveCSS("text-align", /left|start/);
+  await boxOf(page, "one").getByText("Hello", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await page.keyboard.type("Oh. ");
+  await expect.poll(read).toBe(`\`\`\`md {#one x=0 y=0 w=400 align=center}\nOh. ${body}\n\`\`\`\n`);
+  await page.keyboard.press("Escape");
+
+  const md = page.locator('[data-dag-item="one"] .dag-md');
+  await expect(md.locator("td").first()).toHaveCSS("text-align", "left");
+  await expect(md.locator("ul")).toHaveCSS("list-style-position", "inside");
+  const [download] = await Promise.all([page.waitForEvent("download"), exportAs(page, "svg")]);
+  const svg = fs.readFileSync((await download.path())!, "utf8");
+  expect(svg).toMatch(/text-align:\s*center/);
 });

@@ -399,8 +399,8 @@ export function SelectionBar({ editor, items, run, onAsk, onRetry, onAccept, onD
 }
 
 /**
- * Where a lone shape's words stand: left, centre or right, the one drawn now pressed (#1212). Nothing for
- * an item that is not one shape with words to place.
+ * Where a lone shape's words (#1212) or a card's text (#1247) stand: left, centre or right, the one drawn
+ * now pressed. Nothing for an item with no words of its own to place.
  */
 function AlignTools({ editor, item }: { editor: Editor; item: BoardItem }) {
   const shown = useMemo(() => alignShown(item), [item]);
@@ -416,7 +416,7 @@ function AlignTools({ editor, item }: { editor: Editor; item: BoardItem }) {
             data-dag-selbar-align={to}
             aria-pressed={shown === to}
             aria-label={label}
-            title={`${label}: where the words stand in the shape`}
+            title={`${label}: where the words stand`}
             onClick={() => editor.ctl.align(item.id, to)}
           >
             <Icon {...ICON} aria-hidden="true" />

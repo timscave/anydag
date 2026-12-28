@@ -65,7 +65,9 @@ describe("an item", () => {
       ["Align centre", false],
       ["Align right", true],
     ]);
-    for (const it of [MD, ARCH]) expect(labels(menu([it]))).not.toContain("# Text alignment");
+    expect(labels(menu([ARCH]))).not.toContain("# Text alignment");
+    /* A card of text has them too, on the left until its fence says otherwise (#1247). */
+    expect(menu([MD]).flatMap((e) => ("act" in e && e.checked ? [e.label] : []))).toEqual(["Align left"]);
   });
 
   it("leaves out what is about one item when several are selected", () => {

@@ -164,6 +164,14 @@ geometric shapes. Six things are load-bearing:
   The bar offers it for a lone shape only; one shape among several has it in the panel. On a locked
   vault the bar is not drawn at all, like every other writer on it.
 
+**A card of text says it on its fence** (#1247): `align=` is `BoardItem.align`, read in `parseBoard` and
+drawn by `markdown.css` as `data-dag-align` on `.dag-md`. `alignShown` and `ctl.align` answer for both, so
+the bar, the menu and the panel need no second control, and a card that only places a document has none.
+`Item`'s memo names each fence attribute it draws, so `align` is in that list: without it a press was
+written and not drawn. While the text is edited, `CardText` wears the same attribute and
+`07-icons-and-library.css` moves BlockNote's blocks. BlockNote's own `textAlignment` is never set, since
+Markdown has nowhere to keep it.
+
 ### The pen's stroke
 
 `ink` is the seventeenth word in this vocabulary and the only one nobody types: the pen writes it.

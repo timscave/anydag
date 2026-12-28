@@ -1,12 +1,12 @@
 import { parseChart } from "../dsl/chart";
 import { CODES } from "../dsl/codes";
-import { HUE_ORDER } from "../dsl/ir";
+import { ALIGNS, HUE_ORDER, type Align } from "../dsl/ir";
 import { parseDiagram } from "../dsl/parse";
 import { parseSequence } from "../dsl/sequence";
 import { nearest } from "../dsl/suggest";
 import { parse as parseYaml } from "yaml";
 
-import { flag, num, str, type Attrs } from "./attrs";
+import { flag, num, parseAttrs, str, type Attrs } from "./attrs";
 import { endText, parseLinks } from "./links";
 import { locateItems, type Located } from "./locate";
 import { FLOW_DEFAULT } from "./settings";
@@ -184,6 +184,7 @@ export function parseBoard(name: string, text: string): Board {
       title: str(attrs, "title"),
       subtitle: str(attrs, "subtitle"),
       hue,
+      align: alignAttr(loc, errors),
       group: str(attrs, "group"),
       dir,
       frame,
@@ -263,6 +264,26 @@ export function parseBoard(name: string, text: string): Board {
 function aspectOf(attrs: Attrs): number | undefined {
   const n = num(attrs, "aspect");
   return n !== undefined && Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
+/** `align=` on a fence, or a warning at its value for a word that is not one of the three (#1247). */
+function alignAttr(loc: Located, errors: BoardDiagnostic[]): Align | undefined {
+  const raw = loc.attrs.map.align;
+  if (raw === undefined) return undefined;
+  const said = ALIGNS.find((a) => a === raw);
+  if (said || !loc.fence) return said;
+  const places = new Map<string, number>();
+  parseAttrs(loc.fence.attrText, [], places);
+  const at = places.get("align");
+  const near = nearest(String(raw), ALIGNS);
+  errors.push({
+    line: loc.line,
+    col: at === undefined ? undefined : loc.fence.attrCol + at,
+    code: CODES.WB_BAD_ALIGN,
+    message: `align must be left, center or right, got \`${String(raw)}\`${near ? `. Did you mean \`${near}\`?` : ""}`,
+    severity: "warn",
+  });
+  return undefined;
 }
 
 /**

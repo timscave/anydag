@@ -278,7 +278,9 @@ by accident. See `references/dsl/sketch.md`.
 `align=left`, `align=center` or `align=right` on a `box`, a `text`, a `sticky` or a geometric shape
 puts its words there. Without it a box, a text and a sticky read from the left and a geometric shape is
 centred. A box the user adds on the board is written with `align=center`, so give yours the same when it
-joins theirs. Anywhere else in a sketch, and for any other value, it is a `W_UNKNOWN_ATTR`.
+joins theirs. Anywhere else in a sketch, and for any other value, it is a `W_UNKNOWN_ATTR`. A card of
+text takes the same three words on its fence, ```` ```md {#title align=center} ````, and reads from the
+left without one.
 
 **A `figure` is a picture with a caption under it, for illustrating rather than diagramming.** A
 person, a house, a book, a truck: `figure <id> "<caption>" icon=<picture>`, where the picture is any

@@ -164,3 +164,17 @@ instead, so the two don't double up on the same idea. A hued `image` wears it on
 caption. A diagram item may carry a `hue=` too — nothing draws it yet, but it parses and round-trips
 like any other attribute. An unrecognised name warns (`WB_BAD_HUE`) and is dropped; the item draws
 exactly as if it had none.
+
+## Where a card's text stands
+
+    ```md {#title x=0 y=0 align=center}
+    # Checkout
+    What happens between the basket and the receipt.
+    ```
+
+`align=` on an `md` or a `note` fence puts the card's headings, paragraphs and lists at the `left`, the
+`center` or the `right`. Without it the card reads from the left. A table keeps what its own columns
+say, and code, a quote and a callout stay on the left. It never changes the card's size. Any other value
+warns (`WB_BAD_ALIGN`) and is dropped.
+
+**A person selects the card** and presses one of the three buttons on its bar, the same three a shape has.

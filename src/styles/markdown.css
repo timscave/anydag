@@ -22,6 +22,16 @@
   padding-left: var(--dag-metric-md-quotePad);
 }
 
+/* Where a card's text stands, `align=` on its fence (#1247). Only a card that says so carries the
+   attribute. Headings, paragraphs and lists follow it. What has a layout of its own reads from the left
+   as it did: a table, whose columns say theirs, code, a quote and a callout. A list's marks go in with
+   its words, or they would stay down the left edge while the words moved. */
+.dag-md[data-dag-align="center"] { text-align: center; }
+.dag-md[data-dag-align="right"] { text-align: right; }
+.dag-md[data-dag-align] :is(table, pre, blockquote, .dag-code, .dag-callout) { text-align: left; }
+.dag-md:is([data-dag-align="center"], [data-dag-align="right"]) > :is(ul, ol) { list-style-position: inside; padding-left: 0; }
+.dag-md:is([data-dag-align="center"], [data-dag-align="right"]) > :is(ul, ol) li > p:first-of-type { display: inline; }
+
 .dag-md > :first-child { margin-top: 0; }
 .dag-md > :last-child { margin-bottom: 0; }
 

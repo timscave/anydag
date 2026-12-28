@@ -44,7 +44,8 @@ const NEGATIVE = /-(?:\d+\.?\d*|\.\d+)/y;
    keys the app reads are lower case; any other is kept as written. */
 const KEY = /[a-zA-Z][a-zA-Z0-9-]*/y;
 
-export function parseAttrs(src: string, errors: AttrError[] = []): Attrs {
+/** `places` is handed each key's value's offset in `src`, for whoever has to say where a bad one is. */
+export function parseAttrs(src: string, errors: AttrError[] = [], places?: Map<string, number>): Attrs {
   const map: Record<string, AttrValue> = {};
   const order: string[] = [];
   const put = (k: string, v: AttrValue) => {
@@ -87,6 +88,7 @@ export function parseAttrs(src: string, errors: AttrError[] = []): Attrs {
       continue;
     }
     i++;
+    places?.set(key, i);
 
     if (src[i] === '"') {
       i++;

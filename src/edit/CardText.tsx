@@ -36,6 +36,23 @@ interface Placed {
   y: number;
   w: number;
   h: number;
+  /** The card's own padding, so its text opens where it is drawn: a note's is wider than a plain card's. */
+  pad: CSSProperties;
+}
+
+const NO_PAD: CSSProperties = {};
+
+/** A card's padding as the box's own variables; what the box does with them is the stylesheet's. */
+function padOf(body: HTMLElement): CSSProperties {
+  const card = body.querySelector(".dag-md");
+  if (!card) return NO_PAD;
+  const s = getComputedStyle(card);
+  return {
+    "--card-top": s.paddingTop,
+    "--card-right": s.paddingRight,
+    "--card-bottom": s.paddingBottom,
+    "--card-left": s.paddingLeft,
+  } as CSSProperties;
 }
 
 /**
@@ -96,7 +113,7 @@ export function CardText({
       const r = el.getBoundingClientRect();
       const a = toBoard(r.left, r.top);
       const b = toBoard(r.right, r.bottom);
-      setPlaced({ x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y });
+      setPlaced({ x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y, pad: padOf(el) });
     };
     measure();
     return () => cancelAnimationFrame(frame);
@@ -176,7 +193,8 @@ export function CardText({
       ref={box}
       className="dag-card-text"
       data-dag-card-text={item.id}
-      style={style}
+      data-dag-align={item.align}
+      style={{ ...placed?.pad, ...style }}
       /* The canvas listens on the paper for presses, wheels and keys; none of them is its business here. */
       onPointerDown={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
