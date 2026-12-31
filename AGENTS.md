@@ -1,5 +1,9 @@
 # AGENTS.md
 
+**Read [`INTENT.md`](INTENT.md) first.** It says why AnyDag exists, in a few promises to the person who
+uses it. Whatever you add keeps at least one of them and breaks none. If something that is already here
+keeps none, open an issue that says so and leave it in place: the owner decides when it goes.
+
 Instructions for AI coding agents working on AnyDag, and a short version of
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for anyone in a hurry. Claude Code reads
 [`CLAUDE.md`](CLAUDE.md) (the map of the code); every other agent reads this file. Each is meant to

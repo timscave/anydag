@@ -1,5 +1,7 @@
 # AnyDag
 
+**[`INTENT.md`](INTENT.md) says why AnyDag exists. Read it first: every feature has to serve it.**
+
 A **local desktop app** that replaces Obsidian: open a folder — a **vault** — and its notes, boards,
 tables, tasks and attachments are listed, edited, linked and searched, with no account and no
 cloud. Everything is a plain file in that folder; the app keeps only rebuildable indexes outside it.
