@@ -34,7 +34,6 @@ const PAGES = [
   ["table", `/?table=${n("Deals")}`, "J-TABLES"],
   ["search", `/?search=${n("export")}`, "J-SEARCH"],
   ["trash", "/?trash=1", "J-FILES"],
-  ["graph", "/?graph=1", "J-GRAPH"],
   ["board", "/?board=demo", "J-BOARDS"],
 ];
 const WIDTHS = [

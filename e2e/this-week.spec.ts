@@ -12,7 +12,7 @@ import { plusDays, plusWeeks, weekDays, weekHolding } from "../src/note/week";
  * *This week* (#726): the first place of the Tasks module, its four bands, the answers a carried row
  * offers, and planning in place with *Pull from Todo*.
  *
- * **Every test is in a vault of its own** (`graph.spec.ts`'s way): the page lists the whole vault and
+ * **Every test is in a vault of its own**: the page lists the whole vault and
  * has no filter, and its header counts it, so another worker's task would be one of this test's.
  *
  * **The page's clock is fixed on a day of the real week**, a Monday unless the test says another. A

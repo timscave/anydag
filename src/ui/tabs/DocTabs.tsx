@@ -9,7 +9,6 @@ import {
   Search,
   Sparkles,
   Trash2,
-  Waypoints,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -39,7 +38,6 @@ const SMALL = { size: 14, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin
 const KIND_ICON = {
   tasks: ListTodo,
   calendar: CalendarDays,
-  graph: Waypoints,
   trash: Trash2,
   assistant: Sparkles,
   search: Search,

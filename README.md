@@ -46,12 +46,8 @@ any other editor can open.
 
 ## Connect them, and see every link.
 
-Link notes with [[double brackets]]. A link survives a rename, every file shows what links back to
-it, and the Graph draws the whole vault.
-
-<p align="center">
-  <img src="site/assets/pictures/graph-desktop.webp" alt="The Graph of the study vault: several hundred notes drawn as white dots joined by their links, gathered into clusters around a few large hubs." width="1920" height="620">
-</p>
+Link notes with [[double brackets]]. A link survives a rename, and every file shows what links
+back to it.
 
 ## Map it out in diagrams that lay themselves out.
 

@@ -1,7 +1,7 @@
 import { quizAddressAsNote } from "@/board/oldQuiz";
 import { everyFile, namesOf, type KindLists } from "@/board/useBoard";
 import { syncs } from "@/settings/prefs";
-import { scopedKey } from "@/vault/current";
+import { dropGraph, scopedKey } from "@/vault/current";
 
 import { seedTabs } from "./store";
 import {
@@ -53,13 +53,14 @@ export type TabFiles = Map<string, { name: string; doc: string }>;
 /**
  * Where a saved tab was, or `null` for one to leave out: a second tab on a document `kept` has. One
  * an older version saved on a quiz is on its file, which is a note now (#1211); one on the Quizzes
- * page is on a page there is no more, and is left out.
+ * page or the Graph (#1258) is on a page there is no more, and is left out.
  */
 function savedPlace(place: string, kept: readonly Tab[]): string | null {
   const address = new URLSearchParams(place);
-  const was = quizAddressAsNote(address);
+  const quiz = quizAddressAsNote(address);
+  const graph = dropGraph(address);
   const clean = placeOf(address);
-  if (was && !clean) return null;
+  if ((quiz || graph) && !clean) return null;
   const same = identity(clean);
   return same !== null && kept.some((t) => identity(t.place) === same) ? null : clean;
 }

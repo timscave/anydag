@@ -35,7 +35,7 @@ uses must cost the other nothing to ignore.
 | Job | What it means | Where it happens today |
 |---|---|---|
 | Write | Take notes: headings, checklists, equations, pictures, PDFs | A note |
-| Connect | Link notes and see what links back | `[[wikilinks]]`, backlinks, the Graph |
+| Connect | Link notes and see what links back | `[[wikilinks]]`, backlinks |
 | Think visually | Map a subject out; diagrams that lay themselves out | A board |
 | Organise | Reading lists and trackers; what to do next and when | A table, Tasks, projects, the Calendar |
 | Find | Get back to any word in any file | Search |
@@ -73,7 +73,7 @@ loop (write, map, plan) without moving their work between apps, and can leave wi
 **Objects** (each a file): a note; a task, a project and an event (each a note with `status:`,
 `project:` or `start:`); a board, with pages; a table, with tabs; an attachment; a folder.
 
-**Places** (each a view over the vault, none a file): Home, Search, Tasks, the Calendar, the Graph,
+**Places** (each a view over the vault, none a file): Home, Search, Tasks, the Calendar,
 the Assistant, the Trash, Settings.
 
 **Constraints the design must keep:**

@@ -10,7 +10,7 @@ import { copyText } from "./clipboard";
 import { useCommands, type RunCommand } from "./commands";
 import { useDetails, type DetailsPanel } from "./details";
 import { foldHeader, type Fold, type HeaderParts } from "./headerFold";
-import { MoreList, PageMore, type MoreItem } from "./PageMore";
+import { PageMore, type MoreItem } from "./PageMore";
 import { useSidebar } from "./Shell";
 import { useTabActive } from "./tabs/keep";
 import { ancestors, leaf } from "./tree";
@@ -45,7 +45,7 @@ interface HeaderAction {
 
 /**
  * What a page hands its header: everything but where it is, which the app says (#668). A page whose
- * controls live in its own state (Tasks, the Calendar, the Graph, the Trash) is given a
+ * controls live in its own state (Tasks, the Calendar, the Trash) is given a
  * `PageHeader` and calls it with its parts, so the header is drawn once, above the page, and never
  * as a second bar inside it.
  */
@@ -68,12 +68,6 @@ export interface PageHeaderParts {
   action?: HeaderAction;
   /** The page's own controls at the end, before Display and the main action: the backlinks, Export, a field. */
   children?: ReactNode;
-  /**
-   * The page's corner as one button (the Graph's, #1150): handed More's rows, drawn as a list for
-   * the foot of its card, it draws the button and the floating menu that holds everything else. Only
-   * read where the page's place is `menu`.
-   */
-  menu?: (rows: ReactNode) => ReactNode;
 }
 
 /** A page's header, as the app draws it for that page: `null` in a snapshot, which has none. */
@@ -82,10 +76,10 @@ export type PageHeader = (parts: PageHeaderParts) => ReactNode;
 /**
  * Where a page's controls are drawn (#1150, decision 3.5). Only the Calendar and the Tasks pages
  * keep the page header, the `bar` under the window row. A document's are the `corner`: floating
- * buttons at the page's top right, over it. The Graph's corner is one button, a `menu`. A listing
- * page's are its `head`: the first line of its own column, with no fill and no rule.
+ * buttons at the page's top right, over it. A listing page's are its `head`: the first line of its
+ * own column, with no fill and no rule.
  */
-export type PagePlace = "bar" | "corner" | "menu" | "head";
+export type PagePlace = "bar" | "corner" | "head";
 
 /**
  * What a title typed in the header is handed to: the page's own `onRename`, or the file's retitle.
@@ -105,8 +99,7 @@ function titleWriter(
 /**
  * A page's controls, drawn where the page's `place` says (#1150, decision 3.5): the page header
  * under the window row on the Calendar and the Tasks pages; the corner floating at a document's top
- * right; the Graph's corner as one button; or the head of a listing page's column. Whatever the
- * place, it holds the same parts in the same order and publishes the same `⋯` rows, so a page hands
+ * right; or the head of a listing page's column. Whatever the place, it holds the same parts in the same order and publishes the same `⋯` rows, so a page hands
  * its controls over once and does not know where they land. Only the header draws the title: on
  * every other page the tab says it.
  *
@@ -145,7 +138,6 @@ export function Toolbar({
   display,
   action,
   children,
-  menu,
 }: {
   /** Where the controls are drawn: the page header (`bar`) only on the Calendar and the Tasks pages. */
   place?: PagePlace;
@@ -273,7 +265,6 @@ export function Toolbar({
     return (
       <PageControls
         place={place}
-        menu={menu}
         rows={moreRows}
         start={
           box || status || views || others ? (
@@ -351,37 +342,22 @@ function detailsItem(details: DetailsPanel | null, split: boolean): MoreItem {
 
 /**
  * A page's controls where there is no bar (#1150, decision 3.5). The `corner` floats at the page's
- * top right, over it, on the zoom bar's surface; the `menu` is the same corner given to the page as
- * one button and its card; the `head` is the first line of the page's column, with no surface at
- * all, its fields at its start (`start`: the views and the other view controls, a title being typed)
+ * top right, over it, on the zoom bar's surface; the `head` is the first line of the page's column,
+ * with no surface at all, its fields at its start (`start`: the views and the other view controls, a title being typed)
  * and its actions at its end. Each is `data-dag-pageheader`, so `F6` stops on it as it did on the
  * header (decision 6.4).
  */
 function PageControls({
   place,
-  menu,
   rows,
   start,
   children,
 }: {
   place: Exclude<PagePlace, "bar">;
-  menu?: (rows: ReactNode) => ReactNode;
   rows: MoreItem[] | null;
   start: ReactNode;
   children: ReactNode;
 }) {
-  if (place === "menu" && menu)
-    return (
-      <div
-        className="dag-corner dag-corner--menu"
-        data-dag-corner="menu"
-        data-dag-pageheader=""
-        role="region"
-        aria-label="Page controls"
-      >
-        {menu(rows?.length ? <MoreList items={rows} /> : null)}
-      </div>
-    );
   const head = place === "head";
   const more = rows ? <PageMore items={rows} /> : null;
   return (

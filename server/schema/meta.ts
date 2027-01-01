@@ -1,6 +1,6 @@
 /**
  * The meta routes' schemas and rows (`server/routes/meta.ts`): who and where, the preferences, the
- * window's tabs, the Graph page's view, saved components, the grammar's reference, the prompt card's
+ * window's tabs, saved components, the grammar's reference, the prompt card's
  * model — and this document.
  */
 
@@ -14,8 +14,6 @@ import { route } from "./row";
 
 /** A window's tabs, saved: a few hundred tabs' places is far less. */
 const TABS_MAX = 64 * 1024;
-/** The Graph page's view, saved: a few rules and six sliders, with room for a long list of hidden values. */
-const GRAPH_VIEW_MAX = 32 * 1024;
 
 const object = z.record(z.string(), z.unknown());
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -58,13 +56,6 @@ export const TabsBody = body(
   "Which documents the window has open in this vault, and which is in front: opaque here (`src/ui/tabs/saved.ts` reads it back).",
   { tabs: saved("tabs", TABS_MAX, `tabs are at most ${TABS_MAX} bytes`) },
   ["tabs"],
-);
-
-export const GraphViewBody = body(
-  "GraphViewBody",
-  "What the Graph page colours, filters and groups by, and its sliders: opaque here (`src/graph/view.ts` reads it back).",
-  { view: saved("view", GRAPH_VIEW_MAX, `the graph's view is at most ${GRAPH_VIEW_MAX} bytes`) },
-  ["view"],
 );
 
 export const ComponentDeleteBody = body(
@@ -284,25 +275,6 @@ export const META_ROUTES = [
     body: { schema: TabsBody },
     answers: { 200: json("What was saved.", z.object({ tabs: object.nullable() })) },
     refuses: { 400: "`tabs` is neither an object nor `null`.", 413: `Over ${TABS_MAX} bytes.` },
-  }),
-  route({
-    method: "get",
-    path: "/api/graph-view",
-    operationId: "graphView",
-    summary: "The Graph page's saved view in this vault",
-    description: "Kept in the app's home by the vault's id (#459).",
-    tag: "settings",
-    answers: { 200: json("What was saved, `null` for nothing.", z.object({ view: object.nullable() })) },
-  }),
-  route({
-    method: "put",
-    path: "/api/graph-view",
-    operationId: "putGraphView",
-    summary: "Save the Graph page's view",
-    tag: "settings",
-    body: { schema: GraphViewBody },
-    answers: { 200: json("What was saved.", z.object({ view: object.nullable() })) },
-    refuses: { 400: "`view` is neither an object nor `null`.", 413: `Over ${GRAPH_VIEW_MAX} bytes.` },
   }),
   route({
     method: "get",

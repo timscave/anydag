@@ -413,7 +413,7 @@ has to be guarded, and the forward through `anydag://` costs 0.7 ms a request (`
 listing, which is kept in memory and changed where something moved (#280), so there is no query to
 index: every query the home does run is on a primary key or a unique index, every statement is
 prepared once (`Home.sql`, `Shelf.sql`, `SyncState.sql`), and bulk writes are already transactions;
-**caches in the vault** — a search index, graph positions — because opening a vault writes nothing
+**caches in the vault** — a search index — because opening a vault writes nothing
 to it and everything rebuildable lives in the app's home.
 
 **Out, and why:** collaborators and permissions (a vault is a folder; a person shares it the way they

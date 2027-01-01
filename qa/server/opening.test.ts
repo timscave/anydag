@@ -28,10 +28,10 @@ function folderOf(v: Vault): Map<string, string> {
 /** Every read route the local server has (`docs/api/local.openapi.json`, its GETs), asked of each document it fits. */
 function reads(v: Vault): string[] {
   const q = encodeURIComponent;
-  const at = ["/__board/list", "/__board/index", "/__board/graph", "/__board/corpus", "/__board/files", "/__board/trash"];
+  const at = ["/__board/list", "/__board/index", "/__board/corpus", "/__board/files", "/__board/trash"];
   at.push("/__board/templates", "/__board/week", "/__board/tags", "/__board/views", "/__board/task/number");
   at.push("/__board/calendar?range=month", "/__board/calendar?range=day", "/__board/search?q=plan", "/__board/search?q=a");
-  at.push("/__board/search?tag=work", "/api/tabs", "/api/graph-view", "/api/settings", "/api/vault/settings", "/api/calendars");
+  at.push("/__board/search?tag=work", "/api/tabs", "/api/settings", "/api/vault/settings", "/api/calendars");
   at.push("/api/vaults", "/api/health", "/api/auth/me", "/__board/components", "/__board/project?name=nothing");
   for (const d of v.docs) {
     const kind = d.kind;

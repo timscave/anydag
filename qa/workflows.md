@@ -45,7 +45,6 @@ Baselined first.
 | J-SYNC | Sync between devices | pair, sync, edit offline, rename, conflict copies | `sync.*` | the existing seeded convergence harness, 1,150 fresh seeds | **F-09** |
 | J-ASSIST | The Assistant and models | chat, approve, undo, prompt cards | `chat.*` `models.*` | not tested (needs a model login) | not tested |
 | J-SETTINGS | Settings, privacy, feedback | preferences, the logs question, send feedback | `account.*` | browser survey (the logs prompt) | passes (known #564 seen) |
-| J-GRAPH | The graph view | the vault as a graph | `vault.graph-view` | browser survey (opens, axe) | passes (shallow) |
 
 J-DIAGRAM and J-CANVAS were one journey, J-BOARDS (Q5 of #814). They fail in different ways and have
 different machines: the grammar carries no open major, the canvas carries four.
@@ -72,7 +71,6 @@ different machines: the grammar carries no open major, the canvas carries four.
 | J-CALENDARS | Other calendars | add a published calendar, keep one of its events, follow a move | `calendars.*` `event.keep` `event.follow` | P8 | — |
 | J-TAGS | Tags | tag anything, rename, merge, colour | `tag.*` | P3 | — |
 | J-ASSIST | The Assistant | chat, approve, undo, prompt cards, with the person's own model login | `chat.*` `models.*` | P5 | A, F |
-| J-GRAPH | The graph view | the vault as a graph | `vault.graph-view` | P13 | — |
 | J-EXPORT | Export and import | an item as SVG or PNG, a board out, Obsidian or Mermaid in | `picture.export` `picture.snapshot` `board.import` `table.import` `table.export` | P1, P3 | — |
 | J-DESKTOP | The desktop app | install, update and restart, the server child, `anydag://` links | none: the shell is `desktop/` | P9 | SM-UPDATER |
 
@@ -111,7 +109,6 @@ no test of the baseline's kind reached the journey; every journey has e2e specs.
 | J-SETTINGS | browser survey (the logs prompt) | passes (#564 seen) |
 | J-LOCK, J-HOME | not tested | not tested |
 | J-VIEWS, J-CALENDARS, J-TAGS, J-ASSIST | not tested | not tested |
-| J-GRAPH | browser survey (opens, axe) | passes (shallow) |
 | J-EXPORT, J-DESKTOP | not tested | not tested |
 | J-SYNC | `phase2/sync.test.ts`; the convergence harness | F-09 (phase 2) |
 
@@ -143,7 +140,6 @@ a happy path in the smoke tier and nothing deeper yet. Where the test is, by jou
 | J-TABLES | `tables.spec.ts` · typing into a cell | the grid; the table file |
 | J-ASSIST | `assistant.spec.ts` · a turn makes a note, Undo and Redo; a delete waits on approval | the **scripted harness** (`ANYDAG_CHAT_FAKE=1`), no model login; the note |
 | J-SETTINGS | `settings.spec.ts`, `telemetry.spec.ts` · the logs question, `feedback.spec.ts` · send | the page; the board, unchanged |
-| J-GRAPH | `graph.spec.ts` · settles, a file found by name opens | the page; the vault's files, unchanged |
 | J-LOCK | `lock.spec.ts` · a locked board is never written | the page; the board's bytes |
 | J-HOME | `home.spec.ts` · an empty vault, the first note, the first board, `telemetry.spec.ts` · the logs question | the page; the folder |
 | J-EXPORT | `export-menu.spec.ts`, `io.spec.ts` · a note and a board out, text in | the download; the file |

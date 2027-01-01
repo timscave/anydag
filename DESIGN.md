@@ -357,7 +357,7 @@ told by its form rather than by a rule between them:
 |---|---|---|
 | Housekeeping | the vault switcher, Settings, Trash, Send feedback, sync | the vault's menu, the column's last row (`dag-sidebar__foot`); its last rows are `dag-sidebar__housekeeping` |
 | Tools | hide the sidebar, find and run, New, the Assistant | in the window row, not the column: three `IconButton`s at its left end (`dag-windowrow__tools`) and the Assistant at its right, never a row of places |
-| Places | Home, Tasks, Calendar, Graph | a named row in `dag-sidebar__places`, the first thing in the column, under no label; each opens in a tab |
+| Places | Home, Tasks, Calendar | a named row in `dag-sidebar__places`, the first thing in the column, under no label; each opens in a tab |
 | Files | the favourites, then the tree | Favourites in a raised well (`dag-sidebar__favs`) under their own label, then the Files label and `dag-sidebar__tree` |
 
 **The column has no head: it begins with Home, 8px down** (#1206). Hiding the sidebar, *Find and run*
@@ -946,7 +946,6 @@ no page draws a bar of its own under the window row.
 |---|---|---|
 | **The page header** (`bar`) | the Calendar, the Tasks pages | the row above, unchanged |
 | **The corner** (`corner`, `dag-corner`) | a board, a note (a task, an event, a project), an attachment, a chat | floating buttons at the page's top right, over it |
-| **The corner as one button** (`menu`) | the Graph | *Display*, whose card holds everything else |
 | **The head** (`head`, `dag-pagehead`) | the Trash, Search, a table | the first line of the page's own column |
 | nowhere | Home | its header said *Home* and held only *Lock: read only*, which find and run and the lock's chord have |
 
@@ -960,15 +959,11 @@ no page draws a bar of its own under the window row.
 - **A reading page starts its first line under the corner** (a note's, an attachment's, a
   chat's): its top padding is the corner's inset, its height and a 6px gap, so at rest the corner
   covers nothing. What scrolls then passes under it, as it passes under any floating control. A board
-  and the Graph draw under it.
+  draws under it.
 - **The title leaves the page.** The tab says it. A note's title is in its text; a board and a table
   are named in their tab, and **renamed in a box at the head of their controls**
   (`data-dag-toolbar-name`): More's *Rename*, and a file just made from the sidebar arrives with it
   open (`nameInBar`). **The folders leave the page**: the sidebar marks the open file in its tree.
-- **The Graph's corner is one button, *Display*** (`data-dag-graph-display`), and its card
-  (`data-dag-graph-panel`) holds *Find a file* first, the counts under it in the fact voice, the view's
-  options, then More's rows under a rule (`MoreList`). `/` opens it with the focus in the field. It
-  keeps Display's name because what it holds is the view.
 - **The head** is the controls as the line the page's list starts under, in the page's own column:
   no fill and no rule, because it is the page's text and not a bar. Its fields are at its start (a
   filter, Search's query, a run's place), its actions at its end, and it wraps rather than folds. A
@@ -999,9 +994,8 @@ The rules for what the controls are hold wherever they are drawn:
   header inside the 16px gutters, since a button in the middle of a phone's line would put half of it
   off the screen.
 - **A field the page filters by is the page's own control, at the start of its head** (the Trash's
-  filter), or the first thing in the Graph's card (*Find a file*), except on Tasks,
-  where the field, the tag and the fields in use are behind **Filter** (`FilterPopover`,
-  `data-dag-tasks-filters`): decision 3.2's accepted cost.
+  filter), except on Tasks, where the field, the tag and the fields in use are behind **Filter**
+  (`FilterPopover`, `data-dag-tasks-filters`): decision 3.2's accepted cost.
 - **A page's other actions keep their place in the order**, before Display: the Calendar's range,
   its two steps and Today (in the title's place, *The Calendar's frame*); the Trash's *Empty trash*.
 - **Details is a row of More** (`data-dag-details-toggle`) on every page that has Details, ticked

@@ -11,10 +11,7 @@
  *   node scripts/site-colours.mjs --check   fail when either differs from the themes (`check:site-colours`)
  *
  * The check also fails on a colour typed anywhere else in `site/styles.css`: outside the block, a
- * colour is a `var(--…)` or a `color-mix()` of them. The one colour in the block that is no theme's
- * is the Graph's field (L5.1): white marks on Paper's accent in both themes. It is read from `FIELD`
- * in `scripts/site-pictures.mjs`, the script that draws the Graph on it, so the page's field and the
- * picture's cannot disagree either.
+ * colour is a `var(--…)` or a `color-mix()` of them.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -41,8 +38,8 @@ const DARK_SELECTORS = ['@media (prefers-color-scheme: dark) {\n  :root:not([dat
 
 const vars = (color, indent) => ROLES.map(([role, name]) => `${indent}${name}: ${color[role]};`).join("\n");
 
-/** The block, markers included, from the two themes' `color` objects and the Graph's field. */
-export function colourBlock(light, dark, field) {
+/** The block, markers included, from the two themes' `color` objects. */
+export function colourBlock(light, dark) {
   for (const [role] of ROLES) {
     for (const [name, color] of [
       ["paper", light],
@@ -57,10 +54,6 @@ export function colourBlock(light, dark, field) {
     ":root {",
     "  color-scheme: light;",
     vars(light, "  "),
-    "  /* The Graph's field (L5.1), the one colour here that is no theme's: white on Paper's accent in both",
-    "     themes, as `FIELD` in scripts/site-pictures.mjs draws it. */",
-    `  --field: #${field.field.toUpperCase()};`,
-    `  --on-field: #${field.marks.toUpperCase()};`,
     "}",
     `${DARK_SELECTORS[0]} {`,
     "    color-scheme: dark;",
@@ -73,13 +66,6 @@ export function colourBlock(light, dark, field) {
     "}",
     END,
   ].join("\n");
-}
-
-/** `FIELD` from `scripts/site-pictures.mjs`, read as text: importing it would run the script. */
-export function fieldOf(source) {
-  const match = /const FIELD = \{ field: "([0-9a-f]{6})", marks: "([0-9a-f]{6})" \}/i.exec(source);
-  if (!match) throw new Error("site-colours: no `const FIELD = { field, marks }` in scripts/site-pictures.mjs");
-  return { field: match[1], marks: match[2] };
 }
 
 function bounds(css) {
@@ -134,9 +120,9 @@ export function strayColours(css) {
 }
 
 /** What is wrong with the page's colours, or an empty list. */
-export function problems({ css, html, light, dark, field }) {
+export function problems({ css, html, light, dark }) {
   const out = [];
-  const want = colourBlock(light, dark, field);
+  const want = colourBlock(light, dark);
   const [start, end] = bounds(css);
   const have = css.slice(start, end);
   if (have !== want) {
@@ -157,21 +143,20 @@ function main() {
   const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
   const light = JSON.parse(read("themes/paper/theme.json")).color;
   const dark = JSON.parse(read("themes/paper-dark/theme.json")).color;
-  const field = fieldOf(read("scripts/site-pictures.mjs"));
   const css = read("site/styles.css");
   const html = read("site/index.html");
 
   if (process.argv.includes("--check")) {
-    const found = problems({ css, html, light, dark, field });
+    const found = problems({ css, html, light, dark });
     if (found.length) {
       for (const line of found) console.error(line);
       console.error("\nRun `npm run site:colours` to write the themes' values; never edit a theme to make this pass.");
       process.exit(1);
     }
-    console.log(`site colours: ${ROLES.length} roles in two themes, and the Graph's field, match.`);
+    console.log(`site colours: ${ROLES.length} roles in two themes match.`);
     return;
   }
-  fs.writeFileSync(path.join(root, "site/styles.css"), spliceBlock(css, colourBlock(light, dark, field)));
+  fs.writeFileSync(path.join(root, "site/styles.css"), spliceBlock(css, colourBlock(light, dark)));
   fs.writeFileSync(path.join(root, "site/index.html"), spliceMeta(html, light, dark));
   console.log("wrote the site-colours block of site/styles.css and the theme-color tags of site/index.html");
 }

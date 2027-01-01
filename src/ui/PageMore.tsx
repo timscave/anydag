@@ -1,5 +1,5 @@
 import { Check, MoreHorizontal, type LucideIcon } from "lucide-react";
-import { useEffect, useRef, type KeyboardEvent as KeyEvent, type RefObject } from "react";
+import { useEffect, type KeyboardEvent as KeyEvent, type RefObject } from "react";
 
 import { IconButton } from "@/ui/controls";
 import { nextRow, useMenuCard } from "@/ui/menuCard";
@@ -87,24 +87,6 @@ export function PageMore({ items }: { items: MoreItem[] }) {
         />
       ) : null}
     </div>
-  );
-}
-
-/**
- * The `⋯`'s rows as a list of their own, inside a card that is not the `⋯`'s: the Graph's corner,
- * which is one button whose menu holds its field, its options and these at its foot (#1150). A row
- * that hangs a card is handed no anchor here, and places it itself.
- */
-export function MoreList({ items }: { items: MoreItem[] }) {
-  const list = useRef<HTMLDivElement>(null);
-  return (
-    <MoreRows
-      className="dag-pagemore__list"
-      data={{ "data-dag-page-more-menu": "" }}
-      items={items}
-      list={list}
-      onPicked={(it) => it.onSelect(null)}
-    />
   );
 }
 

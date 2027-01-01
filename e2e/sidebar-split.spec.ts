@@ -116,9 +116,9 @@ test("dragged up it gives the tree the room, a reload keeps it, and a double cli
   /* What is above it scrolls, as one, and the last of it is reached. */
   const above = page.locator(".dag-sidebar__above");
   expect(await above.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(80);
-  await page.locator('[data-dag-sidebar-place="graph"]').scrollIntoViewIfNeeded();
-  const graph = (await page.locator('[data-dag-sidebar-place="graph"]').boundingBox())!;
-  expect(graph.y + graph.height).toBeLessThanOrEqual((await layout(page)).files[0]);
+  await page.locator('[data-dag-sidebar-place="calendar"]').scrollIntoViewIfNeeded();
+  const last = (await page.locator('[data-dag-sidebar-place="calendar"]').boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual((await layout(page)).files[0]);
 
   await page.reload();
   await ready(page);

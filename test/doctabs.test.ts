@@ -74,7 +74,8 @@ describe("a place", () => {
     expect(kindOf("tasks=inbox")).toBe("tasks");
     expect(kindOf("tasks=inbox&note=x")).toBe("tasks");
     expect(kindOf("calendar=week")).toBe("calendar");
-    expect(kindOf("graph=1")).toBe("graph");
+    /* The Graph is gone (#1258): its address is Home's. */
+    expect(kindOf("graph=1")).toBe("home");
     expect(kindOf("trash=1")).toBe("trash");
     expect(kindOf("chat=new")).toBe("assistant");
     expect(kindOf("search=export")).toBe("search");
@@ -97,8 +98,8 @@ describe("a place", () => {
     expect(identity("tasks=week")).toBe("tasks:week");
     /* Projects is a place of the module like the others (#728). */
     expect(identity("tasks=projects")).toBe("tasks:projects");
-    expect(identity("graph=1")).not.toBeNull();
-    expect(identity("graph=1")).not.toBe(identity("calendar=1"));
+    expect(identity("trash=1")).not.toBeNull();
+    expect(identity("trash=1")).not.toBe(identity("calendar=1"));
     expect(identity("search=export")).toBe("search");
     expect(identity("search=other")).toBe(identity("search=export"));
     expect(identity("tasks=inbox")).toBe("tasks:inbox");
@@ -114,7 +115,7 @@ describe("a place", () => {
     expect(tabLabel("tasks=week", {})).toBe("This week");
     expect(tabLabel("calendar=1", {})).toBe("Calendar");
     expect(tabLabel("tasks=inbox", {})).toBe("Inbox");
-    expect(tabLabel("graph=1", {})).toBe("Graph");
+    expect(tabLabel("trash=1", {})).toBe("Trash");
     expect(tabLabel("tasks=projects", {})).toBe("Projects");
     expect(tabLabel("search=export", {})).toBe("Search: export");
     expect(tabLabel("search=", {})).toBe("Search");
@@ -340,6 +341,19 @@ describe("the tabs kept between runs", () => {
     ]);
     expect(got.tabs.active).toBe("t000000000001");
     expect(got.files.get("t000000000001")).toEqual({ name: "Learning/deck.quiz", doc: "d1" });
+  });
+
+  it("drop a tab an older version left on the Graph, and open nothing when it was the only one", () => {
+    const got = parseTabs({
+      list: [
+        { id: "t000000000001", place: "graph=1" },
+        { id: "t000000000002", place: "note=a", doc: "d1" },
+      ],
+      active: "t000000000001",
+    })!;
+    expect(got.tabs.list).toEqual([{ id: "t000000000002", place: "note=a" }]);
+    expect(got.tabs.active).toBe("t000000000002");
+    expect(parseTabs({ list: [{ id: "t000000000001", place: "graph=1" }], active: "t000000000001" })).toBeNull();
   });
 
   it("save each tab's file id only while it is on that file", () => {

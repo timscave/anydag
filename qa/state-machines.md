@@ -43,7 +43,7 @@ tables*, at the end.
 | [SM-GRAMMAR](#sm-grammar--a-diagram-source-read-line-by-line) | a diagram source read line by line | J-DIAGRAM | 1 | none |
 | [A](#a--a-rewrite-or-prompt-card) | a rewrite or prompt card | J-CANVAS, J-ASSIST | 1 | F-18, F-19, #593, F-70 |
 | [B](#b--a-pointer-gesture) | a pointer gesture | J-CANVAS | 1 | #598 |
-| [D](#d--the-coalescing-runner) | the coalescing runner | J-VAULT, J-SHELL, J-GRAPH | 1 | none |
+| [D](#d--the-coalescing-runner) | the coalescing runner | J-VAULT, J-SHELL | 1 | none |
 | [F](#f--the-chat-page) | the chat page | J-ASSIST | 1 | #600, #608, #609, F-71 |
 | [SM-SYNC](#sm-sync--the-sync-loop-and-devices-converging) | the sync loop and devices converging | J-SYNC | **2** | F-09, a silent poke |
 | [SM-TABS](#sm-tabs--tabs-and-the-open-file) | tabs and the open file | J-SHELL | 1 | #630, #633, #853, F-20, F-22, F-63 |
@@ -324,11 +324,11 @@ release).
 
 ## D — the coalescing runner
 
-Journeys: J-VAULT, J-SHELL, J-GRAPH — the reference index, the sidebar's list and the graph use it.
+Journeys: J-VAULT, J-SHELL — the reference index and the sidebar's list use it.
 Search does not: `src/search/ask.ts` supersedes and aborts instead. `src/board/refresher.ts`.
 
 **Where the state is held.** A closure per instance (`out`, `again`, `retry`, `wait`, `era`); the
-instances are module variables (`src/refs/useIndex.ts`, `src/ui/graph/data.ts`) or made in the
+instances are a module variable (`src/refs/useIndex.ts`) or made in the
 sidebar list's effect (`src/board/useBoard.ts`). Nothing is in React.
 
 States: `idle`, `running`, `queued` (`running` with `again`), `waiting` (a backoff after a failed

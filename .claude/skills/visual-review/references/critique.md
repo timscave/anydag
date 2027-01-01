@@ -86,8 +86,8 @@ have decisions of their own in the log after depth 8 and in `DESIGN.md`; this li
 
 ### Depth 2: what the app holds (information architecture)
 
-- **2.0 · must fix.** The sidebar is two lists that look like two lists: the four places (Home, Tasks,
-  Calendar, Graph) as named rows, then the files. The places are the
+- **2.0 · must fix.** The sidebar is two lists that look like two lists: the three places (Home, Tasks,
+  Calendar) as named rows, then the files. The places are the
   column's first rows, under no heading and with no row of buttons above them; Files has its heading right
   above the tree (9.1). A place drawn like a file, a file among the places, or a place with no name (a
   bare mark) breaks F3.
@@ -140,15 +140,14 @@ have decisions of their own in the log after depth 8 and in `DESIGN.md`; this li
 - **4.0 · must fix.** One reading column, 650 px, centred, the same at 1440, 1024 and 390 px, for the
   text pages (a note, a task, a project, an event, Home, an attachment,
   the Assistant as a page, a state). A page with its own text width, or a column that widens with the
-  window, is wrong. A table, a board, a graph and a calendar are not text pages.
+  window, is wrong. A table, a board and a calendar are not text pages.
 - **4.0 · must fix.** One list row: a mark, a name, quiet facts at the right, and at the end a date
   or a state. The same row on Home, Tasks, the Trash and in Search. A group heading is a
   filled band with a count.
 - **4.0 · must fix.** State without hue: current is a fill and weight; overdue is its word, heavy and
   first; today in a calendar is a filled disc; the main action is the one filled button in the header.
   Take the colour out in your mind: if two states can no longer be told apart, it is wrong.
-- **4.0 · should fix.** The Graph's panel is Display, a popover from the header, and its search is
-  the header's field. The first-run logs question is a line at the foot of the first-run screen,
+- **4.0 · should fix.** The first-run logs question is a line at the foot of the first-run screen,
   not a dialog over it.
 - **4.1 · must fix.** Home is the date as its title, then Today, Continue, Practise, Start, top to
   bottom, in that order, one column at every width, no second column, no card.

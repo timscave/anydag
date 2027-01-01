@@ -9,8 +9,8 @@ import { Button } from "./controls";
  * (every page's view options, under that one name), Tasks' **Filter**, a run's **About** and the
  * Assistant's **Chats** (#680) are this.
  *
- * It is a non-modal dialog, not a menu, because what it holds is not a list of rows: the Graph's
- * sliders and the Tasks filter's field would be wrong inside `role="menu"`. Opening it puts the focus
+ * It is a non-modal dialog, not a menu, because what it holds is not a list of rows: a table's
+ * sort rules and the Tasks filter's field would be wrong inside `role="menu"`. Opening it puts the focus
  * on its first control; Escape shuts it and hands the focus back to the button, unless a control
  * inside took the key first (a field emptying itself); a press outside shuts it. **A press inside a
  * menu opened from the card does not**: the Tasks filter's fields open `TasksMenu`, which is
@@ -29,8 +29,6 @@ function HeaderPopover({
   card,
   title,
   children,
-  open: shown,
-  onOpen,
 }: {
   /** The button's word, which is also what the card is called. */
   label: string;
@@ -45,13 +43,8 @@ function HeaderPopover({
   title?: string;
   /** A function is handed `close`, for a card where choosing something is the end of the visit. */
   children: ReactNode | ((close: () => void) => ReactNode);
-  /** Whether it is open, where the page opens it by a key of its own (the Graph's `/`); absent, it keeps that itself. */
-  open?: boolean;
-  onOpen?(open: boolean): void;
 }) {
-  const [own, setOwn] = useState(false);
-  const open = shown ?? own;
-  const setOpen = (next: boolean) => (onOpen ? onOpen(next) : setOwn(next));
+  const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -132,35 +125,18 @@ export function DisplayPopover({
   held,
   hook,
   title,
-  foot,
-  open,
-  onOpen,
   children,
 }: {
   folded?: ReactNode | null;
   held?: number;
   hook?: { button?: `data-${string}`; card?: `data-${string}` };
   title?: string;
-  /** What closes the card under its options: the Graph's More rows, where Display is its corner's one button (#1150). */
-  foot?: ReactNode;
-  open?: boolean;
-  onOpen?(open: boolean): void;
   children: ReactNode;
 }) {
   return (
-    <HeaderPopover
-      label="Display"
-      icon={SlidersHorizontal}
-      held={held}
-      mark="data-dag-display"
-      hook={hook}
-      title={title}
-      open={open}
-      onOpen={onOpen}
-    >
+    <HeaderPopover label="Display" icon={SlidersHorizontal} held={held} mark="data-dag-display" hook={hook} title={title}>
       {folded ? <div className="dag-headerpop__folded">{folded}</div> : null}
       {children}
-      {foot ? <div className="dag-headerpop__foot">{foot}</div> : null}
     </HeaderPopover>
   );
 }

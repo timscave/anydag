@@ -4,7 +4,7 @@ import { sheetOpen } from "@/ui/escape";
  * `F6` and `Shift+F6` walk the window's regions (#681, decision 6.0), in reading order.
  *
  * The third is **the page's controls**, wherever the page draws them (#1150, decision 6.4): the page
- * header on the Calendar and the Tasks pages, the corner floating over a document or the Graph, the
+ * header on the Calendar and the Tasks pages, the corner floating over a document, the
  * head of a listing page's column. Each is marked `data-dag-pageheader`, as the header was. A page
  * with none (Home) has the region closed, and it is skipped.
  *

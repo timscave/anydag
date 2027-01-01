@@ -155,7 +155,7 @@ export interface SidebarControl {
    */
   home(): void;
   /**
-   * Open one of the four places by id — what find and run does when a place is picked, the same
+   * Open one of the places by id — what find and run does when a place is picked, the same
    * page its sidebar row opens. A place put away has no row, and this is still the way to it.
    */
   openPlace(id: PlaceId): void;
@@ -358,8 +358,6 @@ export function Shell({
   openTasks,
   calendarOpen,
   openCalendar,
-  graphOpen,
-  openGraph,
   trashOpen,
   openTrash,
   assistantOpen,
@@ -416,9 +414,6 @@ export function Shell({
   /** The same for the Calendar page. */
   calendarOpen: boolean;
   openCalendar(): void;
-  /** The same for the Graph page. */
-  graphOpen: boolean;
-  openGraph(): void;
   /** The same for the Trash page. */
   trashOpen: boolean;
   openTrash(): void;
@@ -579,7 +574,6 @@ export function Shell({
   const place = placeKey(opened, [
     ["tasks", tasksOpen],
     ["calendar", calendarOpen],
-    ["graph", graphOpen],
     ["trash", trashOpen],
   ]);
   useEffect(() => {
@@ -1137,8 +1131,6 @@ export function Shell({
             return openTasks();
           case "calendar":
             return openCalendar();
-          case "graph":
-            return openGraph();
           default:
             return assertNever(id);
         }
@@ -1159,7 +1151,6 @@ export function Shell({
       openHome,
       openTasks,
       openCalendar,
-      openGraph,
       editTags,
     ],
   );
@@ -1266,11 +1257,6 @@ export function Shell({
               calendarOpen={calendarOpen}
               onCalendar={() => {
                 openCalendar();
-                dismiss();
-              }}
-              graphOpen={graphOpen}
-              onGraph={() => {
-                openGraph();
                 dismiss();
               }}
               assistantOpen={assistantOpen}

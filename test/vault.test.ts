@@ -187,6 +187,12 @@ describe("settleVault", () => {
     expect(url).toBe("/?vault=a");
   });
 
+  it("makes a link to the Graph, which is gone, Home", () => {
+    url = "/?graph=1&vault=a";
+    settleVault(["a"], "a");
+    expect(url).toBe("/?vault=a");
+  });
+
   it("is the empty id, with the key taken out, when no vault is open at all", () => {
     url = "/?board=plan&vault=gone";
     expect(settleVault([], null)).toBe("");

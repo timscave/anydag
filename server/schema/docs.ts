@@ -1,8 +1,8 @@
 /**
  * The document routes' schemas and rows (`server/routes/docs.ts`): listing, reading and writing a
  * text, making, renaming, copying and deleting any kind, a title, a task, a project, an event, a
- * table's cells, and what reads the whole vault — the index, the graph, the
- * corpus, the search.
+ * table's cells, and what reads the whole vault — the index, the corpus, the
+ * search.
  *
  * **The sha1 `base` and the 409 are the whole of a write's safety, and nothing here moves them.**
  * `base` is read by `baseFrom` (`server/http.ts`) exactly as the handlers read it before — absent or `null` is "I have not seen
@@ -406,31 +406,6 @@ const Refs = named(
   }),
 );
 
-const Graph = named(
-  "Graph",
-  "The vault as a graph (`src/graph/wire.ts`): documents as parallel arrays, links as pairs of indexes into them, and the fields a view colours, filters and groups by.",
-  z.object({
-    v: about("The wire's version.", z.literal(1)),
-    ids: z.array(z.string()),
-    names: z.array(z.string()),
-    titles: z.array(z.string().nullable()),
-    links: about("Pairs of document indexes, flat: `[from, to, from, to, …]`.", z.array(z.int())),
-    fields: z.array(
-      z.object({
-        key: z.string(),
-        label: z.string(),
-        none: z.string(),
-        type: z.enum(["one", "many"]),
-        tree: z.literal(true).optional(),
-        values: z.array(z.looseObject({ key: z.string(), label: z.string() })),
-        of: z.array(z.int()).optional(),
-        start: z.array(z.int()).optional(),
-        items: z.array(z.int()).optional(),
-      }),
-    ),
-  }),
-);
-
 const Corpus = named(
   "Corpus",
   "Every text cut into the units search matches, streamed as it is made.",
@@ -595,15 +570,6 @@ export const DOC_ROUTES = [
     summary: "Every document and its references",
     tag: TAG,
     answers: { 200: json("The index, streamed.", Index) },
-  }),
-  route({
-    method: "get",
-    path: "/__board/graph",
-    operationId: "graph",
-    summary: "The vault as a graph",
-    description: "The index without the references' text, a fraction of its size: what the graph view draws.",
-    tag: TAG,
-    answers: { 200: json("The graph, streamed.", Graph) },
   }),
   route({
     method: "get",

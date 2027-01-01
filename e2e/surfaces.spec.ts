@@ -19,7 +19,7 @@ import { newFile, openSettings, openSidebar, openVaultMenu, type SettingsTab, se
  *
  * **What makes a picture the same twice.**
  *
- * - **A vault of its own** (`graph.spec.ts`'s reason): the suite's vault changes under a screenshot
+ * - **A vault of its own**: the suite's vault changes under a screenshot
  *   while other workers write to it, and the sidebar lists it. One per worker, named the same in
  *   every one, holding the fixed files below. *This week* makes a second, with tasks in its bands.
  * - **The clock is pinned** to 11 March 2031, 10:00 UTC (the image's zone), so the calendar's month,
@@ -27,9 +27,7 @@ import { newFile, openSettings, openSidebar, openVaultMenu, type SettingsTab, se
  *   page left on the real clock: the server stamps a deletion with its own time, and a page a few
  *   years ahead of it would count the days left from the wrong end.
  * - **What differs by machine or release is masked**: the version, the server's address, and a
- *   folder's path on disk (the vault is a fresh temp folder). The graph's WebGL drawing is hidden
- *   rather than masked, since its layout is a simulation's (`graph.spec.ts` says why it has no
- *   baseline of its own): what this one holds is the page around it.
+ *   folder's path on disk (the vault is a fresh temp folder).
  * - **A vault's mark wears one hue**, which it otherwise takes from the vault's id, new every run.
  * - **A dialog's own focus is kept**: what has the caret on opening is part of how it looks.
  *
@@ -514,19 +512,6 @@ const PAGES: PageSurface[] = [
       await expect(page.locator("[data-dag-cal-hrs-now]")).toBeVisible();
       await withSidebar(page);
       await blur(page);
-    },
-  },
-  {
-    name: "graph",
-    open: async (page, theme) => {
-      await go(page, theme, "graph=1");
-      await expect(page.locator("[data-dag-graph-display]")).toBeVisible({ timeout: 30_000 });
-      await expect(page.locator('[data-dag-graph="rest"]')).toBeVisible({ timeout: 30_000 });
-      await withSidebar(page);
-      await blur(page);
-      /* The drawing is the simulation's, not the chrome's: hidden, so the page around it is the picture. */
-      await page.addStyleTag({ content: "[data-dag-graph-surface], .dag-graph__labels { visibility: hidden !important; }" });
-      await expect(page.locator("[data-dag-graph-canvas]")).toBeHidden();
     },
   },
   {

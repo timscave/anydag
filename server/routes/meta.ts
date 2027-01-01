@@ -20,7 +20,7 @@ import { zoneIn } from "../frontmatter";
 import { grammar } from "../grammar";
 import { bodyAs, err } from "../http";
 import { localDocument } from "../openapi";
-import { ComponentDeleteBody, GenerateBody, GraphViewBody, LlmTestBody, SettingsBody, TabsBody } from "../schema/meta";
+import { ComponentDeleteBody, GenerateBody, LlmTestBody, SettingsBody, TabsBody } from "../schema/meta";
 import { readPrefs, writePrefs, type Scope } from "./prefs";
 
 const PROMPT_MAX = 4000;
@@ -117,32 +117,6 @@ export function metaRoutes(app: Hono, s: Session): void {
     }
     s.home.set(tabsKey(), JSON.stringify(value));
     return c.json({ tabs: value });
-  });
-
-  /* -- the Graph page's view (#459) -------------------------------------------------------- */
-
-  /* What the Graph page colours, filters and groups by, and its sliders: kept in the app's home by
-     the vault's id, for the tabs' reason — how one person looks at the graph is not a document of
-     the vault. Opaque here: `src/graph/view.ts`'s `viewOf` reads it back leniently. */
-  const graphViewKey = () => `graph-view:${s.vault.id}`;
-  app.get("/api/graph-view", (c) => {
-    const raw = s.home.get(graphViewKey());
-    let view: unknown = null;
-    try {
-      view = raw ? (JSON.parse(raw) as unknown) : null;
-    } catch {
-      view = null;
-    }
-    return c.json({ view });
-  });
-  app.put("/api/graph-view", async (c) => {
-    const { view: value } = await bodyAs(c, GraphViewBody);
-    if (value === null) {
-      s.home.set(graphViewKey(), null);
-      return c.json({ view: null });
-    }
-    s.home.set(graphViewKey(), JSON.stringify(value));
-    return c.json({ view: value });
   });
 
   /* -- saved components -------------------------------------------------------------------- */

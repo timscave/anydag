@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { ACCENT, ACCOUNT_PREF_KEYS, VAULT_PREF_KEYS } from "@/settings/prefs";
 import { withAccent } from "@/theme/accent";
 import { THEMES, paperTheme } from "@/theme/useTheme";
-import { lookOf } from "@/ui/graph/look";
 
 /** The accent a person chose (#1207): a preset's name, laid over the theme that is drawn. */
 
@@ -42,9 +41,5 @@ describe("a chosen accent", () => {
   it("does not reach what is printed", () => {
     expect(paperTheme(withAccent(paper, "teal"))).toBe(paper);
     expect(paperTheme(withAccent(dark, "teal"))).toBe(paper);
-  });
-
-  it("reaches the graph, which is drawn from numbers and not from the stylesheet", () => {
-    expect(lookOf(withAccent(paper, "teal")).paint.accent).not.toEqual(lookOf(paper).paint.accent);
   });
 });

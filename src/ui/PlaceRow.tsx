@@ -25,7 +25,6 @@ const PLACE_HOOK = {
   home: null,
   tasks: "data-dag-sidebar-tasks",
   calendar: "data-dag-sidebar-calendar",
-  graph: "data-dag-sidebar-graph",
 } satisfies Record<PlaceId, string | null>;
 
 /**
