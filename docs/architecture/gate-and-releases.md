@@ -478,6 +478,23 @@ tests a pull request's `unit` job runs. A pull request's shards run it; so does
 and it says which. The number of browsers comes from the machine (`scripts/e2e-lib.sh`: cores − 2 and
 free memory at 600 MB a worker, clamped to 1..6) and the run prints why; `ANYDAG_E2E_WORKERS` overrides.
 
+**The browser suite does not draw the same thing in four themes** (#1276, #1277). `check:theme` holds
+every theme to the same roles, and Paper Dark has Paper's fonts and metrics to the last value (Neutral
+Dark, Neutral's), so what a theme can change is its colours, and in Neutral also its sizes. `reference.spec.ts`
+draws all sixteen boards in Paper, thirteen in Neutral (its font is `system-ui` and its tile, group, row and
+edge metrics are its own: every layout and every metric it overrides is on a board) and nine in each dark
+theme, the ones that between them wear every colour a diagram has; its header names what is not drawn
+outside Paper. `task-colours.spec.ts` and `calendar-colours.spec.ts` walk every surface against its role in
+Paper and Neutral and measure the text of every screen against 4.5:1 in all four; `chart`, `shapes`,
+`figures`, Home's and Projects' overdue tests run in Paper and Neutral; the pictures of chrome (`callouts`,
+the calendar card, Trash, the toast, the AI tab) in Paper, Paper Dark and Neutral. **Kept in all four**, each
+added for a defect that was in one theme: `colour-roles.spec.ts` and `doctabs.spec.ts` (#1259, where
+`paper200` sank in the dark ones, and #1260), `settings-contrast.spec.ts` and the *Read only* pill;
+`surfaces.spec.ts` and `contrast.spec.ts` stay at Paper and Paper Dark. A check a unit test already holds is
+not also run four times in a browser: the event menu is one test (`calendar.spec.ts`), and a table renamed or
+moved with a save pending is the controller's `test/docfile-carry.test.ts` plus one browser test that reads
+what only a page shows, the grid not remounted and the address following the file and its folder.
+
 **`playwright.config.ts` sets `retries: 1`.** A check that passes on its second try is reported as
 `flaky` on Playwright's summary line; one that fails twice is a failure. Under `CI` it also sets
 `forbidOnly` and `trace: "on-first-retry"`.

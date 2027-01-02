@@ -272,8 +272,9 @@ by surface, is *The task screens* in `DESIGN.md`, and `npm run check:design` hol
   column a task is dragged onto (`accentSoft` and the outline), a link. A field in use in the Filter
   card and the fading mark on a task just made are `paper200`, since neither is a selection. A
   board's card is `card` on its column's `paper100`.
-- `e2e/task-colours.spec.ts` reads these from the computed styles in all four themes, tells the
-  states apart with the colour taken out, and measures the text of the task screens against 4.5:1.
+- `e2e/task-colours.spec.ts` reads these from the computed styles in Paper and Neutral (the dark themes
+  carry the same roles), tells the states apart with the colour taken out, and measures the text of the
+  task screens against 4.5:1 in all four themes.
 
 ### Inbox (#725)
 
@@ -1485,8 +1486,9 @@ the element, so no `.tsx` chooses a colour.
   is `ink`.
 - **Not drawn yet**: the thing whose card is open (#745, `paper200` and heavy) and a drop on a week's cell (#747, `accentSoft` and the outline) get
   their selectors, and their lines in the check, with the surface.
-- `e2e/calendar-colours.spec.ts` reads these from the computed styles in all four themes, checks no
-  other hue is anywhere on the calendar, and measures its text against 4.5:1.
+- `e2e/calendar-colours.spec.ts` reads these from the computed styles in Paper and Neutral (the dark
+  themes carry the same roles), checks no other hue is anywhere on the calendar, and measures its text
+  against 4.5:1 in all four themes.
 
 ### The two layouts of a week and a day (#742, #743)
 
