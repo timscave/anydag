@@ -110,6 +110,14 @@ describe("the report", () => {
     });
     expect(md).toContain("**Nothing slower.**");
   });
+
+  it("is called what it compares: a pull request unless it is told (#1267)", () => {
+    const about = { base: "a", head: "b", rounds: 3, what: "" };
+    expect(markdown([], about)).toContain("### Bench: this pull request against its base\n");
+    expect(markdown([], { ...about, title: "develop against the last nightly" })).toContain(
+      "### Bench: develop against the last nightly\n",
+    );
+  });
 });
 
 /**

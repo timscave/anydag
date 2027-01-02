@@ -271,8 +271,11 @@ commit (`updated_at`) — how long the push took to become a green pull request,
 a runner and any failed attempt that was re-run. Median and p90 in minutes.
 
 For a **push to `develop`**, a successful `ci.yml` run created in the window: its `updated_at` minus
-its `created_at`. Median and p90 in minutes. The two are reported separately because a pull request
-runs the selection and a push runs the whole suite.
+its `created_at`. Median and p90 in minutes. The two are reported separately because they are not the
+same work. **What a push runs changed on 2027-01-02** (#1266): for a commit the merge queue passed, only
+the `fast tier` and `core` jobs, where it had been every job of `checks.yml`. `core` was already one of
+the two longest, so the number still says how long a push takes to go green, but a fall across that date
+is partly this and not a faster suite (the install also lost about 50 s that day, #1268).
 
 Rolling: the same over the seven days ending at the tag. No successful run is `n/a`. **Polarity:
 lower is better.**

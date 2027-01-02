@@ -110,7 +110,7 @@ jobs:
         env:
           TAG: ${{ inputs.tag }}
         run: node scripts/check-version.mjs "$TAG"
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       # The Rust core's binding (#640), required here so that a package never goes out without it
       # unnoticed: the build below would skip it on a runner with no Rust. macOS packages both
       # architectures from one job, so it builds the second one's too. Windows lists in TypeScript

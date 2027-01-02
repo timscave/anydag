@@ -16,6 +16,11 @@
 # deletes. It is restored after the install, keyed on what decides whether it is valid (the
 # lockfile and the tsconfigs) and then on the commit: a run starts from the newest one a branch or
 # `develop` saved, so it checks what changed. Pull requests read the caches `develop` saves.
+#
+# **`npm ci` never asks for an audit** (#1268). The audit is one request to the registry, which took
+# 40 to 60 s of a 50 to 70 s install on a runner, in every job here; without it the install is 7 to 11 s.
+# The packages' install scripts cost nothing and still run. Advisories are `dependency-review.yml`'s and
+# Dependabot's.
 name: checks
 
 on:
@@ -35,6 +40,10 @@ on:
         default: false
       qa:
         description: "Also run the QA suite's properties 10,000 times each, on a random seed."
+        type: boolean
+        default: false
+      caches_only:
+        description: "The merge queue passed this commit: run only the jobs that save a cache (fast, core)."
         type: boolean
         default: false
 
@@ -83,7 +92,7 @@ jobs:
         env:
           TAG: ${{ inputs.tag }}
         run: node scripts/check-version.mjs "$TAG"
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - name: tsc's incremental build info
         uses: actions/cache@v6
         with:
@@ -100,9 +109,10 @@ jobs:
   # change reaches (#828): `scripts/e2e-plan.mjs` reads the journey map (`scripts/journeys.mjs`) and
   # names them, and `vitest.config.ts` takes them as `QA_SELECT`; the api server's tests are left out
   # unless the change can reach them (`API_SELECT`, #1274). A path the map does not know reaches every
-  # one of both. A push, the nightly and a release run them all; so does `npm run checks`.
+  # one of both. A push the queue did not pass, the nightly and a release run them all; so does `npm run checks`.
   unit:
     name: unit
+    if: ${{ !inputs.caches_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -134,7 +144,7 @@ jobs:
           echo "qa/ tests: $qa; api tests: $api"
           echo "QA_SELECT=$qa" >> "$GITHUB_ENV"
           echo "API_SELECT=$api" >> "$GITHUB_ENV"
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npm run checks -- unit
 
   # The store's contracts once more with every test vault watched from the start, as `anydag serve`
@@ -142,6 +152,7 @@ jobs:
   # so not in the commit hook.
   watched:
     name: store over a kept listing
+    if: ${{ !inputs.caches_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -154,7 +165,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - name: The store's contracts over a kept listing
         env:
           ANYDAG_TEST_WATCH: "1"
@@ -209,7 +220,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - name: The binding
         run: node scripts/core.mjs --require
       - name: The core's listing against the TypeScript's
@@ -235,6 +246,7 @@ jobs:
   # Its heap limit is in the script (`package.json`, #1031), so this job gets the same as the hook.
   promises:
     name: promises
+    if: ${{ !inputs.caches_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -247,7 +259,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npm run lint:promises
 
   # The QA suite deep (#827, qa/README.md): every property of `qa/` 10,000 times instead of the
@@ -273,7 +285,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - name: Every property, 10,000 times, on a random seed
         run: |
           seed=$(node -e 'console.log(Math.floor(Math.random() * 2 ** 31))')
@@ -315,7 +327,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - name: Convergence (a hundred seeds)
         run: npm run api:converge
       - name: Meta, routes and the collector on Postgres

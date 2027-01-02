@@ -60,6 +60,16 @@ organization has been called `timscave` since 2026-12-23. How it works now:
   pull request out and rebuilds the ones behind it without it. So the ruleset no longer requires a
   branch to be up to date (`strict_required_status_checks_policy` is off): the queue tests the
   merge on the current `develop` instead, and five land in the time one used to.
+- **A tree that just passed is not run again** (#1270). A pull request alone in its group, on the base
+  it was last tested on, is the same files a second time: 35 of the 90 landings before this, about six
+  minutes of waiting each. The first job of `ci.yml` and of `e2e.yml` asks `scripts/tested-before.mjs`,
+  and when the pull request's newest run of **both** workflows is green and recorded this tree on this
+  base, `CI passed` and `e2e` go green at once and name the runs they rely on; only the secret scan
+  runs again. The base counts because the selections and the waste checks are made against it. Each
+  pull request run uploads its record as an artifact named `tested-<tree>-<base>`, since GitHub's API
+  does not say what `develop` was when a run tested it. **Everything else runs in full**: two in a
+  group, one queued behind another, a base that moved, a red or cancelled run, no record, an error from
+  the API, and any change under `.github/` or to the script. `test/tested-before.test.ts` has each.
 - **The policy checks answer the queue at once.** `PR title`, `PR target` and `Linked issue` judge
   the pull request, which a queue's branch has not got: in a `merge_group` their jobs are skipped,
   and a skipped required check passes. They already passed on the pull request it came from.
@@ -117,7 +127,7 @@ reads now:
     selection, traced from the group's base on `develop`. The push hook runs every `qa/` test (and the
     api tests the same way, from its own diff), and the nightly the whole browser suite, so a gap in
     the map shows the next morning. The push to `develop` runs the `@smoke` tier only
-    (#1008): its squash holds the tree the queue tested, and running everything again cost ten
+    (#1008), and not even that for a commit the queue passed (#1266): its squash holds the tree the queue tested, and running everything again cost ten
     minutes and four runners a landing.
   - **What the selection leaves out, and when it does not** (#1273, #1278). `e2e/failure-states.spec.ts`
     is 97 tests, each titled by its journey (`J-NOTES · note · stale`): a change that reaches J-NOTES
@@ -218,7 +228,8 @@ channel until the next nightly published. It keeps the GitHub *releases* of the 
 branch — electron-updater reads the ten newest releases, and ten nightlies in a row would hide a
 beta's next version from it. Beside the build it runs the two resource guards,
 `node scripts/bench.mjs --guard` (idle CPU on a 1k-file vault, a 200-node layout), which go red on a
-2x regression and hold nothing back, and the whole bench at every vault size (`bench, full`), whose
+2x regression and hold nothing back, the edit timings against the commit the last nightly was built
+from (`bench since the last nightly`, #1267), red when a stable one got much slower, and the whole bench at every vault size (`bench, full`), whose
 JSON is kept ninety days as the run's `bench-<version>` artifact so the numbers can be plotted night
 over night — see *The bench* in [`limits.md`](limits.md). And it keeps
 **an issue per test that passed only on retry** (#494): the suite retries a failed test once, so a
@@ -384,8 +395,8 @@ is `all` for a path of `API_PATHS` in `scripts/journeys.mjs`, for anything every
 for a path the map does not know; a change to `src/note/` is `none`, to `server/sync/` `all`. The
 tests import more than is listed (`api/test/harness/world.ts` builds a real `Vault`, so all of
 `src/note/` is behind it): the list is the code the sync, the logs and the feedback are, and a
-break elsewhere that only an api test would catch is found on the push to `develop` or by the
-nightly.
+break elsewhere that only an api test would catch is found by the nightly, the next morning (the push
+to `develop` runs no unit test for a commit the queue passed, #1266).
 
 **Secrets are refused before anything else** (`scripts/secrets.sh`, gitleaks with `.gitleaks.toml`).
 The repository is public — the API server too — so a pushed secret is a published one, and no later
@@ -435,14 +446,14 @@ beside its title and gets no pin. See *A page that names no vault lands in the s
 
 | Workflow | Runs | On |
 |---|---|---|
-| `ci.yml` → `CI passed` | the fast tier (`checks.yml`: `fast tier` — `checks.sh static` —, `unit` — with the `qa/` and api tests the change reaches — and the watched store contracts, as three jobs side by side) and `promises`; the desktop app (`desktop-build.yml`) on Linux when something it is built from changed, on all three systems for `main`, `release/**` and `hotfix/**`; actionlint when a workflow changed | pull requests into and pushes to `develop`, `main`, `release/**`, `hotfix/**` |
-| `e2e.yml` → `e2e` | on a pull request, the merge queue's included, what the change can reach (`scope: changed`: the `@smoke` tier plus the specs `scripts/e2e-plan.mjs` names, those of the journeys it reaches among them, #828), sharded five ways — eight when that is the whole suite, as for a path the journey map does not know or a helper of `e2e/`, one when it is only up to three named specs (#1269) —, without the specs `SLOW` leaves out and with a journey's own failure-state tests (#1273, #1278); the `@smoke` tier sharded three ways on a push to `develop` and the whole suite eight ways on one to `release/**` (#1008), one run at a time per branch with only the newest push waiting; the shards' reports merged into one, off the path to `e2e` | the same branches; `workflow_call` with `scope: smoke \| full` |
+| `ci.yml` → `CI passed` | the fast tier (`checks.yml`: `fast tier` — `checks.sh static` —, `unit` — with the `qa/` and api tests the change reaches — and the watched store contracts, as three jobs side by side) and `promises`; the desktop app (`desktop-build.yml`) on Linux when something it is built from changed, on all three systems for `main`, `release/**` and `hotfix/**`; actionlint when a workflow changed. On a push to `develop` the merge queue passed, only `fast tier` and `core` (#1266) | pull requests into and pushes to `develop`, `main`, `release/**`, `hotfix/**` |
+| `e2e.yml` → `e2e` | on a pull request, the merge queue's included, what the change can reach (`scope: changed`: the `@smoke` tier plus the specs `scripts/e2e-plan.mjs` names, those of the journeys it reaches among them, #828), sharded five ways — eight when that is the whole suite, as for a path the journey map does not know or a helper of `e2e/`, one when it is only up to three named specs (#1269) —, without the specs `SLOW` leaves out and with a journey's own failure-state tests (#1273, #1278); nothing on a push to `develop` that the merge queue passed (#1266), else the `@smoke` tier sharded three ways, and the whole suite eight ways on one to `release/**` (#1008), one run at a time per branch with only the newest push waiting; the shards' reports merged into one, off the path to `e2e` | the same branches; `workflow_call` with `scope: smoke \| full` |
 | `ci.yml` → `secrets` (in `CI passed`) | gitleaks over the commits the pull request or push adds; the selftest first | the same events as `ci.yml` |
 | `pr-policy.yml` → `PR title`, `PR target`, `Linked issue` | a Conventional Commit title; `main` only from `release/*` or `hotfix/*`; a pull request into develop closes a `status: ready` issue (the owner, bots and a PR labelled `no-issue` exempt) | every pull request event, including an edit or a label |
 | `nightly.yml`, `release.yml`, `cut-release.yml` | see *Versions and releases* | a schedule, a tag, a button |
 | `deploy.yml` → `backup and restore` | the api's deployment restored: a stack up, data through Caddy, `backup.sh`, a fresh stack, `restore.sh`, and the data read back | pull requests and pushes that touch `deploy/**` or `api/**`; a weekly cron (Monday 03:15 UTC); a button |
-| `bench.yml` → `base against head` | when the change can reach the built page or server (`scripts/bench-plan.mjs`), the edit timings of the pull request's head and its merge base, built and measured in turn on one runner (`scripts/bench-compare.mjs`); the table in the summary and in one comment on the pull request; red only on a large regression of a stable metric — *The bench* in [`limits.md`](limits.md) | pull requests into `develop`; advisory, not required |
-| `codeql.yml`, `dependency-review.yml` | static security analysis; new dependencies' advisories and licences | pull requests and develop; not required |
+| `bench.yml` → `base against head` | when the commits between can reach the built page or server (`scripts/bench-plan.mjs`), the edit timings of a head and its merge base, built and measured in turn on one runner (`scripts/bench-compare.mjs`); the table in the summary and in one comment on the pull request; red only on a large regression of a stable metric — *The bench* in [`limits.md`](limits.md) | a pull request labelled `bench`; every night, `develop` against the last nightly's commit; a button (#1267). Advisory, not required |
+| `codeql.yml`, `dependency-review.yml` | static security analysis; new dependencies' advisories and licences | pull requests, and CodeQL weekly on `develop` (Monday 04:23 UTC), not on each push (#1271); not required |
 
 `CI passed` and `e2e` are summary jobs: a reusable workflow's jobs do not exist when the job that calls
 them is skipped, and a workflow with `paths-ignore` never starts, and either leaves a required check
@@ -459,8 +470,10 @@ slowest setting the pace), and `e2e` does not wait for the merged report. A pull
 `--only-changed` which specs a change under `e2e/` reaches; the `plan` job, which has no
 `node_modules`, only decides whether anything runs and how many shards it takes. **A push to `develop` runs the `@smoke` tier
 once for the tip, not once a merge** (the whole suite until #1008; a push to `release/**` still runs
-it): the push runs share one concurrency group per branch, which lets one run finish and keeps only
-the newest waiting. Ten merges in ninety seconds had started forty
+it), **and nothing when the merge queue already passed that commit** (#1266): 83 of the 87 pushes
+after the queue began were a commit it had just tested, and not one of them went red in `e2e`. An admin
+merge, or `main` merged back, has no queue run and is tested. The push runs
+share one concurrency group per branch, which lets one run finish and keeps only the newest waiting. Ten merges in ninety seconds had started forty
 four-minute shards and queued every open pull request for up to four and a half minutes. A red push
 run is bisected among the merges since the last green one; the nightly runs the whole suite again.
 
@@ -492,7 +505,8 @@ scripted harness `ANYDAG_CHAT_FAKE=1` (`server/chat/fake.ts`) rather than a mode
 | pre-commit | the secret scan, then `checks.sh static` (lint, format, knip, the typechecks, the `check:*` contracts, the two waste checks): no unit test | about 15 s |
 | pre-push | the unit suite (`checks.sh unit`, the api tests only when the push can reach them) and the two waste checks, side by side; the browser selection only with `ANYDAG_PREPUSH_E2E=1`. Not `lint:promises` nor the watched store contracts: CI's | a minute or two |
 | pull request, the merge queue's too | all of the above again (CI is the authority: hooks can be skipped and machines are dirty) — the unit suite with the `qa/` tests the change reaches —, the desktop app on Linux, and the browser selection below, sharded five ways (eight for the whole suite) | the required checks green in about a minute and a half |
-| push to `develop` | the fast tier and the browser suite's `@smoke` tier, once for the newest push of a burst (#1008) | |
+| the merge queue, for files that just passed on the same base | the secret scan; the rest relies on the pull request's runs (#1270) | under a minute |
+| push to `develop` | `fast tier` and `core`, which save the caches pull requests start from (#1266); for a commit the merge queue did not pass, the whole fast tier and the browser suite's `@smoke` tier, once for the newest push of a burst (#1008) | |
 | nightly, release | everything — every e2e spec, every `qa/` test 10,000 times on a random seed — with the api's Postgres suites and the desktop app on Linux (the only system that ships for now, #1021) | |
 
 **`pre-push` runs the unit suite once, the two waste checks, and the browser suite only when asked**

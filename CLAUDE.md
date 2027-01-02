@@ -210,8 +210,8 @@ job and the nightly run it too), then `checks.sh static`. `npm run checks` is th
 `check:case`, `check:theme`, `check:literals`, `check:icons`, `check:skill`, `check:design`, `check:states`, `check:site-colours`, `check:openapi`,
 `check:duplication`, `check:complexity`, then `test/parity.test.ts` and the rest of vitest). It needs no browser. Its static half (everything before vitest) is the pre-commit hook, so a commit runs no unit test; its unit half is the pre-push hook, once per push, with the api server's tests left out unless the change can reach them. `npm run lint:promises` and the store's contracts over a watched vault are CI's own jobs and no hook's (#1275): a failure of either is found on the pull request. The
 Playwright suite is the slow tier and runs in the pinned Docker image, locally (`npm run e2e:docker`)
-and in CI (`e2e.yml`: on a pull request the `@smoke` tier plus the specs the change reaches, everything on
-a push); `ANYDAG_PREPUSH_E2E=1 git push` runs a pull request's selection before the push. Update baselines only deliberately, and read them. The required checks are
+and in CI (`e2e.yml`: on a pull request the `@smoke` tier plus the specs the change reaches, nothing on
+a push the merge queue passed); `ANYDAG_PREPUSH_E2E=1 git push` runs a pull request's selection before the push. Update baselines only deliberately, and read them. The required checks are
 `CI passed`, `e2e`, `PR title`, `PR target` and `Linked issue`. Hooks never stash; do not `--no-verify` past a failure, fix the cause. Details: [`gate-and-releases.md`](docs/architecture/gate-and-releases.md).
 
 ## Working on a change
