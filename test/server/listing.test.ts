@@ -148,7 +148,9 @@ describe("a listing beside other work", () => {
     const got = await listing;
     expect(got.t.notes).toHaveLength(3000);
     expect(got.ran).toBe(true);
-  });
+    /* Three thousand files written one by one: about a second on a runner, over five on a slow one (the
+       merge queue, 2027-01-02). What is asked is whether the thread came back, not how soon. */
+  }, 30_000);
 
   it("a document made while one runs keeps its row and its created", async () => {
     for (let i = 0; i < 2000; i++) write(env.root, `n/${i}.md`, "x\n");

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Everything, in the order that fails fastest: the fast tier (also `.githooks/pre-commit` and the
-# `checks` job in CI — one list, `scripts/checks.sh`), then the whole Playwright suite — in
+# Everything, in the order that fails fastest: the fast tier (`npm run checks`, both halves: the commit hook runs its static half, the push hook its unit half, and the
+# `checks` jobs in CI side by side — one list, `scripts/checks.sh`), then the whole Playwright suite — in
 # Playwright's Docker image when there is one (`scripts/e2e-docker.sh`: the only place the
 # screenshots are valid, and what CI runs), else on the host's browser with no screenshots compared
 # (`scripts/e2e-local.sh`), which says so.

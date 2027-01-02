@@ -44,6 +44,16 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 export const CHECKS = ["B1", "B2", "B3", "B4", "B5", "B6"];
 
 /**
+ * What *New* is made of — the window row's menu (`NewMenu`), what it does with a pick (`making`), the
+ * window row's tools that hold it (`SidebarTools`) and the box every hanging menu of the shell shares
+ * (`menuBox`). It makes a note, an event, a board, a task, a table, a folder or an upload, so each of
+ * those journeys' specs walks it (`e2e/sidebar.ts`'s `newFile` in `notes`, `calendar`, `reach`,
+ * `templates`; `lock.spec.ts`; `failure-states.spec.ts`), and the shell's own do. Listed in each of
+ * those journeys' `paths` below; J-HOME's `templates.spec.ts` is J-NOTES' too.
+ */
+const NEW_MENU = ["src/ui/{NewMenu,making,SidebarTools}.tsx", "src/ui/menuBox.ts"];
+
+/**
  * Every journey of `qa/workflows.md`.
  *
  *   paths  globs (`*`, `**`, `{a,b}`) of the code that reaches it
@@ -67,6 +77,9 @@ export const JOURNEYS = {
       "src/ui/{sidePanelRule,sidePanelWidth,headerFold,history,recents,places,regions,windowInset,bottomBars,sections,sidebarRoom}.ts",
       "src/ui/{appKeys,useAppKeys,shellCommands,tablistKeys,tree,homeLists,textSize,chrome}.ts",
       "src/ui/{FileLine,FileMark,KindMark}.tsx",
+      "src/ui/{FolderMark,NotRenamed,SettingsUnread,UnsavedNotices,DocSaveToasts,ListProblem,ListRow}.tsx",
+      "src/ui/{menuCard,density,clipboard,markPaths,giveWay,virtual,filter,unsaved,carry,docFile,pendingWrites}.ts",
+      ...NEW_MENU,
       "src/ui/tabs/**",
       "src/settings/tabs.ts",
       "src/styles/{base,chrome}.css",
@@ -121,6 +134,9 @@ export const JOURNEYS = {
       "src/blocks/**",
       "src/ui/{NoteView,NoteTitle,PropLine,TemplatePicker}.tsx",
       "src/ui/templates.ts",
+      "src/ui/{NotRenamed,UnsavedNotices,DocSaveToasts,fieldList}.tsx",
+      "src/ui/{clipboard,useTypedField,unsaved,carry,docFile,pendingWrites}.ts",
+      ...NEW_MENU,
       "src/styles/{blocks,markdown}.css",
       "server/routes/templates.ts",
       "server/frontmatter.ts",
@@ -152,6 +168,7 @@ export const JOURNEYS = {
       "src/styles/{items,nodes}.css",
       "server/{grammar,grammar-worker,handle,parsing,parse-farm,parse-store}.ts",
       "src/ui/{Problems.tsx,problemList.ts}",
+      "src/ui/clipboard.ts",
       "plugins/icons.ts",
       "boards/**",
       "themes/**",
@@ -181,6 +198,9 @@ export const JOURNEYS = {
       "src/styles/canvas.css",
       "src/ui/{ZoomBar,BoardDetails}.tsx",
       "src/ui/{pointerDrag,cardPress}.ts",
+      "src/ui/NotRenamed.tsx",
+      "src/ui/{clipboard,pendingWrites}.ts",
+      ...NEW_MENU,
       "plugins/generate/**",
     ],
     specs: [
@@ -232,6 +252,8 @@ export const JOURNEYS = {
       "server/{trash,uploads,fetch}.ts",
       "src/ui/{Trash,TrashNotice,FileProblem,NotMade}.tsx",
       "src/ui/trashApi.ts",
+      "src/ui/{NotRenamed,ListRow}.tsx",
+      ...NEW_MENU,
     ],
     specs: ["attachments.spec.ts", "folders.spec.ts", "trash.spec.ts", "file-problem.spec.ts", "failure-states.spec.ts"],
     qa: ["qa/props/files.test.ts", "qa/server/files.test.ts", "qa/server/history.test.ts", "qa/server/index.test.ts"],
@@ -250,6 +272,9 @@ export const JOURNEYS = {
       "src/ui/{Task,task}*",
       "src/ui/{Inbox,NewTask,NotMade,capture,PlaceTasks,TasksBar,TasksMenu,Tasks,EffortPicker}.tsx",
       "src/ui/{useTaskBoard,useTaskDrag}.ts",
+      "src/ui/{NotRenamed,ListProblem,ListRow,fieldList}.tsx",
+      "src/ui/{menuCard,density,virtual}.ts",
+      ...NEW_MENU,
       "server/routes/{relations,handoff}.ts",
       "server/{handoff,tasknumber}.ts",
     ],
@@ -284,14 +309,21 @@ export const JOURNEYS = {
     bar: { B1: true, B2: true, B3: 1109, B4: true, B5: 1106, B6: true },
   },
   "J-PLAN": {
-    paths: ["src/note/{plan,week}.ts", "server/routes/week.ts", "src/ui/{ThisWeek,TaskPlan}.tsx", "src/ui/weekModel.ts"],
+    paths: ["src/note/{plan,week}.ts", "server/routes/week.ts", "src/ui/{ThisWeek,TaskPlan,ListRow}.tsx", "src/ui/weekModel.ts"],
     specs: ["this-week.spec.ts", "task-keys.spec.ts", "calendar-keys.spec.ts"],
     qa: ["qa/server/tasks-model.test.ts"],
     bar: { B1: true, B2: true, B3: 1109, B4: true, B5: 1106, B6: true },
   },
   "J-PROJECTS": {
-    paths: ["src/note/project.ts", "server/routes/projects.ts", "server/projects.ts", "src/ui/{Project,project}*"],
-    specs: ["projects.spec.ts"],
+    paths: [
+      "src/note/project.ts",
+      "server/routes/projects.ts",
+      "server/projects.ts",
+      "src/ui/{Project,project}*",
+      "src/ui/ListRow.tsx",
+      "src/ui/filter.ts",
+    ],
+    specs: ["projects.spec.ts", "failure-states.spec.ts"],
     qa: [],
     bar: { B1: true, B2: true, B3: 1109, B4: 1111, B5: 1106, B6: true },
   },
@@ -302,6 +334,9 @@ export const JOURNEYS = {
       "src/ui/{Calendar,calendar,useCalendar}*",
       "src/ui/{EventBar,EventRow,DateTime,useSeriesQuestion}.tsx",
       "src/ui/{eventMake,useReminders}.ts",
+      "src/ui/ListProblem.tsx",
+      "src/ui/{clipboard,notify,useTypedField}.ts",
+      ...NEW_MENU,
       "server/routes/calendar.ts",
     ],
     specs: [
@@ -314,12 +349,19 @@ export const JOURNEYS = {
       "calendar-range.spec.ts",
       "first-read.spec.ts",
       "reminders.spec.ts",
+      "failure-states.spec.ts",
     ],
     qa: ["qa/props/series.test.ts", "qa/server/events.test.ts"],
     bar: { B1: true, B2: true, B3: 1109, B4: true, B5: 1106, B6: true },
   },
   "J-TABLES": {
-    paths: ["src/table/**", "src/ui/table/**"],
+    paths: [
+      "src/table/**",
+      "src/ui/table/**",
+      "src/ui/{NotRenamed,UnsavedNotices,DocSaveToasts}.tsx",
+      "src/ui/{unsaved,carry,docFile,pendingWrites}.ts",
+      ...NEW_MENU,
+    ],
     specs: ["tables.spec.ts", "failure-states.spec.ts"],
     qa: ["qa/props/table-model.test.ts", "qa/props/save-model.test.ts"],
     bar: { B1: true, B2: 1108, B3: true, B4: true, B5: 1106, B6: true },
@@ -327,7 +369,7 @@ export const JOURNEYS = {
   "J-SEARCH": {
     paths: [
       "src/search/**",
-      "src/ui/{SearchPage,FindRun,Palette}.tsx",
+      "src/ui/{SearchPage,FindRun,Palette,SidebarTools,ListRow,fieldList}.tsx",
       "src/ui/findMatch.ts",
       "server/{searching,upkeep,words,markdown}.ts",
     ],
@@ -343,6 +385,8 @@ export const JOURNEYS = {
       "server/routes/{prefs,telemetry,feedback}.ts",
       "server/{telemetry,feedback,features}.ts",
       "src/features.ts",
+      "src/ui/SettingsUnread.tsx",
+      "src/ui/{density,clipboard,notify}.ts",
     ],
     specs: [
       "accent.spec.ts",
@@ -355,18 +399,19 @@ export const JOURNEYS = {
       "feedback.spec.ts",
       "cloud.spec.ts",
       "first-read.spec.ts",
+      "failure-states.spec.ts",
     ],
     qa: [],
     bar: { B1: true, B2: 1108, B3: 1109, B4: 1110, B5: 1106, B6: 1112 },
   },
   "J-LOCK": {
-    paths: ["src/view/**", "src/ui/Lock.tsx", "src/settings/lock.ts"],
+    paths: ["src/view/**", "src/ui/Lock.tsx", "src/settings/lock.ts", ...NEW_MENU],
     specs: ["lock.spec.ts", "view.spec.ts", "failure-states.spec.ts"],
     qa: [],
     bar: { B1: true, B2: 1108, B3: 1109, B4: 1110, B5: 1106, B6: 1112 },
   },
   "J-HOME": {
-    paths: ["src/ui/{Welcome,Home,TemplatePicker}.tsx", "src/ui/homeLists.ts", "src/note/starters.ts"],
+    paths: ["src/ui/{Welcome,Home,TemplatePicker,ListRow,fieldList}.tsx", "src/ui/homeLists.ts", "src/note/starters.ts"],
     specs: ["home.spec.ts", "vaults.spec.ts", "templates.spec.ts", "telemetry.spec.ts"],
     qa: [],
     bar: { B1: true, B2: 1108, B3: 1109, B4: 1111, B5: 1106, B6: 1112 },
@@ -395,7 +440,14 @@ export const JOURNEYS = {
     bar: { B1: true, B2: 1108, B3: 1109, B4: 1111, B5: 1106, B6: 1112 },
   },
   "J-TAGS": {
-    paths: ["src/note/tags.ts", "src/ui/tags/**", "src/ui/tagFilter.ts", "server/routes/tags.ts", "server/tags.ts"],
+    paths: [
+      "src/note/tags.ts",
+      "src/ui/tags/**",
+      "src/ui/tagFilter.ts",
+      "src/ui/ListRow.tsx",
+      "server/routes/tags.ts",
+      "server/tags.ts",
+    ],
     specs: ["tags.spec.ts", "tag-filter.spec.ts", "tag-manager.spec.ts", "tag-search.spec.ts"],
     qa: [],
     bar: { B1: true, B2: 1108, B3: 1109, B4: 1111, B5: 1106, B6: true },
@@ -406,7 +458,7 @@ export const JOURNEYS = {
       "server/chat/**",
       "server/routes/chat.ts",
       "server/mcp/chat.ts",
-      "src/ui/{LlmSentence,ModelPicker,ProviderMark,TaskHand}.tsx",
+      "src/ui/{LlmSentence,ModelPicker,ProviderMark,TaskHand,ListRow}.tsx",
       "src/ui/modelList.ts",
       "src/settings/{aiFeature,aiSwitch,llmReason,modelChoice,providerNames,providerStatus,useAi,useProviders}.ts",
       "src/settings/ModelChip.tsx",
@@ -431,7 +483,7 @@ export const JOURNEYS = {
     bar: { B1: true, B2: 1108, B3: 1109, B4: 1111, B5: 1106, B6: 1113 },
   },
   "J-DESKTOP": {
-    paths: ["src/ui/updates.ts"],
+    paths: ["src/ui/updates.ts", "src/ui/pendingWrites.ts"],
     specs: ["update.spec.ts"],
     qa: [],
     bar: { B1: true, B2: 1108, B3: 1109, B4: 1110, B5: 1106, B6: 1112 },
@@ -470,16 +522,126 @@ export const LANDING = {
   "qa/server/stale.test.ts": 837,
 };
 
-/** What every journey stands on: a change here reaches all of them. */
-const EVERYWHERE = [
-  /^package(-lock)?\.json$/,
-  /^(vite\.config\.ts|tsconfig(\.worker)?\.json)$/,
-  /^src\/(App|main)\.tsx$/,
-  /^scripts\/dev\.sh$/,
+/**
+ * Specs whose every test is named by its journey first — `J-NOTES · note · stale` — so a run can pick
+ * one journey's tests out with `--grep` (#1273). `e2e/failure-states.spec.ts` is the matrix of every
+ * failure state, 97 tests, and says so in its header. A journey a change reaches that lists such a
+ * spec and is named here runs only its own tests in it; a journey that lists it and is **not** named
+ * here (J-LOCK: the lock is one row of every column, and has no column of its own) runs the whole file, as does
+ * a change to the spec itself, to a helper it imports, or to every journey. A name here with no test
+ * under it would run nothing for that journey: `test/journeys.test.ts` holds each to the spec's text.
+ */
+export const TITLED = {
+  "failure-states.spec.ts": [
+    "J-CANVAS",
+    "J-EVENTS",
+    "J-FILES",
+    "J-NOTES",
+    "J-PROJECTS",
+    "J-SETTINGS",
+    "J-TABLES",
+    "J-TASKS",
+    "J-VAULT",
+  ],
+};
+
+/**
+ * Specs that a pull request and the merge queue leave out unless the change could move what they
+ * guard (#1278): the spec itself, a helper it imports, or a path listed here. The nightly and a
+ * release run every spec, as does a push to `release/**`. Each stays in its journeys' `specs`, so the
+ * coverage check still holds it. Only a guard of a *resource limit that moves slowly* belongs here:
+ * `doctabs-memory.spec.ts` (ten notes in tabs stay within 1.5 times the memory of one, 21 s).
+ */
+export const SLOW = {
+  "doctabs-memory.spec.ts": ["src/ui/tabs/**"],
+};
+
+/**
+ * **What can change an api test** (#1274). `api/**\/*.test.ts` is 215 tests, a fifth of the unit
+ * suite's time, and a pull request runs them only when the change could reach them: the api server
+ * and the sync it serves, the client of it, the logs and the feedback relay, what the tests import
+ * from outside `api/` (`api/test/harness/world.ts` builds a real `Vault` and the sync engine on it:
+ * `server/{home,ids,names}.ts`, `server/sync/**`, `server/vault.ts`, and `src/note/merge.ts`), and what
+ * every test run loads (`vitest.config.ts`, `qa/{env,setup}.ts`, the setup files of `test/`).
+ * **Plus anything every journey stands on, and any path the map does not know**: `select` answers
+ * `api: "all"` for those. The api tests import far more than this through `server/vault.ts` — all of
+ * `src/note/`, for one — and a change there is not listed: the nightly and a release run
+ * them all, and a break they would have found is found there (the push to `develop` runs no unit test
+ * for a commit the merge queue passed, #1266).
+ */
+export const API_PATHS = [
+  "api/**",
+  "deploy/**",
+  "server/sync/**",
+  "server/routes/sync.ts",
+  "server/schema/cloud.ts",
+  "src/sync/**",
+  "src/settings/sync.ts",
+  "src/telemetry/**",
+  "src/feedback/**",
+  "server/{telemetry,feedback,features,ids}.ts",
+  "server/routes/{telemetry,feedback}.ts",
+  "src/note/merge.ts",
+  "vitest.config.ts",
+  "qa/{env,setup}.ts",
+  "test/server/{answers.setup,spec}.ts",
+  "test/{node-sqlite,elk-worker-stub}.ts",
+  /* How the unit suite is chosen and run: a change to the choosing is tested with everything. */
+  "{package.json,package-lock.json,tsconfig.json}",
+  "scripts/{checks.sh,e2e-plan.mjs,journeys.mjs}",
+  ".githooks/pre-push",
+  ".github/workflows/{checks,ci}.yml",
+];
+
+/**
+ * **What every journey stands on**: a change here reaches all of them, and each entry says why. This
+ * is the list a file is on *on purpose* — a file under `src/`, `server/`, `plugins/` or `cli/` that is
+ * on no journey's `paths` and not here is a mistake, which `--check` prints and fails on, and which
+ * still runs every journey until somebody maps it. When in doubt about a file's reach, it belongs
+ * here: running too much is the price, and running too little is the bug.
+ */
+export const EVERYWHERE = [
+  { why: "the dependencies every journey runs on", files: ["package.json", "package-lock.json"] },
+  { why: "how the page is built and typed", files: ["vite.config.ts", "tsconfig.json", "tsconfig.worker.json"] },
+  { why: "how the dev server every spec talks to is started", files: ["scripts/dev.sh"] },
+  {
+    why: "the entry and the window every page is drawn in, and the boundary that catches what a page throws",
+    files: ["src/main.tsx", "src/App.tsx", "src/ui/Boundary.tsx"],
+  },
+  {
+    why: "the gate in front of every page: who the person is, and the server that stopped letting the page in",
+    files: ["src/auth/**", "src/ui/ServerLost.tsx"],
+  },
+  { why: "the locale every date, time and sort is formatted by", files: ["src/locale.ts"] },
+  {
+    why: "the chunks every page but the first is loaded as",
+    files: ["src/ui/{chunk.ts,chunks.tsx}"],
+  },
+  {
+    why: "the primitives nine to twenty journeys' dialogs, toasts, tooltips, controls and failure forms are made of, and the shared helpers of the suite press",
+    files: ["src/ui/{Dialog,Toast,Tooltip,controls,StateForm}.tsx", "src/ui/{tooltipPlace,escape}.ts"],
+  },
+  {
+    why: "the top bar every page draws, the command registry every page registers into, and the Details slot every page fills",
+    files: ["src/ui/Toolbar.tsx", "src/ui/{commands,details}.ts"],
+  },
+  {
+    why: "the local server's spine: the app every route is mounted in, its entry and build, the request context, the error shape, and the vault store, listing, cache and watcher every read and write goes through",
+    files: [
+      "server/{app,main,http,context,scope,vault,names,home,kept,listing,list-worker,front-store,watch,pace,code-hash}.ts",
+      "server/build.mjs",
+    ],
+  },
+  {
+    why: "the routes every page calls: a document's read and write, the change feed, and the preferences and who-am-I",
+    files: ["server/routes/{docs,events,meta}.ts"],
+  },
 ];
 
 /** What no journey runs: a change here alone reaches none. */
 const NOWHERE = [
+  /* Declarations of types: typechecked by the fast tier, and nothing at run time. */
+  /^src\/.*\.d\.ts$/,
   /* Prose. Under `boards/` a `.md` is a fixture the suite draws, and is J-DIAGRAM's. */
   /^(?!boards\/).*\.md$/,
   /^(docs|spec|site|skills|test|e2e|desktop|\.github|\.githooks|\.claude)\//,
@@ -523,12 +685,13 @@ export function globRe(glob) {
  * What one changed path reaches: `{ journeys: [...] | "all", qa?: [...] | "all", why }`.
  * `qa` is set only for a path under `qa/`.
  */
-export function reachOf(file) {
+export function reachOf(file, map = JOURNEYS) {
   const qa = qaReach(file);
   if (qa) return { journeys: [], ...qa, why: "qa" };
-  if (EVERYWHERE.some((re) => re.test(file))) return { journeys: "all", why: "everything stands on it" };
+  const stood = EVERYWHERE.find((e) => e.files.some((g) => globRe(g).test(file)));
+  if (stood) return { journeys: "all", why: `everything stands on it: ${stood.why}` };
   if (NOWHERE.some((re) => re.test(file))) return { journeys: [], why: "no journey runs it" };
-  const ids = Object.keys(JOURNEYS).filter((id) => JOURNEYS[id].paths.some((g) => globRe(g).test(file)));
+  const ids = Object.keys(map).filter((id) => map[id].paths.some((g) => globRe(g).test(file)));
   if (ids.length > 0) return { journeys: ids, why: "mapped" };
   return { journeys: "all", why: "unknown to the map" };
 }
@@ -539,23 +702,42 @@ export function reachOf(file) {
  * @param {string[]} files  repository-relative paths
  * @param {(f: string) => boolean} [exists]  whether a `qa/` test is there to run (a `LANDING` one may
  *        not be yet); the default asks the disk, relative to the working directory
- * @returns {{ journeys: string[] | "all", specs: string[] | "all", qa: string[] | "all", unknown: string[] }}
- *          `specs` are `e2e/` file names; `qa` repository paths; `unknown` the paths that made it all
+ * @returns {{ journeys: string[] | "all", specs: string[] | "all", whole: string[] | "all",
+ *            titled: Record<string, string[]>, qa: string[] | "all", api: "all" | "none", unknown: string[] }}
+ *          `specs` are `e2e/` file names; `whole` those of them that run entire, and `titled` the rest:
+ *          a spec of `TITLED` and the journeys whose own tests in it run; `qa` repository paths; `api`
+ *          whether the api tests (`api/**\/*.test.ts`) can be reached; `unknown` the paths that made it all
  */
 export function select(files, exists = (f) => fs.existsSync(f)) {
-  const { journeys, qa, unknown, allQa } = gather(files);
-  if (unknown.length > 0) return { journeys: "all", specs: "all", qa: "all", unknown };
+  const { journeys, qa, unknown, allQa, api } = gather(files);
+  if (unknown.length > 0) return { journeys: "all", specs: "all", whole: "all", titled: {}, qa: "all", api: "all", unknown };
   const specs = new Set();
+  const whole = new Set();
+  const titled = {};
   for (const id of journeys) {
-    for (const s of JOURNEYS[id].specs) specs.add(s);
+    for (const s of JOURNEYS[id].specs) {
+      specs.add(s);
+      if (TITLED[s]?.includes(id)) (titled[s] ??= new Set()).add(id);
+      else whole.add(s);
+    }
     for (const t of JOURNEYS[id].qa) if (exists(t)) qa.add(t);
   }
+  /* A spec some journey runs entire is entire, whoever else asked for part of it. */
+  for (const s of whole) delete titled[s];
   return {
     journeys: [...journeys].sort(),
     specs: [...specs].sort(),
+    whole: [...whole].sort(),
+    titled: Object.fromEntries(Object.entries(titled).map(([s, ids]) => [s, [...ids].sort()])),
     qa: allQa ? "all" : [...qa].sort(),
+    api: api ? "all" : "none",
     unknown,
   };
+}
+
+/** Whether a changed path can change an api test: what `API_PATHS` lists. */
+export function reachesApi(file) {
+  return API_PATHS.some((g) => globRe(g).test(file));
 }
 
 /** Each path's reach, added up: the journeys, the `qa/` tests named, and the paths that reach all. */
@@ -564,14 +746,16 @@ function gather(files) {
   const qa = new Set();
   const unknown = [];
   let allQa = false;
+  let api = false;
   for (const f of files) {
     const r = reachOf(f);
     if (r.journeys === "all") unknown.push(f);
     else for (const id of r.journeys) journeys.add(id);
     if (r.qa === "all") allQa = true;
     else for (const t of r.qa ?? []) qa.add(t);
+    if (reachesApi(f)) api = true;
   }
-  return { journeys, qa, unknown, allQa };
+  return { journeys, qa, unknown, allQa, api };
 }
 
 /* ── The coverage check ───────────────────────────────────────────────────────────────────────── */
@@ -617,7 +801,65 @@ export function coverage(root = ROOT, map = JOURNEYS) {
       ids.flatMap((id) => map[id].qa),
     ).map((t) => `${t} belongs to no journey`),
     ...ids.flatMap((id) => journeyProblems(id, map[id], { specs, qaTests, tracked })),
+    ...unmapped(tracked, map),
   ];
+}
+
+/** The code directories whose every file the map must know, by journey or as reaching all of them. */
+const MAPPED_DIRS = /^(src|server|plugins|cli)\//;
+
+/**
+ * **The files the map does not know.** Each is a file of the app on no journey's `paths` and not in
+ * `EVERYWHERE`, so that it reaches every journey by default and a change to it runs the whole suite:
+ * safe, and a habit rather than a decision. Each is named, so that it gets its journeys, or a line in
+ * `EVERYWHERE` that says why it reaches all of them (#1272).
+ */
+export function unmapped(tracked, map = JOURNEYS) {
+  return tracked
+    .filter((f) => MAPPED_DIRS.test(f) && reachOf(f, map).why === "unknown to the map")
+    .map(
+      (f) =>
+        `${f} is on no journey's paths and not in EVERYWHERE: map it to the journeys it reaches, or list it there with the reason it reaches all of them`,
+    );
+}
+
+/**
+ * What `TITLED`, `SLOW` and `API_PATHS` name that is not there. Everything wrong, as sentences; none
+ * means each spec exists and lists its journeys, every journey of `TITLED` has tests under its id
+ * (a name with none would run nothing), and every glob matches a file.
+ */
+export function rulesCoverage(root = ROOT, map = JOURNEYS) {
+  const tracked = trackedFiles(root);
+  const read = (spec) => {
+    try {
+      return fs.readFileSync(path.join(root, "e2e", spec), "utf8");
+    } catch {
+      return null;
+    }
+  };
+  const matchesNone = (g) => !tracked.some((f) => globRe(g).test(f));
+  return [
+    ...Object.entries(TITLED).flatMap(([spec, ids]) => titledProblems(spec, ids, read(spec), map)),
+    ...Object.entries(SLOW).flatMap(([spec, globs]) => [
+      ...(read(spec) === null ? [`SLOW names e2e/${spec}, which does not exist`] : []),
+      ...(Object.values(map).some((j) => j.specs.includes(spec)) ? [] : [`SLOW names e2e/${spec}, which no journey lists`]),
+      ...globs.filter(matchesNone).map((g) => `SLOW's path ${g} matches no file`),
+    ]),
+    ...API_PATHS.filter(matchesNone).map((g) => `API_PATHS' ${g} matches no file`),
+    ...EVERYWHERE.flatMap(({ files }) => files.filter(matchesNone)).map((g) => `EVERYWHERE's ${g} matches no file`),
+  ];
+}
+
+/** What is wrong with one spec of `TITLED`: the text is the spec's (`null`: it is not there), `ids` its journeys. */
+function titledProblems(spec, ids, text, map) {
+  const problems = text === null ? [`TITLED names e2e/${spec}, which does not exist`] : [];
+  for (const id of ids) {
+    if (!map[id]?.specs.includes(spec)) problems.push(`TITLED names ${id} for e2e/${spec}, and ${id} does not list that spec`);
+    if (text !== null && !text.includes(`"${id}"`)) {
+      problems.push(`TITLED names ${id} for e2e/${spec}, which has no test of that journey`);
+    }
+  }
+  return problems;
 }
 
 /**
@@ -698,7 +940,13 @@ function journeyProblems(id, j, { specs, qaTests, tracked }) {
 function trackedFiles(root) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
   try {
-    return execFileSync("git", ["ls-files"], { cwd: root, env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
+    return execFileSync("git", ["ls-files"], {
+      cwd: root,
+      env,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+    })
       .split("\n")
       .filter(Boolean);
   } catch {
@@ -727,14 +975,14 @@ export function baseline(map = JOURNEYS) {
 
 function main(argv) {
   if (argv.includes("--check")) {
-    const problems = [...coverage(), ...smokeCoverage()];
+    const problems = [...coverage(), ...smokeCoverage(), ...rulesCoverage()];
     for (const p of problems) console.error(`journeys: ${p}`);
     if (problems.length > 0) {
       console.error(`journeys: ${problems.length} problem${problems.length === 1 ? "" : "s"} — the map is scripts/journeys.mjs`);
       process.exit(1);
     }
     console.log(
-      `journeys: the map covers every journey, every e2e spec and every qa/ test, and each journey has its @smoke test`,
+      `journeys: the map covers every journey, every e2e spec, every qa/ test and every file of src/, server/, plugins/ and cli/, and each journey has its @smoke test`,
     );
     return;
   }

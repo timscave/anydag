@@ -1,20 +1,29 @@
-# The pull request's bench (#527): what a change does to the time a person waits on while editing.
+# The bench of a change (#527): what it does to the time a person waits on while editing.
+#
+#   a pull request labelled `bench`   its head against its merge base, on the label and on each push after
+#   `nightly.yml`, every night        `develop` against the commit the last nightly was built from, so a
+#                                     regression nobody asked about shows within a day
+#   Actions → bench → Run workflow    any two commits or branches
+#
+# **Not on every pull request** (#1267). It was, from 18 November to 2 January: about 630 runs of some
+# ten minutes, and one said "slower", on the day the workflow was added. *The bench* in
+# `docs/architecture/limits.md` has the record.
 #
 #   plan     whether the change can reach what is measured — `scripts/bench-plan.mjs`, the rule
 #            `scripts/e2e-plan.mjs` uses for the browser suite, read for the built page and server.
 #            Prose, tests, CI config, the desktop shell and the api server run nothing.
-#   compare  the pull request's head and its merge base, each installed and built, and measured **on
+#   compare  the head and its merge base with the base, each installed and built, and measured **on
 #            one runner, in one job, in turn**: `scripts/bench-compare.mjs` runs the head's
 #            `scripts/bench.mjs --only edit --sizes 1000` on each build three times, alternating, and
 #            compares the rounds. A runner's absolute numbers move with whatever shares its host; two
 #            builds measured side by side on it do not move between each other.
-#   comment  the table, in the job summary and as one comment on the pull request, updated in place.
+#   comment  the table, as one comment on the pull request, updated in place. It is in the job summary
+#            whoever asked.
 #
 # **Advisory.** `compare` goes red only on a large regression of a stable metric (at least 1.5x and
 # 50 ms slower, every head round above every base round, on a metric whose own base rounds are within
-# 1.5x of each other), and it is not a required check: it is in neither `CI passed` nor `e2e`, and the
-# merge queue reads only the required checks. It joins them once its runs show it does not go red on
-# noise; *The bench* in `docs/architecture/limits.md` keeps the record.
+# 1.5x of each other), and it is not a required check: it is in neither `CI passed` nor `e2e`, the
+# merge queue reads only the required checks, and a nightly publishes without waiting for it.
 #
 # In the Playwright image, like the e2e suite and the nightly's bench, for the same Chromium every run.
 name: bench
@@ -22,9 +31,43 @@ name: bench
 on:
   pull_request:
     branches: [develop]
+    types: [opened, reopened, synchronize, labeled]
+  workflow_call:
+    inputs:
+      base:
+        description: "The commit to compare with."
+        type: string
+        required: true
+      head:
+        description: "The commit to measure."
+        type: string
+        required: true
+      title:
+        description: "What the table is called."
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "The commit or branch to compare with."
+        type: string
+        required: true
+      head:
+        description: "The commit or branch to measure."
+        type: string
+        default: develop
+        required: true
 
+# One bench per pull request, the superseded one cancelled. An event that starts none (a pull request
+# without the label, another label added to one that has it) gets a group of its own, so it cancels
+# nothing.
 concurrency:
-  group: bench-pr-${{ github.event.pull_request.number }}
+  group: >-
+    ${{ github.event_name == 'pull_request'
+    && contains(github.event.pull_request.labels.*.name, 'bench')
+    && (github.event.action != 'labeled' || github.event.label.name == 'bench')
+    && format('bench-pr-{0}', github.event.pull_request.number)
+    || format('bench-run-{0}', github.run_id) }}
   cancel-in-progress: true
 
 permissions:
@@ -33,30 +76,38 @@ permissions:
 jobs:
   plan:
     name: plan
+    if: >-
+      github.event_name != 'pull_request'
+      || (contains(github.event.pull_request.labels.*.name, 'bench')
+      && (github.event.action != 'labeled' || github.event.label.name == 'bench'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       run: ${{ steps.plan.outputs.run }}
       base: ${{ steps.plan.outputs.base }}
+      head: ${{ steps.plan.outputs.head }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || inputs.head }}
           fetch-depth: 0
       - id: plan
         env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          ASKED_BASE: ${{ github.event.pull_request.base.sha || inputs.base }}
         run: |
+          # A commit, or a branch somebody typed.
+          head="$(git rev-parse HEAD)"
+          asked="$(git rev-parse --verify --quiet "origin/$ASKED_BASE^{commit}" || git rev-parse --verify "$ASKED_BASE^{commit}")"
           # The merge base, not the base branch's tip: what the head was written on, so the only
-          # difference between the two builds is the pull request's own.
-          base="$(git merge-base "$PR_BASE" "$PR_HEAD")"
-          plan="$(node scripts/bench-plan.mjs --base "$base" --head "$PR_HEAD")"
+          # difference between the two builds is the change's own.
+          base="$(git merge-base "$asked" "$head")"
+          plan="$(node scripts/bench-plan.mjs --base "$base" --head "$head")"
           echo "$plan"
           run="$(printf '%s' "$plan" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(String(JSON.parse(s).run)))')"
           {
             echo "run=$run"
             echo "base=$base"
+            echo "head=$head"
           } >> "$GITHUB_OUTPUT"
 
   compare:
@@ -76,11 +127,12 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       npm_config_cache: /tmp/npm-cache
       BASE: ${{ needs.plan.outputs.base }}
-      HEAD: ${{ github.event.pull_request.head.sha }}
+      HEAD: ${{ needs.plan.outputs.head }}
+      TITLE: ${{ inputs.title || (github.event_name == 'pull_request' && 'this pull request against its base') || 'the head against its base' }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ needs.plan.outputs.head }}
           path: head
       - uses: actions/checkout@v7
         with:
@@ -105,7 +157,7 @@ jobs:
         run: |
           set +e
           node head/scripts/bench-compare.mjs --base base --head head --base-name "${BASE:0:7}" --head-name "${HEAD:0:7}" \
-            --rounds 3 --only edit --sizes 1000 --markdown bench.md --json bench-compare.json
+            --title "$TITLE" --rounds 3 --only edit --sizes 1000 --markdown bench.md --json bench-compare.json
           code=$?
           set -e
           echo "code=$code" >> "$GITHUB_OUTPUT"
@@ -130,7 +182,7 @@ jobs:
   comment:
     name: comment
     needs: [plan, compare]
-    if: ${{ !cancelled() && needs.plan.outputs.run == 'true' }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.plan.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

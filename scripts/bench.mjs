@@ -113,6 +113,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { missingReleaseRows, previousRelease, RELEASE_DIR, releaseTable, releaseValues, writeRelease } from "./bench-release.mjs";
+import { firstToLaunch } from "./lib/browser.mjs";
 import { enter } from "./session.mjs";
 
 const require = createRequire(import.meta.url);
@@ -698,26 +699,17 @@ async function openFeed(s) {
 /* -- Chromium ------------------------------------------------------------------------------------- */
 
 async function launchBrowser(args = []) {
-  const candidates = [process.env.ANYDAG_CHROMIUM, undefined, "/opt/pw-browsers/chromium"].filter(
-    (c, i, all) => all.indexOf(c) === i,
-  );
-  let last;
-  for (const executablePath of candidates) {
-    try {
-      const server = await chromium.launchServer({ ...(executablePath ? { executablePath } : {}), args });
-      const browser = await chromium.connect(server.wsEndpoint());
-      const stop = async () => {
-        live.delete(stop);
-        await browser.close().catch(() => undefined);
-        await server.close().catch(() => undefined);
-      };
-      live.add(stop);
-      return { browser, pid: server.process()?.pid ?? null, stop };
-    } catch (e) {
-      last = e;
-    }
-  }
-  throw last;
+  return firstToLaunch(async (executablePath) => {
+    const server = await chromium.launchServer({ ...(executablePath ? { executablePath } : {}), args });
+    const browser = await chromium.connect(server.wsEndpoint());
+    const stop = async () => {
+      live.delete(stop);
+      await browser.close().catch(() => undefined);
+      await server.close().catch(() => undefined);
+    };
+    live.add(stop);
+    return { browser, pid: server.process()?.pid ?? null, stop };
+  });
 }
 
 async function pageOn(b, s, size = { width: 1440, height: 900 }) {

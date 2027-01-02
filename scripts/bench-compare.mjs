@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * A pull request against its base, on one machine, side by side (#527).
+ * A change against its base, on one machine, side by side (#527).
  *
  *   node scripts/bench-compare.mjs --base <checkout> --head <checkout> [--rounds 3]
  *                                  [--only edit] [--sizes 1000] [--ratio 1.5] [--floor 50]
- *                                  [--base-name <s>] [--head-name <s>] [--json <file>] [--markdown <file>]
+ *                                  [--base-name <s>] [--head-name <s>] [--title <s>]
+ *                                  [--json <file>] [--markdown <file>]
  *
  * `--base` and `--head` are two checkouts, each built (`npx vite build && node server/build.mjs`).
  * This script runs **this checkout's** `scripts/bench.mjs` on each with `--app`, so both builds are
@@ -37,6 +38,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 export const DEFAULTS = { ratio: 1.5, floor: 50 };
+const TITLE = "this pull request against its base";
 
 export const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -85,13 +87,14 @@ const ms = (x) => (x === null || x === undefined ? "—" : x >= 100 ? `${Math.ro
 const rounds = (xs) => xs.map((x) => Math.round(x)).join(", ");
 
 /** The table, in Markdown: what moved first, then the rest. */
-export function markdown(verdicts, { base, head, rounds: n, what, machine, ratio = DEFAULTS.ratio, floor = DEFAULTS.floor }) {
+export function markdown(verdicts, about) {
+  const { base, head, rounds: n, what, machine, title = TITLE, ratio = DEFAULTS.ratio, floor = DEFAULTS.floor } = about;
   const order = { slower: 0, faster: 1, noisy: 2, missing: 3, same: 4 };
   const sorted = [...verdicts].sort((a, b) => order[a.verdict] - order[b.verdict] || a.metric.localeCompare(b.metric));
   const slower = verdicts.filter((v) => v.verdict === "slower");
   const lines = [
     "<!-- anydag-bench -->",
-    "### Bench: this pull request against its base",
+    `### Bench: ${title}`,
     "",
     slower.length
       ? `**${slower.length} slower:** ${slower.map((v) => `\`${v.metric}\` ${ms(v.baseMs)} → ${ms(v.headMs)}`).join(", ")}.`
@@ -208,6 +211,7 @@ function main(argv) {
     rounds: n,
     what: `\`--only ${only} --sizes ${sizes}\``,
     machine: m,
+    title: opt("--title"),
     ratio,
     floor,
   });

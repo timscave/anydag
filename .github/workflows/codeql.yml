@@ -1,14 +1,16 @@
-# CodeQL over the TypeScript: on every pull request into develop or main, on every push to develop,
-# and weekly, so a new query finds what was already merged. Results are in the repository's
-# Security → Code scanning.
+# CodeQL over the TypeScript: on every pull request into develop or main, and weekly on develop, so a
+# new query finds what was already merged. Results are in the repository's Security → Code scanning.
+#
+# **Not on a push to develop** (#1271): that was the analysis the pull request had just had, about 52
+# runner minutes in nine days. A pull request needs no fresh analysis of develop to show its own
+# alerts: GitHub shows one there only when all its lines are in the pull request's diff
+# (https://docs.github.com/en/code-security/concepts/code-scanning/code-scanning-alerts).
 #
 # Needs the repository's *default setup* for code scanning switched off — the two cannot both
 # upload — and Advanced Security's code scanning, which is free for a public repository.
 name: codeql
 
 on:
-  push:
-    branches: [develop]
   pull_request:
     branches: [develop, main]
     paths-ignore:

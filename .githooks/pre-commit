@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 #
-# `scripts/secrets.sh staged` and then `scripts/checks.sh` before every commit: a secret scan of
-# what the commit records, then both typechecks, the `check:*` contracts and the unit suite. About fourteen seconds on an eight-core machine, and a quarter of the CPU
-# it took, which is the whole argument for it being here rather than on `pre-push` — see the
-# header of that script.
+# `scripts/secrets.sh staged` and then `scripts/checks.sh static` before every commit: a secret scan
+# of what the commit records, then lint, format, knip, both typechecks and the `check:*` contracts.
+# About fifteen seconds on a CI runner, and **no unit test**: the unit suite is `.githooks/pre-push`'s
+# (`checks.sh unit`), once per push and not once per commit (#1275). A commit is made many times in
+# an afternoon, often in several worktrees at once, and six thousand tests on four workers each time
+# were what made the timing-sensitive ones fail under the load (#1097); the checks here are the ones
+# a commit can fail by itself, and a push is where the tests a change can break are run.
 #
 # Installed by `npm run prepare`, which `npm install` and `npm ci` both run: `git config
 # core.hooksPath .githooks`. The path is **relative on purpose**. Git resolves a relative
@@ -12,7 +15,12 @@
 # `.claude/worktrees/`, each finding its own copy. An absolute path would point every worktree at
 # the main checkout's hooks.
 #
-# **Four things it deliberately does not do.**
+# **Five things it deliberately does not do.**
+#
+# It does not run the unit suite, `npm run lint:promises` or the watched store contracts. The suite
+# is the push's; the last two are CI's own jobs (`promises`, `store over a kept listing` in
+# `.github/workflows/checks.yml`), and a failure of either is found on the pull request, minutes
+# after the push, and not before it (#1275). `npm run checks` runs both halves.
 #
 # It does not run Playwright. Those checks need a dev server, and two things make them wrong as
 # a commit gate even when it is up: every spec writes its fixture into `boards/` and reads it
@@ -26,10 +34,10 @@
 # stack is shared with every worktree and with any other agent session open on it, so a hook that
 # pushes and pops could restore somebody else's work over yours. So **this checks the working tree,
 # not what is staged** — an imprecision stated rather than hidden. It matters less than it sounds:
-# `tsc` and `vitest` are whole-project questions and there is no staged-files version of either.
+# `tsc` and the linters are whole-project questions and there is no staged-files version of them.
 #
 # It does not replace CI. `--no-verify` exists, machines are dirty, and nothing here runs the
-# slow tier or the packaging steps. What it buys is latency — nine seconds instead of finding out
+# slow tier or the packaging steps. What it buys is latency — fifteen seconds instead of finding out
 # from GitHub in minutes — and latency is the only thing it claims.
 #
 # It does not fail a checkout that has no dependencies. Cloning and committing before `npm ci` is
@@ -52,4 +60,4 @@ if [ ! -d node_modules ]; then
   exit 0
 fi
 
-exec bash scripts/checks.sh
+exec bash scripts/checks.sh static

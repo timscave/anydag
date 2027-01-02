@@ -58,8 +58,8 @@ No other pre-release word (`rc`, `alpha`) is a release: `release.yml` refuses th
 
 | Event | Runs |
 |---|---|
-| a pull request into `develop`, in the merge queue too | fast tier (typecheck, lint, contracts, unit — with only the `qa/` tests of the journeys the change reaches); the desktop app on **Linux**, if something it is made of changed; `e2e.yml`'s selection: the smoke tier plus the specs of the journeys the change reaches (#828); the policy checks (title, target, linked issue); CodeQL; dependency review |
-| a push to `develop` | fast tier, every `qa/` test; the whole e2e suite |
+| a pull request into `develop`, in the merge queue too | fast tier (typecheck, lint, contracts, unit — with only the `qa/` tests of the journeys the change reaches); the desktop app on **Linux**, if something it is made of changed; `e2e.yml`'s selection: the smoke tier plus the specs of the journeys the change reaches (#828); the policy checks (title, target, linked issue); CodeQL and dependency review, not in the queue. The queue runs only the secret scan for files that just passed on the same base (#1270) |
+| a push to `develop` | the `fast tier` and `core` jobs, for their caches (#1266); for a commit the merge queue did not pass, the whole fast tier with every `qa/` test, and the e2e smoke tier |
 | a push to `release/**` or `hotfix/**`, a pull request into one, a pull request into `main` | the fast tier and the desktop app on **Linux** (Windows and macOS too once they ship again, *Linux only, for now*); e2e |
 | `nightly.yml`, every night at 02:00 UTC | everything: fast tier, the api server's convergence harness and Postgres suites, full e2e, the desktop app on Linux — then publishes |
 | a release tag | the same everything — every e2e spec, every `qa/` property 10,000 times on a random seed — then publishes; a stable release carries its development health report |
