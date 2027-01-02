@@ -291,8 +291,8 @@ const tokenColour = (page: Page, variable: string) =>
 
 /* #855: Home said an overdue task in the fact voice (regular, slate), the same as *Due today* under it;
    on All tasks and in a project the same words are heavy and `dangerText`. It is the *needs you* state,
-   so the words at the row's end are heavy and `dangerText` in the light themes (`dangerText` is one role in all
-   four, and `task-colours.spec.ts` reads it in the dark ones), and the name stays regular. */
+   so the words at the row's end are heavy and `dangerText` in the two light themes, and the name stays regular.
+   The dark ones wear the same role by the same CSS (`check:theme`), so they are not read again. */
 for (const theme of ["paper", "neutral"]) {
   test(`an overdue task on Home is the needs you state: heavy, in dangerText, in words · ${theme}`, async ({ page }) => {
     const task = (name: string, title: string, due: string) =>

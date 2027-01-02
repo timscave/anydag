@@ -312,8 +312,8 @@ test("Projects lists each project with its state, target and progress, from the 
 });
 
 /* #859: a target date or a milestone's date that has passed says *Overdue* the way a task list does:
-   heavy and `dangerText`, in the light themes (the role is one in all four; `task-colours.spec.ts` reads it in the
-   dark ones). A date still ahead stays quiet. */
+   heavy and `dangerText`, in the two light themes; the dark ones wear the same role by the same CSS
+   (`check:theme`). A date still ahead stays quiet. */
 const tokenColour = (page: Page, variable: string) =>
   page.evaluate((v) => {
     const probe = document.createElement("span");

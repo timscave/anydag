@@ -12,34 +12,29 @@ const boards = fs
   .map((f) => `reference/${f.replace(".board.md", "")}`);
 
 /**
- * **What each theme draws.** Paper draws all sixteen: it is the default, the smoke tier's and the one a
- * board is written in. The others draw the boards that can show what differs in them, so a diagram is
- * still photographed in every theme, and a board added to the directory is drawn in Paper alone until it
- * is named here.
+ * **What each theme draws** (#1276). A diagram is photographed in every theme, and only as often as the
+ * theme can change it.
  *
- * - **Paper Dark** has Paper's fonts and metrics to the last value (`theme.json`), so it differs
- *   in colour alone. Nine boards draw every colour a diagram wears: a hued card with its icon tile, rows
- *   with their key pills and the crow's foot (`erd`), the class box and its four markers, the swimlane
- *   with its done, wait and stop states and the danger edge (`workflow`), the state card with its quiet
- *   edge and its muted node (`state`), the C4 boxes and the system boundary (`c4`), every sketch shape
- *   and control, the charts, and the sequence's lifelines and fragment. The groups are there in both
- *   levels (`architecture`), and the dashed, labelled and ported edges.
- * - **Neutral Dark** is the same nine: Neutral's metrics and font are the light Neutral's.
- * - **Neutral** is the one theme whose sizes differ: its font is `system-ui`, and its tile, group,
- *   header, row, edge and radius metrics are its own. It draws those nine and the four that lay a diagram
- *   out on their own, which measure the font themselves (`gitgraph`, `mindmap`, `timeline`) or route
- *   edges by its corner radius (`crossings`), so every layout and every metric Neutral overrides is read
- *   on a board.
+ * - **Paper and Neutral** draw all sixteen: Paper is the default, and Neutral has a font and metrics of its
+ *   own (`system-ui`; its tile, group, header, row, edge and radius), so any board can move in it.
+ * - **Paper Dark and Neutral Dark** have their light twin's fonts and metrics to the last value
+ *   (`theme.json`), so they differ in colour alone. Nine boards draw every colour a diagram wears: a hued
+ *   card with its icon tile, rows with their key pills and the crow's foot (`erd`), the class box and its
+ *   four markers, the swimlane with its done, wait and stop states and the danger edge (`workflow`), the
+ *   state card with its quiet edge and its muted node (`state`), the C4 boxes and the system boundary
+ *   (`c4`), every sketch shape and control, the charts, the sequence's lifelines and fragment, and both
+ *   levels of group (`architecture`).
  *
- * Not drawn outside Paper: `activity` (the fork and join bars), `components`, `usecase`. They wear the
- * same tokens as a board that is drawn: the card, the outline, the ink, the hues and their tints.
+ * Not drawn in the dark themes: `activity`, `components`, `crossings`, `gitgraph`, `mindmap`, `timeline`
+ * and `usecase`. They wear the same tokens as a board that is. A board added to the directory is drawn in
+ * the two light themes until it is named here.
  */
-const NEUTRAL_DARK = ["architecture", "c4", "chart", "class", "erd", "sequence", "sketch", "state", "workflow"];
+const IN_THE_DARK = ["architecture", "c4", "chart", "class", "erd", "sequence", "sketch", "state", "workflow"];
 const DRAWN: Record<string, string[] | "all"> = {
   paper: "all",
-  "paper-dark": NEUTRAL_DARK,
-  "neutral-dark": NEUTRAL_DARK,
-  neutral: [...NEUTRAL_DARK, "crossings", "gitgraph", "mindmap", "timeline"].sort(),
+  neutral: "all",
+  "paper-dark": IN_THE_DARK,
+  "neutral-dark": IN_THE_DARK,
 };
 for (const [theme, names] of Object.entries(DRAWN))
   for (const name of names === "all" ? [] : names)

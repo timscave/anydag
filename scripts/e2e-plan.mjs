@@ -21,7 +21,7 @@
  *            this list has not heard of — the safe side): the `@smoke` tier, which touches every
  *            surface
  *   pixels   what changes how a board is drawn (`boards/`, `icons/`, `public/`, `themes/`, and the
- *            drawing layers of `src/`): also `reference.spec.ts`, the 45 screenshots, because the
+ *            drawing layers of `src/`): also `reference.spec.ts`, the boards' screenshots, because the
  *            smoke tier holds only ten of them, and `surfaces.spec.ts`, since a theme or a stylesheet
  *            moves the chrome's pixels too
  *   chrome   the app around the diagram (`src/ui/`, `src/settings/`): the smoke tier and

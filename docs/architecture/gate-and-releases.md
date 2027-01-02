@@ -546,10 +546,9 @@ free memory at 600 MB a worker, clamped to 1..6) and the run prints why; `ANYDAG
 **The browser suite does not draw the same thing in four themes** (#1276, #1277). `check:theme` holds
 every theme to the same roles, and Paper Dark has Paper's fonts and metrics to the last value (Neutral
 Dark, Neutral's), so what a theme can change is its colours, and in Neutral also its sizes. `reference.spec.ts`
-draws all sixteen boards in Paper, thirteen in Neutral (its font is `system-ui` and its tile, group, row and
-edge metrics are its own: every layout and every metric it overrides is on a board) and nine in each dark
-theme, the ones that between them wear every colour a diagram has; its header names what is not drawn
-outside Paper. `task-colours.spec.ts` and `calendar-colours.spec.ts` walk every surface against its role in
+draws all sixteen boards in Paper and in Neutral (its font is `system-ui` and its tile, group, row and
+edge metrics are its own, so any board can move in it) and nine in each dark theme, the ones that between
+them wear every colour a diagram has; its header names what is not drawn there. `task-colours.spec.ts` and `calendar-colours.spec.ts` walk every surface against its role in
 Paper and Neutral and measure the text of every screen against 4.5:1 in all four; `chart`, `shapes`,
 `figures`, Home's and Projects' overdue tests run in Paper and Neutral; the pictures of chrome (`callouts`,
 the calendar card, Trash, the toast, the AI tab) in Paper, Paper Dark and Neutral. **Kept in all four**, each
