@@ -265,7 +265,7 @@ for (const width of [1440, 1024, 390]) {
     const empty = await textLeft(page, title);
     expect(await textLeft(page, "[data-dag-trash-none] .dag-state__sentence")).toBe(empty);
     const col = (await page.locator(column).boundingBox())!;
-    expect(col.width).toBeLessThanOrEqual(650);
+    expect(col.width).toBeLessThanOrEqual(700);
 
     /* With items: the sentence and the first day's heading are at that edge. */
     const name = await make(page, ws, "plan", "Plan");

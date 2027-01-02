@@ -49,6 +49,11 @@ The first paragraph.
 - a list item
 `;
 
+/** What a note's body is read at (#1261): the theme's 14px, which a card on a board keeps, times 16/14. */
+const READING = 16;
+/** A note's title: a size up from the note's own H1, the theme's 26px at the same 16/14. */
+const TITLE = ((26 * 16) / 14) * 1.35;
+
 let name = "";
 let board = "";
 let note = "";
@@ -234,17 +239,17 @@ test("a note reads at the step, its text and its title", async ({ page }) => {
   await openNote(page);
 
   await expect(page.locator(".dag-note-view .bn-editor")).toBeVisible();
-  expect(await sizeOf(page, ".dag-note-view .bn-editor")).toBeGreaterThan(14);
-  expect(await sizeOf(page, ".dag-note-title")).toBeGreaterThan(26 * 1.35);
+  expect(await sizeOf(page, ".dag-note-view .bn-editor")).toBeGreaterThan(READING);
+  expect(await sizeOf(page, ".dag-note-title")).toBeGreaterThan(TITLE);
 
-  /* Down one step, and back to the theme's own. */
+  /* Down one step, and back to the default. */
   await choose(page, "small");
-  expect(await sizeOf(page, ".dag-note-view .bn-editor")).toBeLessThan(14);
-  expect(await sizeOf(page, ".dag-note-title")).toBeLessThan(26 * 1.35);
+  expect(await sizeOf(page, ".dag-note-view .bn-editor")).toBeLessThan(READING);
+  expect(await sizeOf(page, ".dag-note-title")).toBeLessThan(TITLE);
 
   await choose(page, "default");
-  expect(await sizeOf(page, ".dag-note-view .bn-editor")).toBeCloseTo(14, 1);
-  expect(await sizeOf(page, ".dag-note-title")).toBeCloseTo(26 * 1.35, 0);
+  expect(await sizeOf(page, ".dag-note-view .bn-editor")).toBeCloseTo(READING, 1);
+  expect(await sizeOf(page, ".dag-note-title")).toBeCloseTo(TITLE, 0);
 });
 
 test("the month a date is jumped to from follows the step, and stays inside its card", async ({ page }, info) => {
@@ -322,11 +327,11 @@ test("a snapshot reads none of it", async ({ page }) => {
   /* A step stored directly, as a person who chose Large yesterday would leave it. */
   await page.evaluate(() => localStorage.setItem("dag:text-size", "large"));
 
-  /* The note editor draws the same page read-only, at the theme's own ramp. */
+  /* The note editor draws the same page read-only, at the default step. */
   await openNote(page, "&snapshot=1");
   await expect(page.locator("html")).toHaveAttribute("data-dag-text-size", "default");
   await expect(page.locator(".dag-note-view .dag-md")).toBeVisible();
-  expect(await sizeOf(page, ".dag-note-view .dag-md")).toBeCloseTo(14, 1);
+  expect(await sizeOf(page, ".dag-note-view .dag-md")).toBeCloseTo(READING, 1);
 
   /* And a board's board is the default chrome's — the snapshot draws no chrome, but the explicit
      `?theme=` case is the one place an instruction still wins, and text size has no such source. */
@@ -383,4 +388,40 @@ test("nothing overflows in the sidebar, a menu or Settings at Large", async ({ p
   expect(card.x).toBeGreaterThanOrEqual(0);
   expect(card.x + card.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.screenshot({ path: info.outputPath("settings-large.png") });
+});
+
+test("a note's text is 16px to write and to read, and a phone scrolls no part of the page sideways (#1261)", async ({ page }) => {
+  const word = "averyveryverylongwordwithnobreakinit".repeat(3);
+  fs.writeFileSync(
+    note,
+    `${NOTE}
+A line with \`some code\` and ${word}.
+
+\`\`\`ts
+const line = "a line of code that is a good deal longer than a phone is wide, so it has to scroll in its own box";
+\`\`\`
+
+| One heading | Another heading | A third heading | A fourth heading |
+| --- | --- | --- | --- |
+| some words | some more words | and a few more | and the last of them |
+`,
+  );
+  for (const [extra, root] of [
+    ["", ".dag-note-view .bn-editor"],
+    ["&view=1", ".dag-note-view .dag-note-view__page.dag-md"],
+  ] as const) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openNote(page, extra);
+    expect(await sizeOf(page, root)).toBeCloseTo(READING, 1);
+    expect(await sizeOf(page, `${root} p`)).toBeCloseTo(READING, 1);
+    /* The rest of the ramp goes up with it, so a heading is still a heading. */
+    expect(await sizeOf(page, `${root} h1`)).toBeCloseTo((26 * 16) / 14, 1);
+    expect(await sizeOf(page, `${root} h2`)).toBeCloseTo((20 * 16) / 14, 1);
+    expect(await sizeOf(page, `${root} pre`)).toBeCloseTo((12 * 16) / 14, 1);
+    expect(await sizeOf(page, `${root} table`)).toBeCloseTo((13 * 16) / 14, 1);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await sizeOf(page, root)).toBeCloseTo(READING, 1);
+    expect(await fits(page.locator(".dag-note-view")), `the page scrolls sideways at 390px (${extra || "editor"})`).toBe(true);
+  }
 });

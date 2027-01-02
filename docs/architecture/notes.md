@@ -149,14 +149,16 @@ Twelve things are load-bearing:
   two classes and an attribute deep so it wins whichever stylesheet loads last. It is chrome in
   `chrome.css`'s sense — off the length list, on the colour rule — and invents no `--dag-*`.
 - **The page is the reading column** (#679, decision 4.0). `dag-note-view__page` is `--chrome-column`
-  (650px) wide, centred in what the page has, the same at 1440, 1024 and 390px, for a note, a task, a
+  (700px, #1261) wide, centred in what the page has, the same at 1440, 1024 and 390px, for a note, a task, a
   project and an event alike; the title, the property line under it and the words of the text start
   and end on its edges. The gutter BlockNote keeps beside its blocks for their handles (`blocks.css`,
   54px, 20px under 720px; `--chrome-note-gutter`) is outside the column, as the page's padding: the
   page's box is `content-box`, and the editor and its read-only stand-in reach back over the gutter
   with a negative margin. So the writing page's height is the window's less the 48px above the title,
   not `100%`. The read-only page (`?view=1`, `?snapshot=1`) is the same column (*A note's page* in
-  `DESIGN.md`). Under the title, whether Details is open or not, is the property line (*The property
+  `DESIGN.md`). Its text is 16px at the default Text size (#1261): `--chrome-note-*` is the theme's
+  `type.md*` times `--note-scale`, set on `.dag-note-view`, which the editor and the read-only page both
+  read and a board's cards do not. Under the title, whether Details is open or not, is the property line (*The property
   line* in `tasks-projects-calendar.md`).
 - **The line after the last block is the editor's, not the file's.** A note that ends in a picture, a
   table or a code block has no text under it to put a caret in. The writing page is therefore tall

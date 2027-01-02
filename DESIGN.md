@@ -30,7 +30,7 @@ and repository path named here in backticks has to exist, or the check fails.
   may type a length. It may not type a colour: every colour is `var(--dag-color-…)`. **Every font
   size reads a `--chrome-text-*` step**, the theme's `ui.text.*` multiplied by `--text-scale` — the
   person's **Text size** in Settings → Appearance (#325) — and a note's Markdown reads
-  `--chrome-note-*`, the theme's `type.md*` at the same scale. The diagram surface is not in that;
+  `--chrome-note-*`, the theme's `type.md*` at the same scale and 16/14 larger (*A note's page*). The diagram surface is not in that;
   it reads `type` and `metric` directly.
 - **The `ui` family is new (#205) and the chrome is moving onto it one screen at a time.**
   `scripts/check-literals.mjs` counts the rules in `chrome.css` that still type their own
@@ -1578,7 +1578,7 @@ and holds its width. `prefers-reduced-motion` stops anything that moves, as it d
 **Home is one reading column** (#675, decisions 2.1, 4.1 and 4.4 of the design refresh): `Home` in
 `src/ui/Home.tsx`, what it shows worked out in `src/ui/homeLists.ts`, drawn by `dag-home` in
 `src/styles/chrome/05-empty-and-errors.css`. The column is the one every text page shares,
-`--chrome-column` (650px), centred and the same at 1440, 1024 and 390px; there is no second layout
+`--chrome-column` (700px), centred and the same at 1440, 1024 and 390px; there is no second layout
 for a narrow window and no second column for a wide one.
 
 - **Headed by the date** (`dag-home__date`, the title voice), the day in the vault's time zone, said
@@ -1604,7 +1604,7 @@ for a narrow window and no second column for a wide one.
   sentence (`dag-home__ask`) and plain `Button`s, with *What's sent* quiet. It is drawn when the
   saved answer lands, so it is last, where it moves nothing. **A question about the app is asked here, in the page**,
   never in a bar over a document.
-- `npm run check:design` holds the column: no rule in the chrome types `650px` but `--chrome-column`'s
+- `npm run check:design` holds the column: no rule in the chrome types `700px` but `--chrome-column`'s
   own, and every page named here, under *A note's page* reads it.
 
 ## A note's page
@@ -1617,6 +1617,12 @@ editor keeps beside its blocks for their handles (54px, 20px under 720px, `--chr
 outside it, as the page's padding, so the page's box is `content-box`. The read-only page (`?view=1`,
 `?snapshot=1`) is the same column: its title and its lines (`dag-note-title--read`,
 `dag-taskbar--read`) and the article under them. None of them sets a text width of its own.
+
+**A note is read at 16px** (#1261), in the editor and read-only alike, and its headings, code and tables
+go up in the same proportion: `--note-scale` (16/14) over the theme's `type.md*`, so the sizes stay one
+ramp. A card on a board draws the same Markdown at the theme's own 14px, since its box is measured from
+it. Small, Default and Large multiply the 16px, as they do everything else. The column is 700px for the
+same reason: about as many words on a line as 650px held at 14px.
 
 ## Projects
 

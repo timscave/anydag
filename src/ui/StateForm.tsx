@@ -29,7 +29,7 @@ export interface StateAction {
  * is the title voice (#663); the sentence is ordinary body text in `slate`; the actions are the
  * chrome's `Button`, so the keyboard and the one focus ring come with them.
  *
- * The reading column is the 650 px one decision 4.0 agreed for text pages. A page that has a column
+ * The reading column is the one text pages share (decision 4.0, 700 px since #1261). A page that has a column
  * of its own (a note, a table) can lay this one inside it; a state page is this column and nothing
  * else.
  */

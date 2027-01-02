@@ -488,10 +488,10 @@ for (const file of ["useCalendarDrag.ts", "calendarMoves.ts", "useCalendarKeys.t
 /* ---- One reading column (#675, decision 4.0) ---- */
 
 /*
- * Text pages share one column, 650px wide, the same at every width: DESIGN.md's *Home* and *States*.
+ * Text pages share one column, 700px wide, the same at every width: DESIGN.md's *Home* and *States*.
  * The width is written once, as `--chrome-column` in `01-base.css`, so a page cannot drift to its own
- * 640 or 680 and still look like it follows the rule. Two parts are closed enough to hold: no rule in
- * the chrome types `650px` but that one, and the pages the rule names read the column.
+ * 640 or 720 and still look like it follows the rule. Two parts are closed enough to hold: no rule in
+ * the chrome types `700px` but that one, and the pages the rule names read the column.
  */
 const COLUMN_READERS = [
   ".dag-home__column",
@@ -507,8 +507,8 @@ const COLUMN_READERS = [
 ];
 const columnProblems = [];
 for (const r of rules) {
-  if (!/\b650px\b/.test(r.decls)) continue;
-  if (r.selector === ":root" && /--chrome-column\s*:\s*650px/.test(r.decls)) continue;
+  if (!/\b700px\b/.test(r.decls)) continue;
+  if (r.selector === ":root" && /--chrome-column\s*:\s*700px/.test(r.decls)) continue;
   columnProblems.push(`${r.selector} (${r.file}) types the reading column's width; read var(--chrome-column)`);
 }
 if (!rules.some((r) => r.selector === ":root" && /--chrome-column\s*:/.test(r.decls)))

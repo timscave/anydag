@@ -138,7 +138,7 @@ test("a table's Display and New row are reached by the keyboard, ring and all", 
 test("an attachment is in the reading column, and one that has gone says so in the state form", async ({ page }) => {
   await page.goto(`/?file=${name("words.txt")}`);
   await expect(page.locator("[data-dag-file-ready]")).toBeVisible({ timeout: 15_000 });
-  expect((await page.locator(".dag-file__body").boundingBox())!.width).toBeLessThanOrEqual(650);
+  expect((await page.locator(".dag-file__body").boundingBox())!.width).toBeLessThanOrEqual(700);
   await reach(page, page.locator("[data-dag-file-save]"));
 
   await page.goto(`/?file=${name("gone.txt")}`);

@@ -364,7 +364,7 @@ header; the Calendar has one header. Every screen keeps four rules:
 
 | Rule | What it means |
 |---|---|
-| One reading column | text pages share one column, 650 px wide, centred, the same at every width |
+| One reading column | text pages share one column, 650 px wide (700 px since #1261, with notes at 16 px), centred, the same at every width |
 | One list row | a mark, a name, quiet facts at the right; a group heading is a filled band with a count |
 | State without hue | current is a fill and weight; overdue is its word, weight and first place; today is a filled disc; a main action is the one filled button in the header |
 | A page says what it is | one quiet line of key properties under a file's title; Details holds all of them |

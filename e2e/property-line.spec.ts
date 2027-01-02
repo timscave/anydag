@@ -188,10 +188,10 @@ for (const width of [1440, 1024, 390]) {
         };
       });
     const m = await measure();
-    expect(m.column).toBe(650);
+    expect(m.column).toBe(700);
     /* The text is the column where there is room for it, and what there is where there is not. */
-    if (width >= 1024) expect(Math.round(m.text)).toBe(650);
-    else expect(m.text).toBeLessThan(650);
+    if (width >= 1024) expect(Math.round(m.text)).toBe(700);
+    else expect(m.text).toBeLessThan(700);
     /* Centred in what the page has. */
     expect(Math.abs(m.before - m.after)).toBeLessThanOrEqual(1);
     /* The title and the editor's first line start where the column does. */

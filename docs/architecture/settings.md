@@ -117,7 +117,7 @@ read and the write, and the one place that puts `data-dag-text-size` on `<html>`
 preference changes. `chrome.css` reads the attribute as `--text-scale` and multiplies two families
 by it — the chrome's own steps (`--chrome-text-*`, the theme's `ui.text.*`, and with them the row
 heights `--chrome-row-*`, the theme's `ui.row.*`, #663) and a note's Markdown
-ramp (`--chrome-note-*`, the theme's `type.md*`, restated under `.dag-note-view`). **Nothing on the
+ramp (`--chrome-note-*`, the theme's `type.md*` at `--note-scale`, 16px for the body, restated under `.dag-note-view`). **Nothing on the
 diagram surface is in that list**: a board's `.dag-md`, its cards and its edges read `--dag-type-*`
 and `--dag-metric-*` straight from the theme, and the canvas has its own zoom. Two surfaces added
 after the setting are chrome and follow it like the rest: the calendar's month to jump to (#350, the

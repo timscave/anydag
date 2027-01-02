@@ -427,8 +427,8 @@ test("a project's board leaves the reading column for the page's width, as drawn
     return { left: b.x - v.x, width: b.width - (await view.evaluate((el) => el.clientWidth)) };
   };
   await expect.poll(edges).toEqual({ left: 0, width: 0 });
-  /* The title and the goal keep the column. */
-  expect((await page.locator(".dag-note-view__page").boundingBox())!.width).toBeLessThan(800);
+  /* The title and the goal keep the column: its 700px and the gutter on both sides. */
+  expect((await page.locator(".dag-note-view__page").boundingBox())!.width).toBeLessThanOrEqual(808);
   expect(await sideways(page, ".dag-note-view")).toEqual({ window: 0, page: 0 });
   await page.mouse.move(0, 0);
   await expect(view).toHaveScreenshot("tasks-board-project-1440.png");

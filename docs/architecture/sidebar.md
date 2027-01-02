@@ -552,7 +552,7 @@ page (`?chat=`) are pages and not places, and have no row, so under either no pl
 (`e2e/sidebar-current.spec.ts`). The attachment page and a failed file's page name a `?file=` /
 `?board=` and keep Home away the same way.
 
-**One reading column**, `--chrome-column` (650px), centred and the same at 1440, 1024 and 390px,
+**One reading column**, `--chrome-column` (700px), centred and the same at 1440, 1024 and 390px,
 **headed by the date** — the day in the vault's time zone (`dayOf`, *The time zone* in
 `tasks-projects-calendar.md`), in the person's locale. Then four sections, **each drawn only when it
 has a row**, so a vault of boards and nothing else is Continue and Start:
