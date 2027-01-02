@@ -126,7 +126,7 @@ frame draws at once, its body stays blank for `LOADING_BEAT_MS` (400 ms, beside 
 in `src/ui/tooltipPlace.ts`) and then one quiet line says what is being read (`LoadingLine`, or
 `PageLoading` for the body). A fast local read shows nothing at all. Work with a length shows a
 count and a bar (`Progress`); a working control says what it is doing in its own words and holds
-its width. The state's column is the 650 px one decision 4.0 agreed; the beat is depth 6's one
+its width. The state's column is the one text pages share, 700 px; the beat is depth 6's one
 number (#682), `LOADING_BEAT_MS`, read by every page's loading line.
 
 **The scrim is `color.scrim`** (#684), a role of its own in every theme, translucent and dark: a

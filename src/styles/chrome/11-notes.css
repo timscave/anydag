@@ -11,7 +11,7 @@
 }
 /*
  * **The reading column** (#679, decision 4.0): a note's page — and a task's, a project's and an
- * event's, which are notes — is the one column every text page shares, `--chrome-column` (650px),
+ * event's, which are notes — is the one column every text page shares, `--chrome-column` (700px),
  * centred in what the page has and the same at every width. The column is the text's measure: the
  * title, the property line and the words of the text all start and end on its edges. The gutter the
  * editor keeps beside its blocks for their drag handles (`blocks.css`, 54px, the page's 20px under
@@ -102,25 +102,30 @@
  * `blocks.css` draws the editor with the same ramp. The steps are restated here for a note's own
  * page — `.dag-note-view__page.dag-md`, the article `NoteMarkdown` draws and its stand-in before the
  * editor is up — so a board's `.dag-md`, an embed's items and the theme's ramp are untouched. The
- * sizes are the theme's own `type.md*` multiplied by `--text-scale`: no `--dag-*` is redefined, so
- * nothing a diagram reads moves.
+ * sizes are the theme's own `type.md*` multiplied by `--note-scale` and `--text-scale`: no `--dag-*`
+ * is redefined, so nothing a diagram reads moves.
+ *
+ * `--note-scale` is what a page of reading is over a card on a board (#1261): the theme's 14px body, which
+ * every card is measured from, is 16px on a note's page, and its headings, code and tables go up with it.
  *
  * Line heights stay the theme's: `mdLeading` and `mdCodeLeading` are unitless, and a unitless
  * line-height follows the size it is set on, so a larger note also gets a taller line.
  */
 .dag-note-view {
-  --chrome-note-text: calc(var(--dag-type-mdBody) * var(--text-scale));
-  --chrome-note-h1: calc(var(--dag-type-mdH1) * var(--text-scale));
-  --chrome-note-h2: calc(var(--dag-type-mdH2) * var(--text-scale));
-  --chrome-note-h3: calc(var(--dag-type-mdH3) * var(--text-scale));
-  --chrome-note-code: calc(var(--dag-type-mdCode) * var(--text-scale));
-  --chrome-note-code-lang: calc(var(--dag-type-mdCodeLang) * var(--text-scale));
-  --chrome-note-table: calc(var(--dag-type-mdTable) * var(--text-scale));
-  --chrome-note-th: calc(var(--dag-type-mdTh) * var(--text-scale));
+  --note-scale: calc(16 / 14);
+  --chrome-note-text: calc(var(--dag-type-mdBody) * var(--note-scale) * var(--text-scale));
+  --chrome-note-h1: calc(var(--dag-type-mdH1) * var(--note-scale) * var(--text-scale));
+  --chrome-note-h2: calc(var(--dag-type-mdH2) * var(--note-scale) * var(--text-scale));
+  --chrome-note-h3: calc(var(--dag-type-mdH3) * var(--note-scale) * var(--text-scale));
+  --chrome-note-code: calc(var(--dag-type-mdCode) * var(--note-scale) * var(--text-scale));
+  --chrome-note-code-lang: calc(var(--dag-type-mdCodeLang) * var(--note-scale) * var(--text-scale));
+  --chrome-note-table: calc(var(--dag-type-mdTable) * var(--note-scale) * var(--text-scale));
+  --chrome-note-th: calc(var(--dag-type-mdTh) * var(--note-scale) * var(--text-scale));
 }
 
-/* The read-only page, and the editor's stand-in before BlockNote is up. */
-.dag-note-view .dag-note-view__page.dag-md { font-size: var(--chrome-note-text); }
+/* The read-only page, and the editor's stand-in before BlockNote is up. A word too long for the line, an
+   address say, breaks as it does in the editor: it used to widen the page, and a phone scrolled sideways. */
+.dag-note-view .dag-note-view__page.dag-md { font-size: var(--chrome-note-text); overflow-wrap: break-word; }
 .dag-note-view .dag-note-view__page.dag-md h1 { font-size: var(--chrome-note-h1); }
 .dag-note-view .dag-note-view__page.dag-md h2 { font-size: var(--chrome-note-h2); }
 .dag-note-view .dag-note-view__page.dag-md h3 { font-size: var(--chrome-note-h3); }

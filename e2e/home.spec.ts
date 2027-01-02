@@ -345,9 +345,9 @@ test("Home is headed by the date, in one column the same at 1440, 1024 and 390 p
     const column = page.locator(".dag-home__column");
     const box = (await column.boundingBox())!;
     const page_ = (await page.locator(".dag-home").boundingBox())!;
-    /* 650 px at most, centred in what the page has: the same column, never a second layout. */
-    expect(box.width).toBeLessThanOrEqual(650.5);
-    if (page_.width > 650) expect(Math.abs(box.x - page_.x - (page_.width - box.width) / 2)).toBeLessThan(1.5);
+    /* 700 px at most, centred in what the page has: the same column, never a second layout. */
+    expect(box.width).toBeLessThanOrEqual(700.5);
+    if (page_.width > 700) expect(Math.abs(box.x - page_.x - (page_.width - box.width) / 2)).toBeLessThan(1.5);
     else expect(box.width).toBeCloseTo(page_.width, 0);
     /* No sideways scroll at any width. */
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

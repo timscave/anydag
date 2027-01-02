@@ -74,7 +74,7 @@
 /*
  * ---- Home (#675, decisions 2.1, 4.1 and 4.4 of the design refresh) ----
  *
- * One reading column, the same at every width (`--chrome-column`, the 650px of decision 4.0): the
+ * One reading column, the same at every width (`--chrome-column`, the 700px of #1261): the
  * date in the title voice, then Today, Continue and Start, each a label in the label voice
  * over `ListRow`s, and each drawn only when it has rows. An empty vault is the state form's heading
  * and Start grown into rows that say what each kind is for. The page scrolls; nothing floats over a
@@ -173,7 +173,7 @@
  * come with them. Names grepped first: `dag-state*`, `data-dag-loading*` and `dag-progress*` were
  * unclaimed.
  *
- * The column is `--chrome-column`, the 650 px one decision 4.0 agreed for text pages. A page that has a column of its
+ * The column is `--chrome-column`, the one width text pages share (decision 4.0, 700 px since #1261). A page that has a column of its
  * own (a note, a table) lays this one inside it; a state page is this column and nothing else.
  */
 .dag-state {

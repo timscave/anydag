@@ -145,7 +145,7 @@ test("a fresh page says what to ask over the field at its foot, and a panel chat
   const area = (await page.locator("[data-dag-assistant-page]").boundingBox())!;
   const box = (await page.locator("[data-dag-assistant-page] [data-dag-chat-composer]").boundingBox())!;
   expect(Math.abs(box.x + box.width / 2 - (area.x + area.width / 2))).toBeLessThan(2);
-  expect(box.width).toBeLessThanOrEqual(650);
+  expect(box.width).toBeLessThanOrEqual(700);
   expect(area.y + area.height - (box.y + box.height)).toBeLessThan(24);
 
   /* A conversation held in the panel is a chat in this vault like any other. */

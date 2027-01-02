@@ -87,11 +87,11 @@
 /*
  * ---- One reading column (#675, decision 4.0) -----------------------------------------
  *
- * Text pages share one column, 650px wide and centred in what the page has, the same at 1440, 1024
+ * Text pages share one column, 700px wide (#1261) and centred in what the page has, the same at 1440, 1024
  * and 390px: Home, and the state form every empty, failed and refused page says itself in. **The
- * width is written here once**; `check-design.mjs` refuses `650px` anywhere else in `chrome/`.
+ * width is written here once**; `check-design.mjs` refuses `700px` anywhere else in `chrome/`.
  */
-:root { --chrome-column: 650px; }
+:root { --chrome-column: 700px; }
 
 /*
  * A list drawn as a board (#994) is not a text page: it takes the page's whole width, and each of its
