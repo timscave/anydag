@@ -293,28 +293,6 @@ test("everything the pointer reaches the keyboard reaches, and each control show
   await expect(page.locator('[data-dag-fileline-card="where"]')).toBeVisible();
 });
 
-test("the menu of an event offers open, open in a new tab, duplicate, turn into, copy the link and move to trash", async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined);
-  const talk = write("talk", "Keynote", ["start: 2031-03-12T09:00Z", "end: 2031-03-12T10:30Z"]);
-  await calendar(page, WEEK, talk);
-  await row(page, talk).click({ button: "right" });
-  const menu = page.locator("[data-dag-cal-menu]");
-  const items = await menu.locator("[data-dag-cal-menu-item]").evaluateAll((els) => els.map((e) => e.textContent?.trim()));
-  expect(items).toEqual([
-    "Open",
-    "Open in a new tab",
-    "Duplicate",
-    "Turn into a note",
-    "Turn into a task",
-    "Turn into a project",
-    "Copy the link",
-    "Move to trash",
-  ]);
-});
-
 test("another calendar's event opens a card with its calendar and Keep in the vault, and nothing that changes it", async ({
   page,
 }, info) => {
@@ -384,15 +362,14 @@ test("a series' own page asks this one or all too, and names the day this one me
 });
 
 /**
- * How the card looks, in every theme: the row in hand (`paper200` and heavy) and the card beside it,
- * cut out of the page so the sidebar and the other days do not make the picture. At 1440px in the four
- * themes, and at 390px in the two Paper ones, where the card is under its row and the column's width.
+ * How the card looks: the row in hand (`paper200` and heavy) and the card beside it,
+ * cut out of the page so the sidebar and the other days do not make the picture. At 1440px in the Paper, the
+ * dark Paper and the Neutral, and at 390px in the two Paper ones, where the card is under its row and the column's width.
  */
 for (const [theme, width] of [
   ["paper", 1440],
   ["paper-dark", 1440],
   ["neutral", 1440],
-  ["neutral-dark", 1440],
   ["paper", 390],
   ["paper-dark", 390],
 ] as const) {

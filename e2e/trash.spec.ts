@@ -284,8 +284,8 @@ for (const width of [1440, 1024, 390]) {
   });
 }
 
-/** How it looks in every theme, the empty trash and one with an item in it, cut to the page body. */
-for (const theme of ["paper", "paper-dark", "neutral", "neutral-dark"] as const) {
+/** How it looks in the Paper, the dark Paper and the Neutral, the empty trash and one with an item in it, cut to the page body. */
+for (const theme of ["paper", "paper-dark", "neutral"] as const) {
   test(`the Trash page's column, in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const ws = await workspace(page);

@@ -11,7 +11,34 @@ const boards = fs
   .filter((f) => f.endsWith(".board.md"))
   .map((f) => `reference/${f.replace(".board.md", "")}`);
 
-const THEMES = ["paper", "neutral", "neutral-dark", "paper-dark"];
+/**
+ * **What each theme draws** (#1276). A diagram is photographed in every theme, and only as often as the
+ * theme can change it.
+ *
+ * - **Paper and Neutral** draw all sixteen: Paper is the default, and Neutral has a font and metrics of its
+ *   own (`system-ui`; its tile, group, header, row, edge and radius), so any board can move in it.
+ * - **Paper Dark and Neutral Dark** have their light twin's fonts and metrics to the last value
+ *   (`theme.json`), so they differ in colour alone. Nine boards draw every colour a diagram wears: a hued
+ *   card with its icon tile, rows with their key pills and the crow's foot (`erd`), the class box and its
+ *   four markers, the swimlane with its done, wait and stop states and the danger edge (`workflow`), the
+ *   state card with its quiet edge and its muted node (`state`), the C4 boxes and the system boundary
+ *   (`c4`), every sketch shape and control, the charts, the sequence's lifelines and fragment, and both
+ *   levels of group (`architecture`).
+ *
+ * Not drawn in the dark themes: `activity`, `components`, `crossings`, `gitgraph`, `mindmap`, `timeline`
+ * and `usecase`. They wear the same tokens as a board that is. A board added to the directory is drawn in
+ * the two light themes until it is named here.
+ */
+const IN_THE_DARK = ["architecture", "c4", "chart", "class", "erd", "sequence", "sketch", "state", "workflow"];
+const DRAWN: Record<string, string[] | "all"> = {
+  paper: "all",
+  neutral: "all",
+  "paper-dark": IN_THE_DARK,
+  "neutral-dark": IN_THE_DARK,
+};
+for (const [theme, names] of Object.entries(DRAWN))
+  for (const name of names === "all" ? [] : names)
+    if (!boards.includes(`reference/${name}`)) throw new Error(`reference.spec.ts: ${theme} names ${name}, which is no board`);
 
 /* **`crossings` is held to a count of pixels.** What it is for is a dozen hops, each a few dozen pixels
    of hairline (#1216), and the suite's one per cent of a picture is more than all of them together: the
@@ -36,8 +63,8 @@ const SMOKE = new Set([
   "paper-dark reference/architecture",
 ]);
 
-for (const theme of THEMES) {
-  for (const board of boards) {
+for (const [theme, names] of Object.entries(DRAWN)) {
+  for (const board of boards.filter((b) => names === "all" || names.includes(b.replace("reference/", "")))) {
     test(`${board} · ${theme}`, SMOKE.has(`${theme} ${board}`) ? { tag: "@smoke" } : {}, async ({ page }) => {
       const problems: string[] = [];
       page.on("console", (msg) => {

@@ -6,17 +6,19 @@ import { BOARDS } from "./boards";
 import { auditContrast } from "./contrast";
 import { expect, test, type Page } from "./fixture";
 import { tasksLayout } from "./header";
-import { barsWear, css, heavy, huesUnder, marksWear, THEMES, token, wears } from "./roles";
+import { barsWear, css, heavy, huesUnder, marksWear, READ, token, WALKED, wears } from "./roles";
 import { openSidebar } from "./sidebar";
 import { plusDays, weekDays, weekHolding } from "../src/note/week";
 
 /**
  * **Colour on the task screens** (#734, decisions T7.0 to T7.2 of the design refresh, T7.1 as amended by
  * #1152; the table is DESIGN.md's *The task screens*): the seven state marks, Urgent and High and what
- * is overdue have a hue beside the accent, a project is its name, and each surface wears the same role in every theme. Read from computed styles against the
- * theme's own `--dag-color-*`, so it holds in all four, and the two Neutrals read as the two Papers
- * state for state. The text of the screens is measured against 4.5:1 as `settings-contrast.spec.ts`
- * measures Settings'.
+ * is overdue have a hue beside the accent, a project is its name, and each surface wears the same role in
+ * every theme. Read from computed styles against the theme's own `--dag-color-*`, so it holds in the light
+ * Paper and the light Neutral, whose accent is ink and which read as the Paper state for state. The roles
+ * are one table that every theme carries (`check:theme`), so **the two dark themes are read for their text
+ * only**: each screen is measured against 4.5:1 as `settings-contrast.spec.ts` measures Settings', which is
+ * where a dark ground can fail and a role cannot. The same measure runs in the two light themes.
  *
  * **Every test is in a vault of its own** (`this-week.spec.ts`'s way): This week counts the whole
  * vault, and a `blocked-by:` names a number only a vault of its own can keep to itself.
@@ -100,7 +102,7 @@ async function go(page: Page, ws: string, theme: string, query: string): Promise
 
 const row = (page: Page, name: string) => page.locator(`[data-dag-task-row="${name}"]`);
 
-for (const theme of THEMES) {
+for (const theme of WALKED) {
   test(`All tasks reads the table's roles; the marks, Urgent and High and Overdue have hues · ${theme}`, async ({ page }) => {
     const ws = await vault(page);
     await go(page, ws, theme, "tasks=1");
@@ -230,5 +232,51 @@ for (const theme of THEMES) {
     await wears(page, column("backlog"), "border-top-color", "accent");
     await page.mouse.move(from.x + 40, from.y + 12, { steps: 8 });
     await page.mouse.up();
+  });
+}
+
+for (const theme of READ) {
+  test(`the text of All tasks, This week, a task's page and the board meets 4.5:1 · ${theme}`, async ({ page }) => {
+    const ws = await vault(page);
+    await go(page, ws, theme, "tasks=1");
+    await expect(row(page, "late")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("[data-dag-tasks-count]")).toHaveText("6 tasks, 1 overdue");
+    await page.locator('[data-dag-tasks-twisty="done"]').press("Enter");
+    await expect(row(page, "done")).toBeVisible();
+    await page.mouse.move(0, 0);
+    const rest = await auditContrast(page, ".dag-tasks");
+    expect(rest.text).toBeGreaterThan(10);
+    expect(rest.failures).toEqual([]);
+
+    /* A selected row, and the row the keys are on. */
+    await row(page, "blocked")
+      .locator("[data-dag-task-open]")
+      .click({ modifiers: ["Control"] });
+    await page.mouse.move(0, 0);
+    await row(page, "late").locator("[data-dag-task-open]").focus();
+    await page.keyboard.press("Shift");
+    await page.keyboard.press("j");
+    await page.keyboard.press("k");
+    await expect(row(page, "late").locator("[data-dag-task-open]")).toBeFocused();
+    expect((await auditContrast(page, ".dag-tasks")).failures).toEqual([]);
+
+    await tasksLayout(page, "board");
+    await expect(page.locator('[data-dag-task-card="late"]')).toBeVisible();
+    await page.mouse.move(0, 0);
+    expect((await auditContrast(page, ".dag-tasks")).failures).toEqual([]);
+
+    await go(page, ws, theme, "tasks=week");
+    await expect(row(page, "late")).toBeVisible({ timeout: 15_000 });
+    expect((await auditContrast(page, ".dag-week")).failures).toEqual([]);
+
+    await go(page, ws, theme, "note=late");
+    await expect(page.locator(".dag-note-view [data-dag-tasksheet] [data-dag-taskbar-distance]")).toHaveAttribute(
+      "data-late",
+      "",
+      {
+        timeout: 15_000,
+      },
+    );
+    expect((await auditContrast(page, ".dag-note-view .dag-tasksheet")).failures).toEqual([]);
   });
 }

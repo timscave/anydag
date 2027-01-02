@@ -7,7 +7,7 @@ import { expect, test, type Page } from "./fixture";
 
 /**
  * Callouts — `> [!kind]`, as GitHub and Obsidian write them — everywhere Markdown is drawn: a note
- * read-only in every theme, a snapshot, a board's text card, the PDF, and the note editor. What is
+ * read-only in the Paper, the dark Paper and the Neutral, a snapshot, a board's text card, the PDF, and the note editor. What is
  * held: each is drawn in its kind's hue with its icon and title, one marked `-` is drawn shut and
  * `+` open, folding writes nothing, and the editor's gestures write the file in the form GitHub and
  * Obsidian read — and nothing else in it.
@@ -52,7 +52,7 @@ title: Callouts on a board
 \`\`\`
 `;
 
-const THEMES = ["paper", "neutral", "neutral-dark", "paper-dark"] as const;
+const THEMES = ["paper", "neutral", "paper-dark"] as const;
 
 let note = "";
 let board = "";

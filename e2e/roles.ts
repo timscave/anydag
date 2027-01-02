@@ -6,7 +6,14 @@ import { expect, type Locator, type Page } from "@playwright/test";
  * not with a value, and the same assertions hold in all four themes.
  */
 
-export const THEMES = ["paper", "paper-dark", "neutral", "neutral-dark"] as const;
+/**
+ * **What a colour spec does in each theme.** The light Paper and the light Neutral (whose accent is ink,
+ * so the two tell an accent from a word differently) are walked in full: every surface against the role it
+ * wears. The roles are one table that every theme carries (`check:theme`), so the two dark themes are
+ * `READ` alone: each screen's text measured against 4.5:1, which is where a dark ground can fail.
+ */
+export const WALKED = ["paper", "neutral"] as const;
+export const READ = ["paper-dark", "neutral-dark"] as const;
 
 /** A theme token as the page computes it. */
 export async function token(page: Page, name: string): Promise<string> {

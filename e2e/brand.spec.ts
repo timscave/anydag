@@ -96,7 +96,7 @@ test("the favicon is a real file the page asks for by name", async ({ page }) =>
 
 test("a snapshot has no chrome, so the reference baselines never see any of this", async ({ page }) => {
   /* The assumption every branding change is allowed to be aggressive under, and the one this
-     whole commit rests on: none of the 45 reference screenshots may move because of a wordmark. */
+     whole commit rests on: none of the reference screenshots may move because of a wordmark. */
   await page.goto(`/?board=${name}&snapshot=1`);
   await page.waitForFunction(() => document.documentElement.dataset.dagReady === "1", null, { timeout: 20_000 });
   await expect(page.locator("[data-dag-pageheader]")).toHaveCount(0);

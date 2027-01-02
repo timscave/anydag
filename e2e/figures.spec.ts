@@ -78,8 +78,9 @@ test("a board of pictures is ready only once every picture is drawn", async ({ p
 
 /* The dev size assertion reports through `console.error` when a card draws at another size than it
    was laid out at — the check that holds `layout/figure.ts` and the CSS to one box — so the console
-   is read under every theme, where the caption's font and the picture's ink both change. */
-for (const theme of ["paper", "neutral", "neutral-dark", "paper-dark"]) {
+   is read under the Paper and the Neutral, whose caption is another font; a dark theme changes the picture's
+   ink and no size. */
+for (const theme of ["paper", "neutral"]) {
   test(`pictures draw at the size they were laid out at, under ${theme}`, async ({ page }) => {
     const problems: string[] = [];
     page.on("console", (msg) => {

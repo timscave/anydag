@@ -56,7 +56,7 @@ export default defineConfig({
   retries: 1,
   /* Signs the suite in once and leaves the session in `e2e/.auth/state.json`. A `globalSetup`
      rather than a setup *project*, because a project name enters the snapshot path template and
-     would rename all 45 committed baselines — see `e2e/global-setup.ts`. */
+     would rename every committed baseline — see `e2e/global-setup.ts`. */
   globalSetup: "./e2e/global-setup.ts",
   use: {
     baseURL: origin,

@@ -21,6 +21,7 @@ vi.mock("@/board/events", async (importOriginal) => ({
 
 import { carried, movedTo } from "@/ui/carry";
 import { type DocFile, useDocFile } from "@/ui/docFile";
+import { rebase } from "@/ui/tree";
 import { forgetUnsaved } from "@/ui/unsaved";
 
 const json = (body: unknown, status = 200) =>
@@ -36,6 +37,8 @@ type Server = {
   log: string[];
   /** A `put` the test answers itself; `undefined` lets the server answer. */
   refuse?: (name: string) => Response | undefined;
+  /** The next `put` is logged, then waits for this before the server answers it: a save in flight. */
+  stall?: Promise<void>;
 };
 const sha = (text: string) => `s${text.length}:${text.replace(/\W/g, "")}`;
 
@@ -51,6 +54,9 @@ function serve(): void {
     const text = server.files.get(name);
     if (op === "get") return text === undefined ? json({ error: "no" }, 404) : json({ text, base: sha(text) });
     const sent = JSON.parse(String(init?.body)) as { text: string; base: string };
+    const stall = server.stall;
+    server.stall = undefined;
+    await stall;
     const refused = server.refuse?.(name);
     if (refused) return refused;
     if (text === undefined) return json({ error: "no" }, 404);
@@ -72,6 +78,26 @@ function move(from: string, to: string, title?: string) {
       /* The feed says the old name went while the page is still held. */
       feed.table?.({ name: from, sha1: null });
       return { result: to, moved: movedTo("table", from, to) };
+    },
+  );
+}
+
+/**
+ * The move the sidebar makes for a folder rename (`moveFolder` in `Shell.tsx`): every file under it
+ * goes, and a page holding one is carried to where `rebase` puts it.
+ */
+function moveFolder(path: string, to: string) {
+  const under = (name: string) => name.startsWith(`${path}/`);
+  return carried(
+    (n) => under(n),
+    async () => {
+      server.log.push(`move ${path}`);
+      for (const [name, text] of [...server.files].filter(([n]) => under(n))) {
+        server.files.delete(name);
+        server.files.set(rebase(name, path, to), text);
+        feed.table?.({ name, sha1: null });
+      }
+      return { result: to, moved: (n: string) => (under(n) ? rebase(n, path, to) : null) };
     },
   );
 }
@@ -211,5 +237,58 @@ it("a move of another kind's file with the same name leaves the page alone (#106
   await wait(300);
   expect(server.log).toEqual(["get t", "put t"]);
   page.open("t");
+  expect(page.file().state).toMatchObject({ status: "ready", saving: false });
+});
+
+it("a save in flight when the table's folder is renamed is answered first, then lands in the table's new place (#1065)", async () => {
+  server.files = new Map([
+    ["d/t", TEXT],
+    ["d/other", TEXT],
+    ["x/t", TEXT],
+  ]);
+  const page = mount("d/t");
+  await wait(10);
+  const key = page.file().key;
+  let release = () => {};
+  server.stall = new Promise<void>((ok) => (release = ok));
+  act(() => page.file().change(TEXT.replace("two", "two mine")));
+  await wait(300);
+  expect(server.log).toEqual(["get d/t", "put d/t"]);
+
+  let done = false;
+  void moveFolder("d", "e").then(() => (done = true));
+  await wait(500);
+  /* The folder waits for the save that is out: nothing moved, and the page is still under `d`. */
+  expect(done).toBe(false);
+  expect(server.log).toEqual(["get d/t", "put d/t"]);
+  release();
+  await wait(10);
+  expect(done).toBe(true);
+  expect(server.log).toEqual(["get d/t", "put d/t", "move d", "get e/t"]);
+  expect(server.files.get("e/t")).toBe(TEXT.replace("two", "two mine"));
+  /* The folder's other file came with it, and another folder's file of the same leaf stayed. */
+  expect([...server.files.keys()].sort()).toEqual(["e/other", "e/t", "x/t"]);
+
+  page.open("e/t");
+  await wait(10);
+  expect(page.file().key).toBe(key);
+  expect(page.file().state).toEqual({ status: "ready", text: TEXT.replace("two", "two mine"), saving: false, failed: false });
+  act(() => page.file().change(TEXT.replace("two", "two mine, more")));
+  await wait(300);
+  expect(server.log.slice(4)).toEqual(["put e/t"]);
+  expect(server.files.get("e/t")).toBe(TEXT.replace("two", "two mine, more"));
+});
+
+it("a table in another folder is not carried when a folder is renamed (#1065)", async () => {
+  server.files = new Map([
+    ["d/t", TEXT],
+    ["x/t", TEXT],
+  ]);
+  const page = mount("x/t");
+  await wait(10);
+  act(() => page.file().change(TEXT.replace("two", "two mine")));
+  await moveFolder("d", "e");
+  await wait(300);
+  expect(server.log).toEqual(["get x/t", "move d", "put x/t"]);
   expect(page.file().state).toMatchObject({ status: "ready", saving: false });
 });

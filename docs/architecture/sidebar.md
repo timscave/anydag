@@ -131,7 +131,7 @@ Twenty things are load-bearing:
   or a `BoardApp` and never both, so a sidebar inside either would be torn down and rebuilt on every
   board-to-note switch: the scroll gone, the list fetched again, a flash of nothing. `useBoardList`
   moved up with it, so there is one subscription to the list for the window. `?snapshot=1` renders
-  no shell at all — not even the wrapper — so the 45 baselines see the `.dag-app` they always have.
+  no shell at all — not even the wrapper — so the reference baselines see the `.dag-app` they always have.
 - **The pages still draw the cards.** Settings, find and run and Search are rendered by the
   page, because the page knows the theme (`useTheme` holds it in state and hears nobody else's write)
   and the board. The sidebar asks with a document event, `dag:chrome` — **not** `dag:settings`, which

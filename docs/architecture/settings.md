@@ -249,7 +249,7 @@ edge (`.dag-prompt`), so a person who has made a prompt card sees where its mode
 the edge and the heading change; the rows inside are every tab's rows. A status is a dot and a word,
 never the word alone: the providers' pills, the model picker's *Ready* / *Not set up*, and Sync's
 *State* (`data-dag-sync-tone`: the sidebar mark's `ok`, `busy`, `warn`, and `off` when nothing is
-linked). `settings-ai-<theme>.png` holds the look in all four themes.
+linked). `settings-ai-<theme>.png` holds the look in Paper, Paper Dark and Neutral.
 
 **The words name the control.** Every `Field` row gives its name and hint ids and puts them on the
 control as `aria-labelledby`/`aria-describedby`, because a `plain` row is a `<div>` and the visible

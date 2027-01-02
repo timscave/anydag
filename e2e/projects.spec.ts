@@ -312,7 +312,8 @@ test("Projects lists each project with its state, target and progress, from the 
 });
 
 /* #859: a target date or a milestone's date that has passed says *Overdue* the way a task list does:
-   heavy and `dangerText`, in every theme. A date still ahead stays quiet. */
+   heavy and `dangerText`, in the two light themes; the dark ones wear the same role by the same CSS
+   (`check:theme`). A date still ahead stays quiet. */
 const tokenColour = (page: Page, variable: string) =>
   page.evaluate((v) => {
     const probe = document.createElement("span");
@@ -323,7 +324,7 @@ const tokenColour = (page: Page, variable: string) =>
     return value;
   }, variable);
 
-for (const theme of ["paper", "paper-dark", "neutral", "neutral-dark"]) {
+for (const theme of ["paper", "neutral"]) {
   test(`an overdue target on Projects and an overdue milestone are heavy and dangerText · ${theme}`, async ({ page }) => {
     const late = write("late", `Late ${called}`, ["kind: project", "state: active", "target: 2020-01-02"]);
     const ahead = write("ahead", `Ahead ${called}`, ["kind: project", "state: active", "target: 2099-01-02"]);

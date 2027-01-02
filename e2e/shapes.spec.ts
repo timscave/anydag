@@ -82,8 +82,10 @@ test("a box comes from the library centred, and its line says so", async ({ page
 
 /* What a person sees on the tray is the shape that lands (#1213): an ellipse is an oval lying down,
    not an egg, filled as it is on the board. Its line is the chrome's, in the colour of the tile's own
-   label, because the diagram's border is too faint on the tray to be read at a glance. */
-for (const theme of ["paper", "paper-dark", "neutral", "neutral-dark"]) {
+   label, because the diagram's border is too faint on the tray to be read at a glance. Held as the tile's
+   line being the label's colour, which is the same in every theme, in the Paper and in the Neutral, whose
+   tiles are sized by its own metrics; the tray is photographed in the dark one (`surfaces.spec.ts`). */
+for (const theme of ["paper", "neutral"]) {
   test(`a shape's tile is the shape, in a line that can be read, in ${theme}`, async ({ page }) => {
     await page.goto(`/?board=${name}&theme=${theme}`);
     await page.waitForFunction(() => document.documentElement.dataset.dagReady === "1", null, { timeout: 20_000 });

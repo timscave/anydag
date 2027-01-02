@@ -6,15 +6,16 @@ import { BOARDS } from "./boards";
 import { auditContrast } from "./contrast";
 import { expect, test, type Locator, type Page } from "./fixture";
 import { openDisplay } from "./header";
-import { css, heavy, huesUnder, marksWear, THEMES, token, wears } from "./roles";
+import { css, heavy, huesUnder, marksWear, READ, token, WALKED, wears } from "./roles";
 
 /**
  * **Colour on the calendar** (#748, decisions C6.0 and C6.1 of the design refresh; the table is
  * DESIGN.md's *The calendar's surfaces*): only what is overdue has a hue beside the accent, an event
  * and the calendar it came from are told by shape, and each surface wears the same role in every
- * theme. Read from computed styles against the theme's own `--dag-color-*`, so it holds in all four,
- * and the two Neutrals read as the two Papers state for state. The text of each range is measured
- * against 4.5:1.
+ * theme. Read from computed styles against the theme's own `--dag-color-*`, so it holds in the light Paper
+ * and the light Neutral, which read as the Paper state for state; the roles are one table that every
+ * theme carries (`check:theme`), so **the two dark themes are read for their text only**. The text of each
+ * range is measured against 4.5:1 in all four.
  *
  * **Every test is in a vault of its own** (`task-colours.spec.ts`'s way), in the week of Monday 8
  * August 2039, which no other spec draws, with the clock pinned to Wednesday at noon and the zone to
@@ -141,7 +142,7 @@ async function disc(page: Page, at: Locator): Promise<void> {
   expect(box.width).toBeCloseTo(box.height, 0);
 }
 
-for (const theme of THEMES) {
+for (const theme of WALKED) {
   test(`a week as a list reads the table's roles, and only Overdue has a hue · ${theme}`, async ({ page }) => {
     const ws = await vault(page);
     await go(page, ws, theme, `calendar=week&date=${TODAY}`);
@@ -308,6 +309,36 @@ for (const theme of THEMES) {
     const said = item(page, "late").locator('[data-dag-cal-word="overdue"]');
     await wears(page, said, "color", "dangerText");
     await onlyOverdue(page, theme);
+    await readable(page);
+  });
+}
+
+for (const theme of READ) {
+  test(`a week as a list and in hours, a month and a phone's month, read at 4.5:1 · ${theme}`, async ({ page }) => {
+    const ws = await vault(page);
+    await go(page, ws, theme, `calendar=week&date=${TODAY}`);
+    await expect(page.locator('[data-dag-cal-list="columns"]')).toBeVisible();
+    await expect(theirs(page)).toBeVisible({ timeout: 15_000 });
+    await page.mouse.move(0, 0);
+    await readable(page);
+
+    await page.evaluate(() => localStorage.setItem("dag:calendar-week-layout", "hours"));
+    await go(page, ws, theme, `calendar=week&date=${TODAY}`);
+    await expect(theirs(page)).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator(".dag-cal-hrs__head")).toBeVisible();
+    await page.mouse.move(0, 0);
+    await readable(page);
+
+    await go(page, ws, theme, `calendar=month&date=${TODAY}`);
+    await expect(theirs(page)).toBeVisible({ timeout: 15_000 });
+    await page.mouse.move(0, 0);
+    await readable(page);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator("[data-dag-cal-dots]")).toBeVisible();
+    await page.locator('.dag-cal-dots__day[data-dag-cal-day="2039-08-09"]').click();
+    await expect(item(page, "late").locator('[data-dag-cal-word="overdue"]')).toBeVisible();
+    await page.mouse.move(0, 0);
     await readable(page);
   });
 }
