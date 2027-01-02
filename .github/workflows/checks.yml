@@ -98,8 +98,9 @@ jobs:
 
   # The unit suite. On a pull request — in the merge queue too — its `qa/` tests are only those the
   # change reaches (#828): `scripts/e2e-plan.mjs` reads the journey map (`scripts/journeys.mjs`) and
-  # names them, and `vitest.config.ts` takes them as `QA_SELECT`. A path the map does not know reaches
-  # every one. A push, the nightly and a release run them all; the commit hook does too.
+  # names them, and `vitest.config.ts` takes them as `QA_SELECT`; the api server's tests are left out
+  # unless the change can reach them (`API_SELECT`, #1274). A path the map does not know reaches every
+  # one of both. A push, the nightly and a release run them all; so does `npm run checks`.
   unit:
     name: unit
     runs-on: ubuntu-latest
@@ -116,19 +117,23 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: The qa/ tests this change reaches
+      - name: The qa/ and api tests this change reaches
         if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: |
-          # Could not say: every qa/ test runs, which is the safe side.
+          # Could not say: every qa/ test and every api test runs, which is the safe side.
           if ! qa="$(ANYDAG_E2E_PLAN_TRACE=0 node scripts/e2e-plan.mjs --base "$PR_BASE" --head "$PR_HEAD" --field qa)"; then
             echo "::warning::could not plan the qa/ tests; running all of them"; qa=all
           fi
+          if ! api="$(ANYDAG_E2E_PLAN_TRACE=0 node scripts/e2e-plan.mjs --base "$PR_BASE" --head "$PR_HEAD" --field api)"; then
+            echo "::warning::could not plan the api tests; running all of them"; api=all
+          fi
           ANYDAG_E2E_PLAN_TRACE=0 node scripts/e2e-plan.mjs --base "$PR_BASE" --head "$PR_HEAD" --field why || true
-          echo "qa/ tests: $qa"
+          echo "qa/ tests: $qa; api tests: $api"
           echo "QA_SELECT=$qa" >> "$GITHUB_ENV"
+          echo "API_SELECT=$api" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run checks -- unit
 

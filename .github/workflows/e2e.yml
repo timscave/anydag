@@ -4,7 +4,10 @@
 #                                                   `@smoke` tier, plus the specs `scripts/e2e-plan.mjs`
 #                                                   names for it and for the journeys it reaches — the
 #                                                   selection `.githooks/pre-push` runs — sharded five
-#                                                   ways, or eight when that is the whole suite (#828)
+#                                                   ways, eight when that is the whole suite (#828), one
+#                                                   when it is only a few specs (#1269); a journey's own
+#                                                   failure-state tests, not the file (#1273), and not the
+#                                                   tab memory test unless tabs changed (#1278)
 #   push to develop                                 the `@smoke` tier, sharded three ways (#1008)
 #   push to release/**                              the whole suite, sharded eight ways
 #                                                   A burst of merges runs either once for the newest
@@ -121,10 +124,12 @@ jobs:
           PUSH_HEAD: ${{ github.sha }}
           REF: ${{ github.ref }}
           # Browsers shared out across the jobs (Playwright shards by test, not by file): the smoke
-          # tier three ways, a pull request's selection five, the whole suite eight (#1008).
+          # tier three ways, a pull request's selection five, the whole suite eight (#1008), and a
+          # selection that is only a few named specs one (#1269).
           SMOKE_SHARDS: "3"
           CHANGED_SHARDS: "5"
           FULL_SHARDS: "8"
+          SMALL_SHARDS: "1"
         run: |
           scope="$INPUT_SCOPE"
           if [ -z "$scope" ]; then
@@ -143,6 +148,7 @@ jobs:
           # path is one the browser suite cannot see.
           run=true
           whole=false
+          small=false
           base=; head=
           case "$EVENT" in
             pull_request | merge_group) base="$PR_BASE"; head="$PR_HEAD" ;;
@@ -155,12 +161,18 @@ jobs:
             # A selection that is the whole suite (a path the journey map does not know) gets the
             # whole suite's shards.
             whole="$(printf '%s' "$plan" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s);process.stdout.write(String(p.run&&p.grep===null))})')"
+            # Only a few named specs (a change to nothing but specs): one shard has it. The plan is
+            # made without Playwright here, so a changed helper is already the whole suite above.
+            small="$(printf '%s' "$plan" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s);process.stdout.write(String(p.run&&p.small===true))})')"
           fi
 
           case "$scope" in
             full) total="$FULL_SHARDS" ;;
             smoke) total="$SMOKE_SHARDS" ;;
-            changed) if [ "$whole" = true ]; then total="$FULL_SHARDS"; else total="$CHANGED_SHARDS"; fi ;;
+            changed)
+              if [ "$whole" = true ]; then total="$FULL_SHARDS"
+              elif [ "$small" = true ]; then total="$SMALL_SHARDS"
+              else total="$CHANGED_SHARDS"; fi ;;
           esac
           shards="$(node -e 'console.log(JSON.stringify(Array.from({length:+process.argv[1]},(_,i)=>i+1)))' "$total")"
           {
@@ -222,10 +234,13 @@ jobs:
             smoke) args+=(--grep "@smoke") ;;
             changed)
               grep="$(node scripts/e2e-plan.mjs --base "$PR_BASE" --head "$PR_HEAD" --field grep)"
+              invert="$(node scripts/e2e-plan.mjs --base "$PR_BASE" --head "$PR_HEAD" --field grepInvert)"
               node scripts/e2e-plan.mjs --base "$PR_BASE" --head "$PR_HEAD" --field why
               # No grep is the whole suite: a change to every spec's starting point (`global-setup.ts`),
-              # or to a path the journey map does not know.
+              # a helper, or a path the journey map does not know.
               [ -n "$grep" ] && args+=(--grep "$grep")
+              # What a pull request leaves out, whole suite or not (`SLOW` in `scripts/journeys.mjs`).
+              [ -n "$invert" ] && args+=(--grep-invert "$invert")
               ;;
           esac
           npx playwright test "${args[@]}"
