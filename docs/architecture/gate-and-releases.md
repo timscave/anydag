@@ -93,18 +93,42 @@ reads now:
     names the code that reaches it, its e2e specs and its `qa/` tests (properties and model tests). A
     change to `src/table/` reaches J-TABLES — `tables.spec.ts` and the failure-state matrix, and
     the table and SM-SAVE model tests. **A path the map does not know reaches every journey** —
-    the whole browser suite and every `qa/` test — and so does what everything stands on
-    (`package.json`, the lockfile, `vite.config.ts`, `src/App.tsx`); prose, unit tests, CI config
-    and the tooling under `scripts/` reach none.
+    the whole browser suite and every `qa/` test — and so does what everything stands on, which
+    `EVERYWHERE` lists with the reason for each (`package.json`, the lockfile, `vite.config.ts`,
+    `src/App.tsx`, the primitives every page draws with, the server's spine: `server/app.ts`,
+    `vault.ts`, `routes/docs.ts`); prose, unit tests, CI config, the tooling under `scripts/` and
+    `src/**/*.d.ts` reach none. **Every file under `src/`, `server/`, `plugins/` and `cli/` is on a
+    journey's `paths` or in `EVERYWHERE`** (#1272): `node scripts/journeys.mjs --check` prints each
+    file that is neither and fails, so that a file missing from the map is a mistake and not a habit —
+    the default for a path it does not know is still every journey, which is what a new file gets
+    until it is mapped. A file whose reach is in doubt is listed in `EVERYWHERE`, with the doubt as
+    its reason.
   - **In a pull request and in the queue, the selection only.** `e2e.yml` runs the `@smoke` tier
     (always, for a change the browser can see), the specs the change's kinds ask for (screenshots,
     surfaces, sync) and the reached journeys' specs, sharded five ways — eight when it is the whole
-    suite (#1008). CI's `unit` job runs the unit suite with only the reached `qa/` tests (`QA_SELECT`,
-    from `e2e-plan.mjs --field qa`; `vitest.config.ts` reads it). The queue's group runs the same
-    selection, traced from the group's base on `develop`. The commit hook still runs every `qa/`
-    test, and the nightly the whole browser suite, so a gap in the map shows the next morning. The push to `develop` runs the `@smoke` tier only
+    suite (#1008), or **one when it is only a few named specs** (a change to nothing but up to three
+    specs, #1269). CI's `unit` job runs the unit suite with only the reached `qa/` tests (`QA_SELECT`,
+    from `e2e-plan.mjs --field qa`; `vitest.config.ts` reads it), and **leaves out the api server's
+    tests** (`api/**/*.test.ts`, 215) unless the change can reach them (`API_SELECT`, from
+    `--field api`, #1274): `api/`, `deploy/`, `server/sync/`, `src/sync/`, the logs and the feedback
+    code, what the sync tests import (`server/{home,ids,names,vault}.ts`, `src/note/merge.ts`), what
+    every test run loads, how the unit suite is chosen (`API_PATHS` in `scripts/journeys.mjs`) —
+    **and anything every journey stands on or the map does not know**. The queue's group runs the same
+    selection, traced from the group's base on `develop`. The push hook runs every `qa/` test (and the
+    api tests the same way, from its own diff), and the nightly the whole browser suite, so a gap in
+    the map shows the next morning. The push to `develop` runs the `@smoke` tier only
     (#1008): its squash holds the tree the queue tested, and running everything again cost ten
     minutes and four runners a landing.
+  - **What the selection leaves out, and when it does not** (#1273, #1278). `e2e/failure-states.spec.ts`
+    is 97 tests, each titled by its journey (`J-NOTES · note · stale`): a change that reaches J-NOTES
+    runs its six, with `--grep 'failure-states\.spec\.ts.*\bJ-NOTES\b'`, not the file (`TITLED` in
+    `scripts/journeys.mjs`). The whole file runs for a change to the spec itself, to a helper it
+    imports, to a journey that lists it and has no tests of its own in it (J-LOCK: the lock is one row
+    of every column), and for one that reaches every journey. `e2e/doctabs-memory.spec.ts` (ten notes
+    in tabs stay within 1.5 times the memory of one, 21 s) is left out by `--grep-invert` — even of a
+    whole-suite selection — unless the change is under `src/ui/tabs/`, the spec itself, or a helper it
+    imports (`SLOW`). **Nothing is removed**: the nightly, a release and a push to `release/**` run
+    both in full, and each stays in its journeys' `specs`, which `test/journeys.test.ts` holds.
   - **At a release, everything at release counts**: every e2e spec, every property 10,000 times on a
     random seed, and the visual review of the whole app (*A stable release* in `docs/RELEASING.md`).
   - **The map is held**: `test/journeys.test.ts` (in `npm run checks`) fails when a journey of
@@ -235,10 +259,13 @@ alone it says Windows and macOS are coming.
 
 **`npm run checks` is the fast tier** (`scripts/checks.sh`): `biome lint` → `biome format` (check only) → knip → typecheck →
 `check:version` → `check:case` → `check:theme` → `check:literals` → `check:icons` → `check:skill` →
-`check:design` → `check:states` → `check:site-colours` → `check:openapi` → `check:duplication` → `check:complexity` → vitest (parity and the QA suite included). It has three readers — the pre-commit hook, CI's `checks.yml`, and
-`scripts/gate.sh` — one list, so a check added is added everywhere. It needs no browser and no
-network and takes about half a minute, which is what lets it sit in a commit hook: `tsc` is
-incremental (its build info under `node_modules/.cache/tsc/`, which CI caches too) and the unit suite
+`check:design` → `check:states` → `check:site-colours` → `check:openapi` → `check:duplication` → `check:complexity` → vitest (parity and the QA suite included). **It has two halves** (#258, #1275):
+`checks.sh static` is everything up to vitest — about fifteen seconds on a CI runner, which is what lets it sit
+in a commit hook — and `checks.sh unit` is vitest, a minute or two. Its readers share the one list, so a check
+added is added everywhere: the pre-commit hook runs `static` (no unit test in a commit), the pre-push hook runs
+`unit` (once per push, with the api tests left out when the change cannot reach them), CI's `checks.yml`
+runs the halves as separate jobs side by side, and `npm run checks` and `scripts/gate.sh` run both. It needs no browser and no
+network: `tsc` is incremental (its build info under `node_modules/.cache/tsc/`, which CI caches too) and the unit suite
 shares modules between the files each worker runs. `npm run gate` is the fast tier and then the
 browser suite.
 
@@ -250,9 +277,9 @@ fails on a file it would change, so run `npm run format` before committing (or l
 Biome extension do it). A whole-tree reformat is its own commit, listed in `.git-blame-ignore-revs`. `npm run lint:promises` is typescript-eslint's
 three promise rules (`no-floating-promises`, `no-misused-promises`, `await-thenable`) over one program
 that includes `e2e/` and `desktop/`, which no `tsc` step checks — about 27 s, so it is CI's `promises`
-job and the pre-push hook's, not the commit hook's. It runs under `node --max-old-space-size=6144` (#1031): the
+job, and no hook's (#1275: the push hook used to run it, beside the watched store contracts, and with several worktrees open the load failed timing-sensitive tests, #1097). It runs under `node --max-old-space-size=6144` (#1031): the
 whole-tree program peaks at about 2.7 GB of heap (3.2 GB resident, measured December 2026) and dies under a 2 GB
-limit, which is what Node chose by default on the machine #1031 failed on; the script carries the limit, so CI's job and the hook get it with no `NODE_OPTIONS`.
+limit, which is what Node chose by default on the machine #1031 failed on; the script carries the limit, so CI's job and a run by hand get it with no `NODE_OPTIONS`.
 Raise it with the measurement when the tree outgrows it. Biome's own promise rules are not used: they infer types without `tsc`, and
 missed an unawaited `fs.readFile()` while flagging correct code. **knip** (`knip.jsonc`) holds the count
 of unused files, exports and dependencies at zero; each exception in it says why.
@@ -290,9 +317,9 @@ bring down, not a red gate on work that did not touch it.
   a deliberate refactor, `npm run complexity:baseline` rewrites the file — in a commit of its own,
   and never to make a red change green.
 
-Both run as steps of the fast tier (`check:duplication`, `check:complexity`), so the commit hook
+Both run as steps of the fast tier's static half (`check:duplication`, `check:complexity`), so the commit hook
 catches them, CI's `fast tier` job is the authority, and `gate.sh` runs them too; `.githooks/pre-push`
-runs them again beside its two slower checks, because a commit made with `ANYDAG_NO_HOOK=1` never saw
+runs them again beside the unit suite, because a commit made with `ANYDAG_NO_HOOK=1` never saw
 the hook. They compare with `--base`, else `ANYDAG_BASE` (CI sets it to the pull request's base commit
 and fetches that commit, since a checkout is one commit deep), else the merge base of
 `origin/develop` and `HEAD`, else `origin/main`; a nightly or a release checkout at a tag has no
@@ -314,7 +341,7 @@ baseline (#814): fast-check generating files, op sequences, grammar sources and 
 holding each promise over them (`qa/README.md`). It runs twice over, decisions QP1–QP3 of #814:
 
 - **In the fast tier, every property about 100 times on a fixed seed.** `vitest.config.ts` includes
-  `qa/**/*.test.ts`, so the commit hook, CI's `unit` job (on a pull request, the tests its change
+  `qa/**/*.test.ts`, so the push hook, CI's `unit` job (on a pull request, the tests its change
   reaches — below) and `gate.sh` run it with the unit suite, in
   the same workers — which have already imported what it imports (the server, the grammars, BlockNote),
   so it costs its tests and not a second start. Measured on eight cores against the unit suite without
@@ -344,9 +371,21 @@ hundred in the nightly's `api server` job.
 queue too — CI's `unit` job sets `QA_SELECT` to the `qa/` tests of the journeys the change reaches
 (*The merge queue*, above): `scripts/e2e-plan.mjs --field qa` answers `all`, `none` or the list, and
 `vitest.config.ts` includes only those. A changed `qa/` test runs itself; a change to what `qa/` runs
-(a generator, the harness, `vitest.config.ts`) runs all of them. Unset — the commit hook, a push, the
-nightly, a release — is all of them, so the fixed seed's hundred cases still run on every commit
+(a generator, the harness, `vitest.config.ts`) runs all of them. Unset — the push hook, a push, the
+nightly, a release — is all of them, so the fixed seed's hundred cases still run on every push
 somewhere before it lands.
+
+**So does `api/**/*.test.ts`, by `API_SELECT`** (#1274): the 215 tests of the api server were a fifth of
+the unit suite's time, five of the last ninety merged pull requests touched `api/`, and they cover
+the sync server, the logs and the feedback relay, which no release turns on yet. `scripts/e2e-plan.mjs
+--field api` answers `all` or `none`, and `vitest.config.ts` leaves them out only for `none`: unset,
+or any other value, is all of them, as in the nightly, a release and a push to a branch. The answer
+is `all` for a path of `API_PATHS` in `scripts/journeys.mjs`, for anything every journey stands on, and
+for a path the map does not know; a change to `src/note/` is `none`, to `server/sync/` `all`. The
+tests import more than is listed (`api/test/harness/world.ts` builds a real `Vault`, so all of
+`src/note/` is behind it): the list is the code the sync, the logs and the feedback are, and a
+break elsewhere that only an api test would catch is found on the push to `develop` or by the
+nightly.
 
 **Secrets are refused before anything else** (`scripts/secrets.sh`, gitleaks with `.gitleaks.toml`).
 The repository is public — the API server too — so a pushed secret is a published one, and no later
@@ -366,7 +405,7 @@ its published sha256 (`.github/actions/gitleaks/`). GitHub's own secret scanning
 on for the repository too (Settings → Code security). If a secret gets through: revoke it first
 (`SECURITY.md`, *If a secret was committed*).
 
-`.githooks/pre-commit` runs the secret scan and then the fast tier, `.githooks/pre-push` the two cheap checks CI used to be first to run (see *What runs where* below), and `npm run prepare` installs the hooks with
+`.githooks/pre-commit` runs the secret scan and then the fast tier's static half (`checks.sh static`), `.githooks/pre-push` the unit suite and the two waste checks (see *What runs where* below), and `npm run prepare` installs the hooks with
 `git config core.hooksPath .githooks` — relative on purpose, so one setting serves every worktree.
 `prepare` is `scripts/hooks.mjs`, which does nothing without git or a repository, because `npm ci`
 runs it where there may be neither — and is Node, because npm runs a script line with `cmd.exe` on
@@ -396,8 +435,8 @@ beside its title and gets no pin. See *A page that names no vault lands in the s
 
 | Workflow | Runs | On |
 |---|---|---|
-| `ci.yml` → `CI passed` | the fast tier (`checks.yml`: `fast tier` — `checks.sh static` —, `unit` and the watched store contracts, as three jobs side by side) and `promises`; the desktop app (`desktop-build.yml`) on Linux when something it is built from changed, on all three systems for `main`, `release/**` and `hotfix/**`; actionlint when a workflow changed | pull requests into and pushes to `develop`, `main`, `release/**`, `hotfix/**` |
-| `e2e.yml` → `e2e` | on a pull request, the merge queue's included, what the change can reach (`scope: changed`: the `@smoke` tier plus the specs `scripts/e2e-plan.mjs` names, those of the journeys it reaches among them, #828), sharded five ways — eight when that is the whole suite, as for a path the journey map does not know; the `@smoke` tier sharded three ways on a push to `develop` and the whole suite eight ways on one to `release/**` (#1008), one run at a time per branch with only the newest push waiting; the shards' reports merged into one, off the path to `e2e` | the same branches; `workflow_call` with `scope: smoke \| full` |
+| `ci.yml` → `CI passed` | the fast tier (`checks.yml`: `fast tier` — `checks.sh static` —, `unit` — with the `qa/` and api tests the change reaches — and the watched store contracts, as three jobs side by side) and `promises`; the desktop app (`desktop-build.yml`) on Linux when something it is built from changed, on all three systems for `main`, `release/**` and `hotfix/**`; actionlint when a workflow changed | pull requests into and pushes to `develop`, `main`, `release/**`, `hotfix/**` |
+| `e2e.yml` → `e2e` | on a pull request, the merge queue's included, what the change can reach (`scope: changed`: the `@smoke` tier plus the specs `scripts/e2e-plan.mjs` names, those of the journeys it reaches among them, #828), sharded five ways — eight when that is the whole suite, as for a path the journey map does not know or a helper of `e2e/`, one when it is only up to three named specs (#1269) —, without the specs `SLOW` leaves out and with a journey's own failure-state tests (#1273, #1278); the `@smoke` tier sharded three ways on a push to `develop` and the whole suite eight ways on one to `release/**` (#1008), one run at a time per branch with only the newest push waiting; the shards' reports merged into one, off the path to `e2e` | the same branches; `workflow_call` with `scope: smoke \| full` |
 | `ci.yml` → `secrets` (in `CI passed`) | gitleaks over the commits the pull request or push adds; the selftest first | the same events as `ci.yml` |
 | `pr-policy.yml` → `PR title`, `PR target`, `Linked issue` | a Conventional Commit title; `main` only from `release/*` or `hotfix/*`; a pull request into develop closes a `status: ready` issue (the owner, bots and a PR labelled `no-issue` exempt) | every pull request event, including an edit or a label |
 | `nightly.yml`, `release.yml`, `cut-release.yml` | see *Versions and releases* | a schedule, a tag, a button |
@@ -418,7 +457,7 @@ selection is split five ways and the whole suite eight (#1008: four shards had t
 slowest setting the pace), and `e2e` does not wait for the merged report. A pull request's shards each ask
 `e2e-plan.mjs` for the selection after `npm ci`, because only there can it ask Playwright's
 `--only-changed` which specs a change under `e2e/` reaches; the `plan` job, which has no
-`node_modules`, only decides whether anything runs. **A push to `develop` runs the `@smoke` tier
+`node_modules`, only decides whether anything runs and how many shards it takes. **A push to `develop` runs the `@smoke` tier
 once for the tip, not once a merge** (the whole suite until #1008; a push to `release/**` still runs
 it): the push runs share one concurrency group per branch, which lets one run finish and keeps only
 the newest waiting. Ten merges in ninety seconds had started forty
@@ -450,20 +489,25 @@ scripted harness `ANYDAG_CHAT_FAKE=1` (`server/chat/fake.ts`) rather than a mode
 
 | Where | Runs | About |
 |---|---|---|
-| pre-commit | the secret scan, then `npm run checks` (`checks.sh`: static half, then the unit suite) | 28 s on twelve cores |
-| pre-push | `npm run lint:promises`, the store's contracts over a watched vault and the two waste checks, side by side; the browser selection only with `ANYDAG_PREPUSH_E2E=1` | 30 s |
+| pre-commit | the secret scan, then `checks.sh static` (lint, format, knip, the typechecks, the `check:*` contracts, the two waste checks): no unit test | about 15 s |
+| pre-push | the unit suite (`checks.sh unit`, the api tests only when the push can reach them) and the two waste checks, side by side; the browser selection only with `ANYDAG_PREPUSH_E2E=1`. Not `lint:promises` nor the watched store contracts: CI's | a minute or two |
 | pull request, the merge queue's too | all of the above again (CI is the authority: hooks can be skipped and machines are dirty) — the unit suite with the `qa/` tests the change reaches —, the desktop app on Linux, and the browser selection below, sharded five ways (eight for the whole suite) | the required checks green in about a minute and a half |
 | push to `develop` | the fast tier and the browser suite's `@smoke` tier, once for the newest push of a burst (#1008) | |
 | nightly, release | everything — every e2e spec, every `qa/` test 10,000 times on a random seed — with the api's Postgres suites and the desktop app on Linux (the only system that ships for now, #1021) | |
 
-**`pre-push` runs the two cheap checks that only CI used to run, the two waste checks, and the
-browser suite only when asked.** Those two were what went red on pull requests; together they are
-about half a minute, so they belong before the push. The duplication and complexity checks (#526) join
-them at about a second, because the fast tier's copy is skipped by a commit made with
-`ANYDAG_NO_HOOK=1`. The browser suite was the same `@smoke` grep in the same image that the pull
-request runs a minute later, a minute of every push spent repeating CI, so it moved to the pull request
-(`scope: changed`) and is opt-in here. Nothing new on the push (every sha is already on a remote) → no
-checks, one line saying so; only prose changed (a `.md` outside `boards/`, or `docs/`) → no checks.
+**`pre-push` runs the unit suite once, the two waste checks, and the browser suite only when asked**
+(#1275). It used to run `npm run lint:promises` and the store's contracts over a watched vault, the two
+checks only CI ran first (#258), and the commit hook ran the whole unit suite; with several worktrees
+at work the two overlapped, and the load failed timing-sensitive tests that pass alone (#1097). Now
+**a commit runs no unit test** (the static half, 15 s) and **a push with code in it runs the unit suite
+once**, beside the duplication and complexity checks (#526, a second between them, there because the
+static half is skipped by a commit made with `ANYDAG_NO_HOOK=1`). The cost accepted: a promise-rule or
+watched-store failure is found on the pull request, minutes after the push, and not before it. The
+browser suite was the same `@smoke` grep in the same image that the pull request runs a minute later,
+a minute of every push spent repeating CI, so it moved to the pull request (`scope: changed`) and is
+opt-in here. The push computes `API_SELECT` from its own diff against `origin/develop` (`all` when it
+cannot say). Nothing new on the push (every sha is already on a remote) → no checks, one line saying
+so; only prose changed (a `.md` outside `boards/`, or `docs/`) → no checks.
 
 **The browser selection** is `scripts/e2e-plan.mjs`'s answer for the diff against `origin/develop` (else
 `origin/main`, else the whole suite), one `--grep`: docs, CI config and unit tests run nothing;
@@ -472,8 +516,15 @@ application code the `@smoke` tier, and the specs of the journeys it reaches (`s
 pixels (`boards/`, `icons/`, `themes/`, the drawing layers of `src/`) also `reference.spec.ts` and
 `surfaces.spec.ts`; the chrome (`src/ui/`, `src/settings/`) also `surfaces.spec.ts`, every top-level
 surface in light and dark (#528); `api/` and `server/sync/` also `sync.spec.ts`; and a change under
-`e2e/` the specs Playwright's `--only-changed` traces it to. The same answer's `qa` field is the `qa/`
-tests a pull request's `unit` job runs. A pull request's shards run it; so does
+`e2e/` the specs it names and the specs Playwright's `--only-changed` traces it to. **Without
+Playwright** — CI's `plan` job has no `node_modules` (`ANYDAG_E2E_PLAN_TRACE=0`) — a changed spec is
+named by its path, so a change to specs alone is planned from their names (and is one shard, #1269);
+a changed **helper** (`e2e/keys.ts`, `e2e/fixture.ts`) names no spec, cannot be traced, and is the whole
+suite, as `e2e/global-setup.ts` is in every case, being every spec's starting point — so the plan the
+`plan` job makes is never smaller than what the shards, asking Playwright, run. The answer's
+`grepInvert` is what the run leaves out (`SLOW`, above), passed as `--grep-invert`; its `small` says a
+selection is only a few specs. The same answer's `qa` field is the `qa/` tests a pull request's
+`unit` job runs, and its `api` field whether that job runs the api tests. A pull request's shards run it; so does
 `ANYDAG_PREPUSH_E2E=1 git push`, in the image when Docker answers, else on the host with no screenshots,
 and it says which. The number of browsers comes from the machine (`scripts/e2e-lib.sh`: cores − 2 and
 free memory at 600 MB a worker, clamped to 1..6) and the run prints why; `ANYDAG_E2E_WORKERS` overrides.
