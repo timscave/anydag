@@ -61,6 +61,7 @@
  * Playwright ANDs a file argument with `--grep`, and a union has to be one expression.
  */
 import { execFileSync } from "node:child_process";
+import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 
 import { globRe, reachesApi, select, SLOW } from "./journeys.mjs";
@@ -225,6 +226,17 @@ export function plan(files, tracedSpecs = () => [], exists = undefined) {
   };
 }
 
+/**
+ * The changed paths without the specs that are gone, and their baselines. A deleted spec has nothing
+ * left to run, and a `--grep` of its name alone selects no test, which Playwright fails on.
+ */
+export function stillThere(files, exists = (f) => fs.existsSync(f)) {
+  return files.filter((f) => {
+    const spec = /^(e2e\/[^/]+\.spec\.ts)(-snapshots\/|$)/.exec(f);
+    return !spec || exists(spec[1]);
+  });
+}
+
 function git(...args) {
   return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
@@ -307,7 +319,7 @@ function main(argv) {
       ),
     ];
   }
-  out(plan(files, tracedFromPlaywright(base ?? "HEAD")));
+  out(plan(stillThere(files), tracedFromPlaywright(base ?? "HEAD")));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // @ts-expect-error — a plain `.mjs` with no types, as every script beside it
-import { kindOf, plan } from "../scripts/e2e-plan.mjs";
+import { kindOf, plan, stillThere } from "../scripts/e2e-plan.mjs";
 
 /**
  * **What a change asks of the browser suite** — the rule `.githooks/pre-push` and the `e2e`
@@ -240,7 +240,7 @@ describe("the journeys' own failure-state tests (#1273)", () => {
   });
 
   it("runs each reached journey's tests, and only those, for several", () => {
-    const grep = grepOf(["src/note/series.ts", "src/table/parse.ts"]);
+    const grep = grepOf(["src/note/markdown.ts", "src/table/parse.ts"]);
     expect(ids(grep).sort()).toEqual(["failure-states\\.spec\\.ts.*\\bJ-NOTES\\b", "failure-states\\.spec\\.ts.*\\bJ-TABLES\\b"]);
     expect(picks(grep, "J-NOTES · note · first read")).toBe(true);
     expect(picks(grep, "J-TABLES · table · deleted")).toBe(true);
@@ -287,9 +287,30 @@ describe("the journeys' own failure-state tests (#1273)", () => {
     expect(plan(["server/vault.ts"]).grep).toBeNull();
   });
 
-  it("leaves the tests of a journey that does not list the spec out, as before", () => {
+  it("runs the tests of events, projects and Settings for a change to each", () => {
+    expect(ids(grepOf(["src/calendar/week.ts"]))).toContain("failure-states\\.spec\\.ts.*\\bJ-EVENTS\\b");
+    expect(ids(grepOf(["src/note/project.ts"]))).toContain("failure-states\\.spec\\.ts.*\\bJ-PROJECTS\\b");
+    expect(ids(grepOf(["src/settings/export.ts"]))).toContain("failure-states\\.spec\\.ts.*\\bJ-SETTINGS\\b");
+  });
+
+  it("leaves out the tests of a journey the change does not reach, and the spec for one that does not list it", () => {
     expect(grepOf(["src/table/parse.ts"])).not.toContain("J-EVENTS");
-    expect(grepOf(["src/calendar/week.ts"]).includes("failure-states")).toBe(false);
+    expect(grepOf(["src/ui/updates.ts"])).not.toContain("failure-states");
+  });
+});
+
+describe("a spec that is gone", () => {
+  const exists = (f: string) => f === "e2e/notes.spec.ts";
+
+  it("is not asked for, nor for its baselines: a grep of it alone selects no test, and Playwright fails on that", () => {
+    const files = ["e2e/gone.spec.ts", "e2e/gone.spec.ts-snapshots/a-linux.png"];
+    expect(stillThere(files, exists)).toEqual([]);
+    expect(plan(stillThere(files, exists)).run).toBe(false);
+  });
+
+  it("leaves every other path, a deleted helper too, which still reaches every spec", () => {
+    const files = ["e2e/notes.spec.ts", "e2e/gone.spec.ts", "e2e/gone.ts", "src/gone.ts"];
+    expect(stillThere(files, exists)).toEqual(["e2e/notes.spec.ts", "e2e/gone.ts", "src/gone.ts"]);
   });
 });
 

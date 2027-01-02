@@ -323,7 +323,7 @@ export const JOURNEYS = {
       "src/ui/ListRow.tsx",
       "src/ui/filter.ts",
     ],
-    specs: ["projects.spec.ts"],
+    specs: ["projects.spec.ts", "failure-states.spec.ts"],
     qa: [],
     bar: { B1: true, B2: true, B3: 1109, B4: 1111, B5: 1106, B6: true },
   },
@@ -349,6 +349,7 @@ export const JOURNEYS = {
       "calendar-range.spec.ts",
       "first-read.spec.ts",
       "reminders.spec.ts",
+      "failure-states.spec.ts",
     ],
     qa: ["qa/props/series.test.ts", "qa/server/events.test.ts"],
     bar: { B1: true, B2: true, B3: 1109, B4: true, B5: 1106, B6: true },
@@ -398,6 +399,7 @@ export const JOURNEYS = {
       "feedback.spec.ts",
       "cloud.spec.ts",
       "first-read.spec.ts",
+      "failure-states.spec.ts",
     ],
     qa: [],
     bar: { B1: true, B2: 1108, B3: 1109, B4: 1110, B5: 1106, B6: 1112 },
@@ -530,7 +532,17 @@ export const LANDING = {
  * under it would run nothing for that journey: `test/journeys.test.ts` holds each to the spec's text.
  */
 export const TITLED = {
-  "failure-states.spec.ts": ["J-CANVAS", "J-FILES", "J-NOTES", "J-TABLES", "J-TASKS", "J-VAULT"],
+  "failure-states.spec.ts": [
+    "J-CANVAS",
+    "J-EVENTS",
+    "J-FILES",
+    "J-NOTES",
+    "J-PROJECTS",
+    "J-SETTINGS",
+    "J-TABLES",
+    "J-TASKS",
+    "J-VAULT",
+  ],
 };
 
 /**
@@ -553,8 +565,9 @@ export const SLOW = {
  * every test run loads (`vitest.config.ts`, `qa/{env,setup}.ts`, the setup files of `test/`).
  * **Plus anything every journey stands on, and any path the map does not know**: `select` answers
  * `api: "all"` for those. The api tests import far more than this through `server/vault.ts` — all of
- * `src/note/`, for one — and a change there is not listed: the push to `develop`, the nightly and a
- * release run them, and a break they would have found is found there.
+ * `src/note/`, for one — and a change there is not listed: the nightly and a release run
+ * them all, and a break they would have found is found there (the push to `develop` runs no unit test
+ * for a commit the merge queue passed, #1266).
  */
 export const API_PATHS = [
   "api/**",

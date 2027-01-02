@@ -9,7 +9,7 @@
 # suite is run here, once per push** (`scripts/checks.sh unit`, a minute or two on four workers),
 # which is where the tests a change can break are found before it leaves the machine. Its api
 # server tests are run only when the change can reach them (`API_SELECT`, the `api` field of
-# `scripts/e2e-plan.mjs`; #1274) — the push to `develop`, the nightly and a release run them all.
+# `scripts/e2e-plan.mjs`; #1274) — the nightly and a release run them all.
 # The duplication and complexity checks (#526) cost a second between them and are in the static half
 # already; they run here too, so a commit made with `ANYDAG_NO_HOOK=1` still does not push a new
 # clone or a function over the complexity threshold.
