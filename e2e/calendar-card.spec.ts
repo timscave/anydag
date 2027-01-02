@@ -293,28 +293,6 @@ test("everything the pointer reaches the keyboard reaches, and each control show
   await expect(page.locator('[data-dag-fileline-card="where"]')).toBeVisible();
 });
 
-test("the menu of an event offers open, open in a new tab, duplicate, turn into, copy the link and move to trash", async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined);
-  const talk = write("talk", "Keynote", ["start: 2031-03-12T09:00Z", "end: 2031-03-12T10:30Z"]);
-  await calendar(page, WEEK, talk);
-  await row(page, talk).click({ button: "right" });
-  const menu = page.locator("[data-dag-cal-menu]");
-  const items = await menu.locator("[data-dag-cal-menu-item]").evaluateAll((els) => els.map((e) => e.textContent?.trim()));
-  expect(items).toEqual([
-    "Open",
-    "Open in a new tab",
-    "Duplicate",
-    "Turn into a note",
-    "Turn into a task",
-    "Turn into a project",
-    "Copy the link",
-    "Move to trash",
-  ]);
-});
-
 test("another calendar's event opens a card with its calendar and Keep in the vault, and nothing that changes it", async ({
   page,
 }, info) => {

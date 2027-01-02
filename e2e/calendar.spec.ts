@@ -917,14 +917,19 @@ test("right-clicking an event offers open, open in a new tab, duplicate, turn in
 
   const menu = page.locator("[data-dag-cal-menu]");
   await expect(menu).toBeVisible();
-  /* An event's menu is its own (#745, C5.0): *Turn into* is a row for each kind it can become. */
-  await expect(menu.locator("[data-dag-cal-menu-item]")).toHaveCount(8);
-  await expect(menu.locator('[data-dag-cal-menu-item="open"]')).toHaveText("Open");
-  await expect(menu.locator('[data-dag-cal-menu-item="new-tab"]')).toHaveText("Open in a new tab");
-  await expect(menu.locator('[data-dag-cal-menu-item="duplicate"]')).toHaveText("Duplicate");
-  for (const to of ["note", "task", "project"]) await expect(menu.locator(`[data-dag-cal-menu-item="turn-${to}"]`)).toBeVisible();
-  await expect(menu.locator('[data-dag-cal-menu-item="copy-link"]')).toHaveText("Copy the link");
-  await expect(menu.locator('[data-dag-cal-menu-item="trash"]')).toHaveText("Move to trash");
+  /* An event's menu is its own (#745, C5.0): *Turn into* is a row for each kind it can become. The
+     words and their order are the menu's whole claim, so the list is read whole. */
+  const items = await menu.locator("[data-dag-cal-menu-item]").evaluateAll((els) => els.map((e) => e.textContent?.trim()));
+  expect(items).toEqual([
+    "Open",
+    "Open in a new tab",
+    "Duplicate",
+    "Turn into a note",
+    "Turn into a task",
+    "Turn into a project",
+    "Copy the link",
+    "Move to trash",
+  ]);
 
   /* Open goes to the note, as a click on the item does. */
   await menu.locator('[data-dag-cal-menu-item="open"]').click();
