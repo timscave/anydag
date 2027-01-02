@@ -8,7 +8,7 @@ import { qaEnv } from "./qa/env";
 /**
  * The `qa/` tests this run includes. A pull request's `unit` job in CI runs only those its change
  * reaches (#828): `QA_SELECT` is `all`, `none`, or the tests, comma-separated — the `qa` field of
- * `scripts/e2e-plan.mjs`, from the journey map. Unset, as in the commit hook, a push, the nightly and
+ * `scripts/e2e-plan.mjs`, from the journey map. Unset, as in the push hook, a push, the nightly and
  * a release, it is every one of them.
  */
 function qaSelected(): string[] {
@@ -16,6 +16,17 @@ function qaSelected(): string[] {
   if (!chosen || chosen === "all") return ["qa/**/*.test.ts"];
   if (chosen === "none") return [];
   return chosen.split(",").filter((f) => /^qa\/.+\.test\.ts$/.test(f));
+}
+
+/**
+ * The api server's own tests (`api/**\/*.test.ts`, 215 of them). A pull request's `unit` job in CI
+ * and a push's hook run them only when the change can reach them (#1274): `API_SELECT` is `all` or
+ * `none`, the `api` field of `scripts/e2e-plan.mjs` — `scripts/journeys.mjs`'s `API_PATHS`, and what
+ * every journey stands on. **Unset, as in the nightly, a release and a push to a branch, it is all of
+ * them, and so is anything else it could be set to**: only `none` leaves them out.
+ */
+function apiSelected(): string[] {
+  return process.env.API_SELECT?.trim() === "none" ? [] : ["api/**/*.test.ts"];
 }
 
 export default defineConfig({
@@ -41,7 +52,7 @@ export default defineConfig({
      * what the unit suite has already imported — the server, the grammars, BlockNote — and a worker
      * imports it once. `qa/phase2/` waits for sync's phase 2 (#840): `QA_PHASE2=1` runs it.
      */
-    include: ["test/**/*.test.ts", "api/**/*.test.ts", ...qaSelected()],
+    include: ["test/**/*.test.ts", ...apiSelected(), ...qaSelected()],
     exclude: [...configDefaults.exclude, ...(process.env.QA_PHASE2 ? [] : ["qa/phase2/**"])],
     env: qaEnv(),
     /* Every answer of the local server held to its OpenAPI document (`test/server/spec.ts`), and every

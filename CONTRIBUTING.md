@@ -41,8 +41,8 @@ npm run dev     # Vite + the local server on boards/local/ → http://localhost:
 |---|---|
 | `npm run dev` | the app in a browser, with hot reload, on the development vault `boards/local/` |
 | `npm run desktop:dev` | the Electron app on the same code |
-| `npm run checks` | the **fast tier**: Biome lint and format check, knip, typechecks, the contract checks, parity, the unit tests. No browser, about half a minute. It is also the pre-commit hook |
-| `npm run lint:promises` | typescript-eslint's promise rules over everything, `e2e/` and `desktop/` included. About half a minute. The pre-push hook runs it |
+| `npm run checks` | the **fast tier**: Biome lint and format check, knip, typechecks, the contract checks, parity, the unit tests. No browser. Its halves are `npm run checks -- static` (the pre-commit hook) and `npm run checks -- unit` (the pre-push hook) |
+| `npm run lint:promises` | typescript-eslint's promise rules over everything, `e2e/` and `desktop/` included. About half a minute. CI's `promises` job runs it; no hook does |
 | `npm test` | the unit tests alone (`npm run test:watch` while you work) |
 | `npm run e2e:docker` | the browser suite in the same Playwright Docker image CI uses |
 | `npm run e2e:smoke` | the browser suite's `@smoke` tier, in the same image — the core of what CI runs on a pull request, beside the specs the change reaches |
@@ -195,15 +195,21 @@ Examples: `feat/231-table-csv-export`, `fix/142-note-title-focus`, `docs/contrib
    the suite's vault (see *A page that names no vault lands in the server's default* in
    [`docs/architecture/things-that-will-bite.md`](docs/architecture/things-that-will-bite.md)).
 4. **Commit as you go** with [Conventional Commits](https://www.conventionalcommits.org/) messages.
-   The pre-commit hook runs `npm run checks`; if it fails, fix the cause rather than skipping it.
+   The pre-commit hook runs the static half of `npm run checks`; if it fails, fix the cause rather than skipping it.
 
    **What must pass on your machine before a push** — the hooks run all of it, so with them installed
    (`npm ci` does that) there is nothing to remember:
 
    | Hook | Runs | About |
    |---|---|---|
-   | pre-commit | the secret scan, then `npm run checks` | half a minute |
-   | pre-push | `npm run lint:promises` and the store's contracts over a watched vault (`ANYDAG_TEST_WATCH=1 npx vitest run test/server`), side by side; nothing for a push that only changes prose | half a minute |
+   | pre-commit | the secret scan, then `npm run checks -- static`: lint, format, knip, the typechecks and the `check:*` contracts. No unit test | about 15 seconds |
+   | pre-push | the unit suite (`npm run checks -- unit`) and the duplication and complexity checks; nothing for a push that only changes prose | a minute or two |
+
+   `npm run lint:promises` and the store's contracts over a watched vault (`ANYDAG_TEST_WATCH=1 npx
+   vitest run test/server`) are CI's (the `promises` and `store over a kept listing` jobs): no hook runs
+   them, so a failure of either is found on the pull request, minutes after the push. Run them by hand
+   when you change what they hold. On a push the unit suite leaves out the api server's tests
+   (`api/**/*.test.ts`) unless the change can reach them.
 
    The browser suite is not on that list: the pull request runs it (the `@smoke` tier plus the specs
    your change reaches, sharded) and is green in about a minute and a half. Run it yourself first when

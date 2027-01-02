@@ -69,7 +69,9 @@ the maintainer sets the label. An issue with no `agent:` label is not ready.
 ## Before you push
 
 Run **`npm run checks`** (Biome lint and format check, knip, typecheck, the `check:*` contracts, `docs/parity.json`, unit tests).
-It is also the pre-commit hook; do not skip it with `--no-verify`, and do not push on red. Then:
+The pre-commit hook runs its static half and the pre-push hook its unit half (once per push); do not skip
+either with `--no-verify`, and do not push on red. `npm run lint:promises` and the store's contracts over a
+watched vault are CI's, not a hook's: a failure of either shows on the pull request. Then:
 
 - **Never commit a secret** — a key, token or password, real or plausible. The repository is public.
   Use the environment or a git-ignored `*.local` file; the hook and CI run `scripts/secrets.sh`

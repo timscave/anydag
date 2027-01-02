@@ -4,8 +4,24 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-// @ts-expect-error — a plain `.mjs` with no types, as every script beside it
-import { baseline, coverage, globRe, JOURNEYS, reachOf, select, smokeCoverage, workflowIds } from "../scripts/journeys.mjs";
+import {
+  API_PATHS,
+  baseline,
+  coverage,
+  EVERYWHERE,
+  globRe,
+  JOURNEYS,
+  reachOf,
+  reachesApi,
+  rulesCoverage,
+  select,
+  SLOW,
+  smokeCoverage,
+  TITLED,
+  unmapped,
+  workflowIds,
+  // @ts-expect-error — a plain `.mjs` with no types, as every script beside it
+} from "../scripts/journeys.mjs";
 
 /**
  * **The journey map** (#828, `scripts/journeys.mjs`): what a change reaches decides which specs and
@@ -65,6 +81,7 @@ describe("the coverage check", () => {
         "e2e/stray.spec.ts belongs to no journey",
         "J-ONE names qa/one.test.ts, which does not exist",
         "J-ONE's path src/one/** matches no file",
+        "src/elsewhere.ts is on no journey's paths and not in EVERYWHERE: map it to the journeys it reaches, or list it there with the reason it reaches all of them",
       ]);
     });
 
@@ -75,6 +92,64 @@ describe("the coverage check", () => {
         "J-ONE's bar names B7, which is not a check of The bar",
         'J-ONE\'s B5 is "yes": true, or the issue that holds its exception',
       ]);
+    });
+  });
+
+  it("finds every file of src/, server/, plugins/ and cli/ on a journey or in EVERYWHERE (#1272)", () => {
+    expect(coverage().filter((p: string) => p.includes("EVERYWHERE"))).toEqual([]);
+  });
+
+  it("names the files the map does not know, and only those", () => {
+    const map = { "J-ONE": { paths: ["src/one/**"], specs: [], qa: [], bar: {} } };
+    expect(
+      unmapped(
+        ["src/one/a.ts", "src/two/b.ts", "server/vault.ts", "server/new.ts", "docs/x.md", "e2e/x.spec.ts", "src/x.d.ts"],
+        map,
+      ),
+    ).toEqual([
+      expect.stringMatching(/^src\/two\/b\.ts is on no journey's paths and not in EVERYWHERE/),
+      expect.stringMatching(/^server\/new\.ts is on no journey's paths and not in EVERYWHERE/),
+    ]);
+  });
+
+  it("holds TITLED, SLOW, API_PATHS and EVERYWHERE to the tree", () => {
+    expect(rulesCoverage()).toEqual([]);
+  });
+
+  describe("the rules' check, on a tree of its own", () => {
+    let root = "";
+    afterEach(() => {
+      if (root) fs.rmSync(root, { recursive: true, force: true });
+      root = "";
+    });
+    const tree = (files: Record<string, string>) => {
+      root = fs.mkdtempSync(path.join(os.tmpdir(), "journeys-rules-"));
+      for (const [f, text] of Object.entries(files)) {
+        fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+        fs.writeFileSync(path.join(root, f), text);
+      }
+      return root;
+    };
+
+    it("fails a journey named in TITLED that the spec has no test of, and one that does not list the spec", () => {
+      /* A name with no test under it would run nothing for that journey: the selection would skip it silently. */
+      const map = Object.fromEntries((Object.entries(JOURNEYS) as [string, object][]).map(([id, j]) => [id, { ...j }]));
+      const spec = 'const COLUMNS = [{ journey: "J-CANVAS", name: "a" }];';
+      tree({ "e2e/failure-states.spec.ts": spec, "e2e/doctabs-memory.spec.ts": "" });
+      const problems = rulesCoverage(root, map);
+      expect(problems).toContain("TITLED names J-NOTES for e2e/failure-states.spec.ts, which has no test of that journey");
+      expect(problems).not.toContain("TITLED names J-CANVAS for e2e/failure-states.spec.ts, which has no test of that journey");
+      map["J-TABLES"] = { ...map["J-TABLES"], specs: ["tables.spec.ts"] };
+      expect(rulesCoverage(root, map)).toContain(
+        "TITLED names J-TABLES for e2e/failure-states.spec.ts, and J-TABLES does not list that spec",
+      );
+    });
+
+    it("fails a SLOW spec that is not there, and one that no journey lists", () => {
+      tree({ "src/ui/tabs/a.ts": "" });
+      expect(rulesCoverage(root, JOURNEYS)).toContain("SLOW names e2e/doctabs-memory.spec.ts, which does not exist");
+      tree({ "src/ui/tabs/a.ts": "", "e2e/doctabs-memory.spec.ts": "" });
+      expect(rulesCoverage(root, {})).toContain("SLOW names e2e/doctabs-memory.spec.ts, which no journey lists");
     });
   });
 
@@ -159,6 +234,51 @@ describe("what a path reaches", () => {
     expect(reachOf(file).journeys).toBe("all");
   });
 
+  it("says why a file reaches all, and tells a listed file from one the map does not know", () => {
+    expect(reachOf("server/app.ts").why).toMatch(/^everything stands on it: .*local server's spine/);
+    expect(reachOf("src/ui/Toast.tsx").why).toMatch(/^everything stands on it: .*primitives/);
+    expect(reachOf("some/path/nobody/has/heard/of.ts").why).toBe("unknown to the map");
+    expect(reachOf("src/ui/NewFancyThing.tsx")).toEqual({ journeys: "all", why: "unknown to the map" });
+    expect(unmapped(["src/ui/NewFancyThing.tsx"])).toHaveLength(1);
+  });
+
+  it("gives every entry of EVERYWHERE a reason and a file", () => {
+    for (const e of EVERYWHERE) {
+      expect(e.why.length).toBeGreaterThan(10);
+      expect(e.files.length).toBeGreaterThan(0);
+    }
+  });
+
+  it.each([
+    ["src/ui/NewMenu.tsx", ["J-CANVAS", "J-EVENTS", "J-FILES", "J-LOCK", "J-NOTES", "J-SHELL", "J-TABLES", "J-TASKS"]],
+    [
+      "src/ui/SidebarTools.tsx",
+      ["J-CANVAS", "J-EVENTS", "J-FILES", "J-LOCK", "J-NOTES", "J-SEARCH", "J-SHELL", "J-TABLES", "J-TASKS"],
+    ],
+    ["src/ui/making.tsx", ["J-CANVAS", "J-EVENTS", "J-FILES", "J-LOCK", "J-NOTES", "J-SHELL", "J-TABLES", "J-TASKS"]],
+    ["src/ui/density.ts", ["J-SETTINGS", "J-SHELL", "J-TASKS"]],
+    ["src/ui/menuCard.ts", ["J-SHELL", "J-TASKS"]],
+    ["src/ui/clipboard.ts", ["J-CANVAS", "J-DIAGRAM", "J-EVENTS", "J-NOTES", "J-SETTINGS", "J-SHELL"]],
+    ["src/ui/FolderMark.tsx", ["J-SHELL"]],
+    ["src/ui/notify.ts", ["J-EVENTS", "J-SETTINGS"]],
+    ["src/ui/markPaths.ts", ["J-SHELL"]],
+  ])("%s reaches %j and not every journey (#1272)", (file, ids) => {
+    expect([...reachOf(file).journeys].sort()).toEqual(ids);
+  });
+
+  it("runs neither the whole suite nor every api test for a change to src/ui/NewMenu.tsx alone", () => {
+    const s = select(["src/ui/NewMenu.tsx"], () => true);
+    expect(s.journeys).not.toBe("all");
+    expect(s.specs).not.toBe("all");
+    expect(s.unknown).toEqual([]);
+    expect(s.api).toBe("none");
+  });
+
+  it("reaches no journey for a declaration of types", () => {
+    expect(reachOf("src/version.d.ts").journeys).toEqual([]);
+    expect(reachOf("src/elkjs.d.ts").journeys).toEqual([]);
+  });
+
   it.each([
     "README.md",
     "docs/dsl/arch.md",
@@ -182,7 +302,10 @@ describe("what a path reaches", () => {
     expect(select(["src/table/parse.ts"], () => true)).toEqual({
       journeys: ["J-TABLES"],
       specs: ["failure-states.spec.ts", "tables.spec.ts"],
+      whole: ["tables.spec.ts"],
+      titled: { "failure-states.spec.ts": ["J-TABLES"] },
       qa: ["qa/props/save-model.test.ts", "qa/props/table-model.test.ts"],
+      api: "none",
       unknown: [],
     });
   });
@@ -191,9 +314,21 @@ describe("what a path reaches", () => {
     expect(select(["src/table/parse.ts", "server/vault.ts"])).toEqual({
       journeys: "all",
       specs: "all",
+      whole: "all",
+      titled: {},
       qa: "all",
+      api: "all",
       unknown: ["server/vault.ts"],
     });
+  });
+
+  it("names each journey's own tests of a titled spec, and the whole spec for one with none", () => {
+    const s = select(["src/note/markdown.ts", "src/table/parse.ts"], () => true);
+    expect(s.titled).toEqual({ "failure-states.spec.ts": ["J-NOTES", "J-TABLES"] });
+    expect(s.whole).not.toContain("failure-states.spec.ts");
+    const lock = select(["src/ui/Lock.tsx", "src/note/markdown.ts"], () => true);
+    expect(lock.whole).toContain("failure-states.spec.ts");
+    expect(lock.titled).toEqual({});
   });
 
   it("reads a glob as the map means it", () => {
@@ -202,6 +337,36 @@ describe("what a path reaches", () => {
     expect(globRe("src/table/**").test("src/table/a/b.ts")).toBe(true);
     expect(globRe("core/**").test("core/Cargo.toml")).toBe(true);
     expect(globRe("src/styles/{base,chrome}.css").test("src/styles/basexcss")).toBe(false);
+  });
+});
+
+describe("the api tests, the titled specs and the slow ones (#1274, #1273, #1278)", () => {
+  it("reaches the api tests from what they stand on, and from nothing else of src/note/", () => {
+    expect(reachesApi("server/sync/engine.ts")).toBe(true);
+    expect(reachesApi("api/test/routes.test.ts")).toBe(true);
+    expect(reachesApi("src/note/merge.ts")).toBe(true);
+    expect(reachesApi("src/note/markdown.ts")).toBe(false);
+    expect(reachesApi("src/ui/NoteView.tsx")).toBe(false);
+    expect(select(["src/note/markdown.ts"], () => true).api).toBe("none");
+    expect(select(["server/sync/engine.ts"], () => true).api).toBe("all");
+  });
+
+  it("matches a file for every glob of API_PATHS, so none is a typo", () => {
+    expect(API_PATHS.length).toBeGreaterThan(10);
+    expect(rulesCoverage().filter((p: string) => p.startsWith("API_PATHS"))).toEqual([]);
+  });
+
+  it("lists a titled spec's journeys in the map, and the slow spec in a journey", () => {
+    for (const [spec, ids] of Object.entries(TITLED) as [string, string[]][]) {
+      for (const id of ids) expect(JOURNEYS[id].specs).toContain(spec);
+    }
+    for (const spec of Object.keys(SLOW)) {
+      expect(Object.values(JOURNEYS).some((j) => (j as { specs: string[] }).specs.includes(spec))).toBe(true);
+    }
+  });
+
+  it("keeps the tab memory test in J-SHELL, so the coverage check still holds it", () => {
+    expect(JOURNEYS["J-SHELL"].specs).toContain("doctabs-memory.spec.ts");
   });
 });
 

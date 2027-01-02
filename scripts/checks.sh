@@ -2,28 +2,32 @@
 #
 # The fast tier: everything that needs no browser and no network.
 #
-# **Its length is what decided its shape.** It is small enough to sit in a commit hook, which is the
-# only thing that makes a hook worth having — a gate people learn to reach past with `--no-verify` is
-# worse than no gate, because it looks like coverage. Were this ninety seconds it would belong on
-# `pre-push` instead. Nine seconds on a twelve-core machine; 36 s and 130 s of CPU has been its
-# share on an eight-core one, and it is 14 s and 31 s of CPU there now —
-# `tsc` incremental (its build info under `node_modules/.cache/tsc/`, so the second run checks what
-# changed), one expression that was half of `tsc`'s time rewritten, and the unit suite sharing
-# modules between files on up to four workers (`vitest.config.ts` says why both are safe).
+# **Two halves, and who runs which** (#258, #1275). `checks.sh static` is everything before the
+# unit suite — lint, format, knip, both typechecks and the `check:*` contracts, about fifteen
+# seconds on a CI runner — and is what `.githooks/pre-commit` runs, so a commit is cheap enough to
+# make as often as the work asks. `checks.sh unit` is the unit suite, about 6,800 tests on up to four
+# workers, and is what `.githooks/pre-push` runs: once per push, not once per commit (it was the
+# load of a suite on every commit, in several worktrees at once, that failed the timing-sensitive
+# tests, #1097). No argument is both, in order — what `npm run checks` and `scripts/gate.sh` run.
+# CI runs the halves side by side (`.github/workflows/checks.yml`, the `fast tier` and `unit` jobs),
+# and on a pull request the unit job leaves out the `qa/` and api tests the change cannot reach
+# (`QA_SELECT` and `API_SELECT`, `vitest.config.ts`); run here they are all there. A step added
+# below is in exactly one half, so it is still added everywhere.
 #
-# One list, three readers: `scripts/gate.sh` runs it and then the slow half, `.githooks/pre-commit`
-# runs it and stops, and the `checks` job in `.github/workflows/ci.yml` runs it as one step. That
-# is deliberate. The three had the same seven commands written out three times, and this file
-# already has a page on what a list in two places costs — `check-theme.mjs` mirrors `UNITLESS` by
-# hand and `CLAUDE.md` names the mirror as a copy that can drift.
+# **Its length is what decided its shape.** The static half is small enough to sit in a commit hook,
+# which is the only thing that makes a hook worth having — a gate people learn to reach past with
+# `--no-verify` is worse than no gate, because it looks like coverage. `tsc` is incremental (its build info
+# under `node_modules/.cache/tsc/`, so the second run checks what changed), one expression that was
+# half of `tsc`'s time rewritten, and the unit suite shares modules between files on up to four
+# workers (`vitest.config.ts` says why both are safe).
 #
-# The order is the one that fails fastest, which is why the unit suite is last despite being four
-# seconds: a type error is a shorter thing to read than a test failure caused by one.
+# **Not here**: `npm run lint:promises` (typescript-eslint's type-aware promise rules, about 40 s and
+# a 6 GB heap) and the store's contracts over a watched vault (`ANYDAG_TEST_WATCH=1 vitest run
+# test/server`) are jobs of their own in CI (`promises` and `store over a kept listing`), and are no
+# hook's: a failure of either is found on the pull request and not before the push.
 #
-# **Two halves, so CI can run them side by side** (#258): `checks.sh static` is everything before the
-# unit suite (about seven seconds), `checks.sh unit` is the unit suite, and no argument is both, in
-# order — what the commit hook and `gate.sh` run. A step added here is in exactly one half, so it is
-# still added everywhere.
+# The order is the one that fails fastest: a type error is a shorter thing to read than a test
+# failure caused by one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -50,7 +54,7 @@ if [ "$part" != unit ]; then
 
 # Biome's linter: half a second over the whole tree, so it goes first. The type-aware promise checks
 # are `npm run lint:promises` (typescript-eslint, ~40 s) and run in CI as their own job; they are too
-# slow for a commit hook.
+# slow for a hook.
 step "lint"
 npx biome lint .
 
