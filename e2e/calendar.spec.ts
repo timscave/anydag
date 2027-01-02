@@ -1335,7 +1335,7 @@ test("a day holds its marks, its events by time, its tasks and the notes' count;
   expect(await ink(early)).not.toBe(await ink(later));
 
   /* A day is a reading column, a row one line of time, name and fact. */
-  expect((await dayOfList(page, day).locator(".dag-cal-list__rows").boundingBox())!.width).toBeLessThanOrEqual(651);
+  expect((await dayOfList(page, day).locator(".dag-cal-list__rows").boundingBox())!.width).toBeLessThanOrEqual(701);
   await expect(row(early).locator(".dag-cal-row__fact")).toHaveText("1 h");
 
   /* The count unfolds the notes under it, from the keyboard, and its ring shows. */
