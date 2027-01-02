@@ -85,10 +85,10 @@ button.dag-task-pri:focus-visible { box-shadow: var(--focus-ring); }
   background: var(--dag-color-paper200);
   border-radius: var(--dag-ui-radius-pill);
 }
-/* The current place is a current row on the strip: the raised surface and the heavy weight, never
-   the accent (#683, decisions 7.0 and 7.1). The hover in `03-sidebar.css` is `paper200`; this rule
-   comes later at the same specificity, so the current row keeps its card under the pointer. */
-.dag-sidebar__act[aria-current="page"] { color: var(--dag-color-ink); background: var(--dag-color-card); font-weight: var(--dag-ui-weight-strong); }
+/* The current place is a current row on the strip: the soft grey and the heavy weight, never the
+   accent (#683, decisions 7.0 and 7.1; #1259). The hover in `03-sidebar.css` is the fainter grey; this
+   rule comes later at the same specificity, so the current row keeps its own under the pointer. */
+.dag-sidebar__act[aria-current="page"] { color: var(--dag-color-ink); background: var(--sidebar-current); font-weight: var(--dag-ui-weight-strong); }
 
 
 /* The bar at the top of a task's own page: its status, its date, and the way back to a note. */

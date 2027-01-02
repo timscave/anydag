@@ -159,3 +159,97 @@ test("the strip’s + opens Home in front, next to its tab, and a document opene
   await expect(tabs(page)).toHaveText(["A", "C", "B"]);
   await expect(front(page)).toHaveText("C");
 });
+
+/*
+ * The tab in front is joined to its page (#1260): the row's line stops at it and goes on past it. Read
+ * from the pixels, because every computed style was right while the line was there: the tab did hang over
+ * it, and the scroller round the tabs cut that pixel off.
+ */
+for (const theme of ["paper", "paper-dark", "neutral", "neutral-dark"]) {
+  test(`no line runs under the tab in front, and it stays on both sides of it · ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/?theme=${theme}&board=${name("a")}`);
+    await expect(item(page, "a")).toBeVisible({ timeout: 10_000 });
+    await openSidebar(page);
+    for (const file of ["b", "c", "idea"]) await fileRow(page, file).click({ button: "middle" });
+    await expect(tabs(page)).toHaveCount(4);
+    await tabNamed(page, "B").click();
+    await expect(front(page)).toContainText("B");
+
+    const check = async () => {
+      await page.mouse.move(640, 600);
+      const { paper, outline, row, seen, tab } = await page.evaluate(() => {
+        const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const probe = document.createElement("span");
+        document.body.append(probe);
+        const colour = (token: string) => {
+          probe.style.color = `var(--dag-color-${token})`;
+          return getComputedStyle(probe).color;
+        };
+        const tab = box('[data-dag-doctab][aria-selected="true"]');
+        const seen = box(".dag-doctabs__scroll");
+        const row = box(".dag-windowrow");
+        const colours = { paper: colour("paper"), outline: colour("outline") };
+        probe.remove();
+        return {
+          ...colours,
+          row: { left: row.left, right: row.right, bottom: row.bottom },
+          seen: { left: seen.left, right: seen.right },
+          tab: { left: tab.left, right: tab.right },
+        };
+      });
+      /* The row's last line of pixels, decoded by the page itself. */
+      const clip = { x: 0, y: Math.round(row.bottom) - 1, width: page.viewportSize()!.width, height: 1 };
+      const shot = (await page.screenshot({ clip, scale: "css" })).toString("base64");
+      const line = await page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = 1;
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        const { data: px } = context.getImageData(0, 0, image.width, 1);
+        return Array.from({ length: image.width }, (_, x) => `rgb(${px[x * 4]}, ${px[x * 4 + 1]}, ${px[x * 4 + 2]})`);
+      }, shot);
+      const from = Math.max(tab.left, seen.left);
+      const to = Math.min(tab.right, seen.right);
+      expect(to - from).toBeGreaterThan(20);
+      /* A pixel in from each edge, where the tab's own border is. */
+      expect(new Set(line.slice(Math.ceil(from) + 2, Math.floor(to) - 2))).toEqual(new Set([paper]));
+      expect(new Set(line.slice(Math.ceil(row.left) + 1, Math.floor(from) - 1))).toEqual(new Set([outline]));
+      expect(new Set(line.slice(Math.ceil(to) + 1, Math.floor(row.right) - 1))).toEqual(new Set([outline]));
+    };
+    await check();
+
+    /* With more tabs than room, and the tab in front scrolled half out of the strip. */
+    await page.setViewportSize({ width: 800, height: 800 });
+    const scroller = page.locator(".dag-doctabs__scroll");
+    await expect.poll(() => scroller.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(30);
+    await check();
+    await scroller.evaluate((el) => {
+      const tab = el.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
+      el.scrollLeft += tab.left + tab.width / 2 - el.getBoundingClientRect().left;
+    });
+    await check();
+  });
+}
+
+test("a strip with more tabs than room has no scrollbar, and the wheel moves it along", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 800 });
+  await openA(page);
+  for (const file of ["b", "c", "idea"]) await fileRow(page, file).click({ button: "middle" });
+  await expect(tabs(page)).toHaveCount(4);
+  const scroller = page.locator(".dag-doctabs__scroll");
+  const left = () => scroller.evaluate((el) => el.scrollLeft);
+  await expect.poll(() => scroller.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(30);
+  /* The suite's browser draws no scrollbars, so the height one would take cannot be measured here. */
+  await expect(scroller).toHaveCSS("scrollbar-width", "none");
+  await expect.poll(left).toBe(0);
+  await front(page).hover();
+  await page.mouse.wheel(0, 200);
+  await expect.poll(left).toBeGreaterThan(30);
+  await page.mouse.wheel(0, -200);
+  await expect.poll(left).toBe(0);
+});

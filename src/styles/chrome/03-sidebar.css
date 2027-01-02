@@ -34,6 +34,13 @@
   /* Three rows and the padding round them: the least either side of the line above Files may be
      (#1209). Said in rows, so it is still three when the row's height changes. */
   --sidebar-least: calc(var(--sidebar-row) * 3 + 12px);
+  /* The column's three greys (#1259): the row under the pointer, the row you are on, and a row's own
+     tool under the pointer, each a step deeper than the last. Mixed from the ink over the strip and not
+     taken from `paper200`, which is darker than the strip in the dark themes, so a row there sank
+     instead of coming forward. Opaque, because a row's tools are drawn over the end of its name. */
+  --sidebar-hover: color-mix(in srgb, var(--dag-color-ink) 4%, var(--dag-color-paper100));
+  --sidebar-current: color-mix(in srgb, var(--dag-color-ink) 8%, var(--dag-color-paper100));
+  --sidebar-tool: color-mix(in srgb, var(--dag-color-ink) 14%, var(--dag-color-paper100));
   height: 100%;
   min-height: 0;
   font-size: var(--chrome-text-md);
@@ -194,7 +201,7 @@ html[data-dag-sidebar-drag] .dag-sidebar__split { pointer-events: none; }
 }
 .dag-sidebar__act:hover .dag-sidebar__keys kbd { color: var(--dag-color-slate); }
 .dag-sidebar__act:hover,
-.dag-sidebar__row:hover { color: var(--dag-color-ink); background: var(--dag-color-paper200); }
+.dag-sidebar__row:hover { color: var(--dag-color-ink); background: var(--sidebar-hover); }
 .dag-sidebar__act:focus-visible,
 .dag-sidebar__row:focus-visible { box-shadow: var(--focus-ring-inset); }
 
@@ -240,7 +247,7 @@ html[data-dag-sidebar-drag] .dag-sidebar__split { pointer-events: none; }
   cursor: pointer;
 }
 .dag-sidebar__fold > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.dag-sidebar__fold:hover { color: var(--dag-color-ink); background: var(--dag-color-paper200); }
+.dag-sidebar__fold:hover { color: var(--dag-color-ink); background: var(--sidebar-hover); }
 .dag-sidebar__fold:focus-visible { box-shadow: var(--focus-ring-inset); }
 .dag-sidebar__fold-count { flex: none; font-weight: var(--dag-ui-weight-regular); }
 .dag-sidebar__fold-chev { flex: none; opacity: 0; }
@@ -267,28 +274,17 @@ html[data-dag-sidebar-drag] .dag-sidebar__split { pointer-events: none; }
 }
 .dag-sidebar__line { position: relative; display: block; }
 /*
- * Favourites sit in a raised well above the Files label (#995, decision 9.1): `card` on the column's
- * `paper100`, ringed in `outlineSoft`, so a pinned file is told from the tree before its label is read.
- * They do not scroll with the tree; a long list scrolls on its own. On the well's card a row follows
- * the page's map rather than the strip's: `paper100` under the pointer and `paper200` with the heavy
- * weight for the open file, since `card` would be the well itself.
+ * Favourites are a plain list under their own label, above Files (#1259, which took away the raised well
+ * of decision 9.1): the label and the space over it are what sets them apart, as they do for Files, and
+ * their rows are the tree's. They do not scroll with the tree; a long list scrolls on its own.
  */
 .dag-sidebar__favs {
   flex: none;
   max-height: 30%;
   overflow-y: auto;
-  margin: 0 8px;
-  padding: 3px;
-  background: var(--dag-color-card);
-  border: 1px solid var(--dag-color-outlineSoft);
-  border-radius: var(--dag-ui-radius-surface);
+  padding: 0 8px;
   scrollbar-width: thin;
 }
-.dag-sidebar__favs .dag-sidebar__row:hover { background: var(--dag-color-paper100); }
-.dag-sidebar__favs .dag-sidebar__row--on,
-.dag-sidebar__favs .dag-sidebar__row--on:hover { background: var(--dag-color-paper200); }
-.dag-sidebar__favs .dag-sidebar__line > .dag-sidebar__tools { background: var(--dag-color-paper100); }
-.dag-sidebar__favs .dag-sidebar__line--on > .dag-sidebar__tools { background: var(--dag-color-paper200); }
 
 /*
  * A row's own tools — the folder's `+`, a favourite's star and everybody's `⋯` — on the hovered,
@@ -305,12 +301,12 @@ html[data-dag-sidebar-drag] .dag-sidebar__split { pointer-events: none; }
   display: none;
   gap: 2px;
   border-radius: var(--dag-ui-radius-control);
-  background: var(--dag-color-paper200);
+  background: var(--sidebar-hover);
 }
 .dag-sidebar__line:hover > .dag-sidebar__tools,
 .dag-sidebar__line:focus-within > .dag-sidebar__tools { display: flex; }
-.dag-sidebar__line--on > .dag-sidebar__tools { display: flex; background: var(--dag-color-card); }
-/* A selected row's ground is the accent's tint, and its tools sit on that ground — not on the card
+.dag-sidebar__line--on > .dag-sidebar__tools { display: flex; background: var(--sidebar-current); }
+/* A selected row's ground is the accent's tint, and its tools sit on that ground — not on the grey
    the current row's tools wear when one row is both. */
 .dag-sidebar__line[aria-selected="true"] > .dag-sidebar__tools { background: var(--dag-color-accentSoft); }
 /* A place's button fills its line, as a file row's `width: 100%` does (#841): the line is a block and a
@@ -356,7 +352,7 @@ html[data-dag-sidebar-drag] .dag-sidebar__split { pointer-events: none; }
 :where(:root[data-dag-density="compact"]) .dag-sidebar__tools { top: calc((var(--sidebar-row) - var(--dag-ui-control-sm)) / 2); }
 /* `IconButton size="sm"`: the size, corner and colour are the component's. The hover is not the
    usual `paper100`, which is the row's own ground under a hovered row, so the tool would vanish. */
-.dag-sidebar__tool:hover { color: var(--dag-color-ink); background: var(--dag-color-outlineSoft); }
+.dag-sidebar__tool:hover { color: var(--dag-color-ink); background: var(--sidebar-tool); }
 .dag-sidebar__tool--danger { color: var(--dag-color-dangerText); }
 /* The hover keeps `dangerText`: `danger` on `dangerSoft` is under 4.5:1, and this one carries a word. */
 .dag-sidebar__tool--danger:hover { color: var(--dag-color-dangerText); background: var(--dag-color-dangerSoft); }
@@ -416,7 +412,7 @@ html[data-dag-sidebar-drag] .dag-sidebar__split { pointer-events: none; }
 
 /*
  * A selection: a row picked with ctrl, ⌘ or shift wears the accent's tint and a hairline of
- * the accent — apart from the current row's `card` and heavy weight, so the two read apart when
+ * the accent — apart from the current row's grey and heavy weight, so the two read apart when
  * they are one row — and the bar under the tree says how many and what can be done to them.
  */
 .dag-sidebar__line[aria-selected="true"] > .dag-sidebar__row,
@@ -538,12 +534,11 @@ html[data-dag-sidebar-drag] * { cursor: grabbing !important; }
   cursor: pointer;
 }
 .dag-sidebar__row > svg { flex: none; }
-/* The open file comes forward to the raised surface (`card`, one step above the strip's
-   `paper100`) and the heavy weight: where you are is grey and weight, never the accent (#683,
-   decisions 7.0 and 7.1). It keeps its card ground under the pointer, so the current row is not
-   mistaken for one being hovered. */
-.dag-sidebar__row--on { color: var(--dag-color-ink); background: var(--dag-color-card); font-weight: var(--dag-ui-weight-strong); }
-.dag-sidebar__row--on:hover { background: var(--dag-color-card); }
+/* The open file wears a soft grey and the heavy weight: where you are is grey and weight, never the
+   accent (#683, decisions 7.0 and 7.1), and not a white box on the strip (#1259). It keeps that grey
+   under the pointer, so the current row is not mistaken for one being hovered. */
+.dag-sidebar__row--on { color: var(--dag-color-ink); background: var(--sidebar-current); font-weight: var(--dag-ui-weight-strong); }
+.dag-sidebar__row--on:hover { background: var(--sidebar-current); }
 /* The open file's ⋯ is always shown, so its title ends in an ellipsis before it rather than under it.
    A favourite's star sits beside it, and the open row keeps room for both. */
 .dag-sidebar__line--on > .dag-sidebar__row { padding-right: 32px; }
@@ -689,13 +684,13 @@ html[data-dag-sidebar-drag] * { cursor: grabbing !important; }
   cursor: pointer;
 }
 .dag-vault__button:hover,
-.dag-vault__button[aria-expanded="true"] { background: var(--dag-color-paper200); }
+.dag-vault__button[aria-expanded="true"] { background: var(--sidebar-hover); }
 .dag-vault__button:focus-visible { box-shadow: var(--focus-ring-inset); }
 .dag-vault__name { flex: 1; min-width: 0; font-size: var(--chrome-text-md); font-weight: var(--dag-ui-weight-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dag-vault__chev { flex: none; color: var(--dag-color-slate); }
 /* A square where the account's avatar is round: a workspace is a place, the account a person.
    The default mark (#1151) is the vault's two letters on a `card` tile with a hairline `outline`: one
-   step lighter than the sidebar in every theme, so it still shows under the pointer's `paper200`.
+   step lighter than the sidebar in every theme, so it still shows under the pointer's fill.
    Regular weight, because in a list only the current vault is heavy (#663), and no hue, because the
    name beside it already says which vault. */
 .dag-vault__mark {
@@ -816,7 +811,7 @@ html[data-dag-sidebar-drag] * { cursor: grabbing !important; }
 .dag-sidebar__grip:active::after { background: var(--dag-color-accent); }
 
 /* New, the + beside Files since the UI review. */
-.dag-sidebar__tool[aria-expanded="true"] { color: var(--dag-color-ink); background: var(--dag-color-outlineSoft); }
+.dag-sidebar__tool[aria-expanded="true"] { color: var(--dag-color-ink); background: var(--sidebar-tool); }
 /* Show in Files (#360): the filter button beside the + and the popover it opens. While a kind is
    hidden the glyph is the accent — expanded, hovered or at rest — so a filtered tree is never
    mistaken for a tree with nothing in it. The popover is fixed and placed by `FilterMenu`, the

@@ -170,7 +170,17 @@ export function DocTabs({ tabs, kinds, active, titles, onSwitch, onClose, onClos
   const alone = tabs.list.length < 2;
   return (
     <div className="dag-doctabs" data-dag-doctabs="" data-dag-doctabs-alone={alone ? "" : undefined}>
-      <div className="dag-doctabs__scroll" ref={scroll} role="tablist" aria-label="Open documents">
+      <div
+        className="dag-doctabs__scroll"
+        ref={scroll}
+        role="tablist"
+        aria-label="Open documents"
+        /* The strip has no scrollbar (#1260), so a plain wheel moves it along, as it does a browser's
+           tabs. A sideways wheel and Shift already do. */
+        onWheel={(e) => {
+          if (!e.deltaX && !e.shiftKey) e.currentTarget.scrollLeft += e.deltaY;
+        }}
+      >
         {tabs.list.map((tab: Tab, at) => {
           const on = tab.id === active;
           const label = named.get(tab.id) ?? tabLabel(tab.place, titles, views);

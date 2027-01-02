@@ -1622,9 +1622,8 @@ export function Sidebar({
             an ellipsis and its hover is the column's, which a button is not. The small square tools
             beside them are `IconButton`s. */}
 
-        {/* Favourites: a section of their own above Files, in a raised well (#995, decision 9.1), so a
-            pinned file is told from the tree before its label is read. They are files, so their rows
-            are the tree's rows, drawn on the well's card. */}
+        {/* Favourites: a section of their own above Files (#995, decision 9.1), a plain list under its
+            label (#1259). They are files, so their rows are the tree's rows. */}
         {favs.length ? (
           <>
             <SectionLabel

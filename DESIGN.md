@@ -48,9 +48,9 @@ text sits somewhere new.
 | Job | Token | Notes |
 |---|---|---|
 | The page behind everything | `--dag-color-paper` | The board's ground, and the chrome's ground too. |
-| A raised surface: a card, a menu, a dialog, a toast, an input | `--dag-color-card` | White in the light themes. The current row on a strip comes forward to it. |
+| A raised surface: a card, a menu, a dialog, a toast, an input | `--dag-color-card` | White in the light themes. |
 | A recessed strip: the sidebar, a settings nav, a hover fill | `--dag-color-paper100` | The surface container: the sidebar's rows sit on it, and a row under the pointer on the page wears it. |
-| A pressed or selected fill one step deeper; hover on `paper100` | `--dag-color-paper200` | `dag-icon--on`, a row under the pointer on a strip, and the chosen view of a segmented switch (`dag-tasks__layout-choice`). |
+| A pressed or selected fill one step deeper; hover on `paper100` | `--dag-color-paper200` | `dag-icon--on`, a tab under the pointer, and the chosen view of a segmented switch (`dag-tasks__layout-choice`). |
 | Text you must read | `--dag-color-ink` | Titles, values, a selected row. |
 | Secondary text, and every icon at rest | `--dag-color-slate` | Hints, descriptions, a button's glyph, quiet buttons. |
 | Never text: a disabled control, a separator, a decorative glyph | `--dag-color-muted` | **Below 4.5:1 everywhere**, see below. `check:literals` refuses it as text in `chrome.css`; what keeps it is listed with its reason in `scripts/chrome-muted-allowlist.json` (#202). |
@@ -71,8 +71,8 @@ Rules that follow from these roles:
   The bare token is for fills, borders and glyphs.
 - **The accent has one job: what can be acted on and what the keyboard is on** (#683, decisions 7.0
   and 7.1). It is on the primary action, the focus ring, a selected row's outline, tick and tint, a
-  drop target and a link, and nowhere else. **Where you are is grey and weight**: the current row on
-  a strip is `card` with the heavy weight, the current tab is `paper` so it joins the page, and the
+  drop target and a link, and nowhere else. **Where you are is grey and weight**: the current row in
+  the sidebar is `--sidebar-current`, a soft grey, with the heavy weight, the current tab is `paper` so it joins the page, and the
   chosen view of a segmented switch is `paper200`. **Current is grey and weight; selected is
   accent.** The map from
   each surface to its role is [below](#the-map-from-each-surface-to-its-role).
@@ -111,14 +111,20 @@ Neutral reads as Paper.
 | Surface | Current | Under the pointer | Selected |
 |---|---|---|---|
 | A list row on the page (`dag-listrow`) | `paper200` and the heavy weight on its name | `paper100` | `accentSoft`, a 1px `accent` outline inside the row, and an `accent` tick in its gutter |
-| A row on a strip, the sidebar (`dag-sidebar__row`, a place's `dag-sidebar__act`) | `card` and the heavy weight | `paper200` | `accentSoft` with a 1px `accent` hairline (`.dag-sidebar__line`) |
-| A tab on the window row (`dag-doctabs__tab`) | `paper`, joined to the page, and the heavy weight | `paper200` | — |
+| A row on a strip, the sidebar (`dag-sidebar__row`, a place's `dag-sidebar__act`) | `--sidebar-current` and the heavy weight | `--sidebar-hover`, fainter | `accentSoft` with a 1px `accent` hairline (`.dag-sidebar__line`) |
+| A tab on the window row (`dag-doctabs__tab`) | `paper`, joined to the page with no line and no scrollbar under it, and the heavy weight | `paper200` | — |
 | The chosen view in a segmented switch (`dag-tasks__layout-choice`) | `paper200` and `ink` words | — | — |
 
 `npm run check:design` holds the map: no rule for a current row, a current tab or a segmented
-switch's choice reads `--dag-color-accent`, a row under the pointer on a strip is `paper200` and on
-the page `paper100`, and a selected list row draws its outline and its tick in the accent. A
+switch's choice reads `--dag-color-accent`, a row under the pointer is `--sidebar-hover` in the
+sidebar and `paper100` on the page, and a selected list row draws its outline and its tick in the accent. A
 `dag-switch` toggle is a setting, not this segmented choice: its on track keeps #666's accent fill.
+
+**The sidebar's greys are mixed from the ink** (#1259): `--sidebar-hover` is 4% `ink` over the strip's
+`paper100`, `--sidebar-current` 8%, and `--sidebar-tool`, a row's own tool under the pointer, 14%. They
+are the sidebar's and not a theme's, set on `.dag-sidebar`, and they come out a step away from the strip
+in every theme, where `paper200` is darker than the strip in the dark ones. White on the strip is not
+used for where you are: it read as a box put on top of the column.
 
 ### The task screens
 
@@ -358,7 +364,7 @@ told by its form rather than by a rule between them:
 | Housekeeping | the vault switcher, Settings, Trash, Send feedback, sync | the vault's menu, the column's last row (`dag-sidebar__foot`); its last rows are `dag-sidebar__housekeeping` |
 | Tools | hide the sidebar, find and run, New, the Assistant | in the window row, not the column: three `IconButton`s at its left end (`dag-windowrow__tools`) and the Assistant at its right, never a row of places |
 | Places | Home, Tasks, Calendar | a named row in `dag-sidebar__places`, the first thing in the column, under no label; each opens in a tab |
-| Files | the favourites, then the tree | Favourites in a raised well (`dag-sidebar__favs`) under their own label, then the Files label and `dag-sidebar__tree` |
+| Files | the favourites, then the tree | Favourites, a plain list (`dag-sidebar__favs`) under their own label, then the Files label and `dag-sidebar__tree` |
 
 **The column has no head: it begins with Home, 8px down** (#1206). Hiding the sidebar, *Find and run*
 and *New* are the window row's first three controls (*The rows above the page*). A phone's sheet covers
@@ -380,10 +386,8 @@ label is heavy because it is not a row; inside a list, heavy still
 means current or needs you. **The label is also the button that folds its section**
 (`data-dag-sidebar-fold`, `aria-expanded`): its chevron shows under the pointer and on focus, and
 stays while the section is folded, beside how many it holds (`dag-sidebar__fold-count`). Which are
-folded is `dag:sidebar-folded`, the person's, in `PREF_KEYS`. **Favourites are set apart by a well as
-well as by space**: `card` ringed in `outlineSoft` on the column's `paper100`, and on that card a row
-follows the page's map, `paper100` under the pointer and `paper200` with the heavy weight for the
-open file.
+folded is `dag:sidebar-folded`, the person's, in `PREF_KEYS`. **Favourites have no
+box round them** (#1259): no fill and no border, and their rows are the tree's in every state.
 
 **A short window shrinks the places, never the foot or the tree** (#854, decisions 3.4 and 5.2). The column
 is a flex column and its parts give way in one order: `dag-sidebar__places` is `flex: 0 1 auto` with its
