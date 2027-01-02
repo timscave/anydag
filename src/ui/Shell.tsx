@@ -116,6 +116,8 @@ export interface SidebarControl {
    * opens already called what somebody typed and no second question is asked.
    */
   create(kind: TextKind | "task" | "event", folder?: string, title?: string): void;
+  /** `create` for a page that says why nothing was made (#418): the sentence, or `null` once it is. */
+  make(kind: TextKind, folder: string, title: string): Promise<string | null>;
   /**
    * A task made in Inbox out of `title`, **opening nothing** (#730, T6.1): find and run's *New task*
    * and `Ctrl/⌘+Enter`. A notice says its number, with *Open* (`capture.tsx`).
@@ -1115,6 +1117,7 @@ export function Shell({
       docked: mode === "docked",
       reveal,
       create,
+      make: files.newFile,
       capture: caught.capture,
       captureEvent: caught.captureEvent,
       renamed,

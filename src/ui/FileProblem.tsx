@@ -1,14 +1,17 @@
 import { useState } from "react";
 
+import { FilePlus } from "lucide-react";
+
 import { assertNever, type LoadProblem } from "@/board/useBoard";
 
+import { NotMadeToast } from "./NotMade";
 import { StateForm, type StateAction } from "./StateForm";
 
 /** The document kinds this card stands in for. A file attachment has a page of its own. */
 export type FileProblemKind = "board" | "note" | "table";
 
-/** The five ways forward a load problem can offer. */
-type FileProblemAction = "search" | "trash" | "home" | "retry" | "text";
+/** The six ways forward a load problem can offer. */
+type FileProblemAction = "create" | "search" | "trash" | "home" | "retry" | "text";
 
 export interface FileProblemCopy {
   title: string;
@@ -32,18 +35,20 @@ const quoted = (name: string) => `\u201c${name}\u201d`;
  * because it names a route, a code or `Failed to fetch` — a fact about the transport rather than a
  * next step. The three reasons are the whole vocabulary:
  *
- * - **missing** is a 404 (or a file the feed watched go): search for it, look in the trash, or go home.
+ * - **missing** is a 404 (or a file the feed watched go): search for it or look in the trash. A note
+ *   the page `makes` (#418) is offered to be made in place of the search, which every page has anyway:
+ *   a `[[link]]` to a note nobody has written leads here.
  * - **unreachable** is a `fetch` that rejected: the server is not answering, and the file is safe.
  * - **unreadable** is anything else: the file exists, but its bytes did not become the page. Where
  *   the text arrived, *Open as text* is how a person can still read or copy it.
  */
-export function fileProblemCopy(kind: FileProblemKind, name: string, problem: LoadProblem): FileProblemCopy {
+export function fileProblemCopy(kind: FileProblemKind, name: string, problem: LoadProblem, makes = false): FileProblemCopy {
   switch (problem.reason) {
     case "missing":
       return {
         title: `There's no ${NOUN[kind]} called ${quoted(name)}`,
         body: "It may have been renamed, moved or trashed.",
-        actions: ["search", "trash"],
+        actions: [makes ? "create" : "search", "trash"],
       };
     case "unreachable":
       return {
@@ -84,6 +89,7 @@ export function FileProblem({
   kind,
   name,
   problem,
+  onCreate,
   onSearch,
   onTrash,
   onHome,
@@ -92,15 +98,23 @@ export function FileProblem({
   kind: FileProblemKind;
   name: string;
   problem: LoadProblem;
+  /** Make the note the page was asked for (#418), and say why when it was not: given only where one can be made. */
+  onCreate?(): Promise<string | null>;
   onSearch?(): void;
   onTrash?(): void;
   onHome?(): void;
   onRetry?(): void;
 }) {
-  const copy = fileProblemCopy(kind, name, problem);
+  const copy = fileProblemCopy(kind, name, problem, !!onCreate);
   const [textOpen, setTextOpen] = useState(false);
+  const [notMade, setNotMade] = useState<string | null>(null);
+  const create = () => {
+    setNotMade(null);
+    void onCreate?.().then(setNotMade);
+  };
 
   const acts: Record<FileProblemAction, { label: string; onClick?: () => void }> = {
+    create: { label: "Create this note", onClick: onCreate ? create : undefined },
     search: { label: "Search for it", onClick: onSearch },
     trash: { label: "Look in the trash", onClick: onTrash },
     home: { label: "Go home", onClick: onHome },
@@ -153,6 +167,9 @@ export function FileProblem({
           </details>
         ) : null}
       </StateForm>
+      {notMade !== null ? (
+        <NotMadeToast icon={FilePlus} title={name} why={notMade} onRetry={create} onDismiss={() => setNotMade(null)} />
+      ) : null}
     </div>
   );
 }

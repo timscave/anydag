@@ -17,6 +17,7 @@ import type { FileKind } from "@/board/useBoard";
 import type { Project } from "@/note/project";
 import type { NoteEvent } from "@/note/event";
 import type { Task } from "@/note/task";
+import { extOf, sortOf } from "@/files/types";
 import { withVault } from "@/vault/current";
 
 import type { Ref } from "./extract";
@@ -167,4 +168,16 @@ export function hrefFor(id: string, part?: string): string {
   const view = new URLSearchParams(location.search).get("view") === "1";
   /* In this tab's workspace: an id resolves within the workspace it is asked in. */
   return withVault(`?${view ? "view=1&" : ""}ref=${id}${part ? `#${encodeURIComponent(part)}` : ""}`);
+}
+
+/**
+ * Where a `[[wikilink]]` that names nothing goes (#418): the page of the note it asks for, which says
+ * there is none and offers to make it. Nothing is written by following it. Always the app and never
+ * `?view=1`, which has nothing to offer. A target naming a file that is no note, as `[[plan.pdf]]`,
+ * goes nowhere: a note of that name is not what it asks for.
+ */
+export function missingNoteHref(target: string): string | undefined {
+  const name = target.trim().replace(/(?:\.note)?\.md$/i, "");
+  if (!name || (extOf(name) && sortOf(name) !== "other") || /\.(?:board|table)$/i.test(name)) return undefined;
+  return withVault(`?note=${encodeURIComponent(name)}`);
 }

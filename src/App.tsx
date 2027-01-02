@@ -140,7 +140,7 @@ import { ListProblemProvider } from "@/ui/ListProblem";
 import { PageLoading, StateForm } from "@/ui/StateForm";
 import { Button, IconButton } from "@/ui/controls";
 import { stepOrder } from "@/ui/taskModel";
-import { Shell, useSidebar } from "@/ui/Shell";
+import { Shell, type SidebarControl, useSidebar } from "@/ui/Shell";
 import { useLeaderCommands } from "@/ui/commands";
 import {
   AssistantView,
@@ -209,7 +209,7 @@ import { closeAssistant, toggleAssistant, usePanel } from "@/assistant/panelStat
 import { useDocFile } from "@/ui/docFile";
 import { carrying, holdFile } from "@/ui/carry";
 import { NotePrint } from "@/view/NotePrint";
-import { leaf } from "@/ui/tree";
+import { leaf, parentOf } from "@/ui/tree";
 import { useIndex } from "@/refs/useIndex";
 import { clearTarget, setTarget, useTarget } from "@/refs/target";
 import { FOLLOW } from "@/refs/follow";
@@ -432,6 +432,10 @@ function withPairs(address: string, pairs: Record<string, string | null>): URLSe
   return next;
 }
 
+/** How the page of a note that is not there makes it (#418): where its name says, or not at all with no sidebar to ask. */
+const makerOf = (name: string, sidebar: SidebarControl | null) =>
+  sidebar ? () => sidebar.make("note", parentOf(name), leaf(name)) : undefined;
+
 /** Which file an id is, off the list — only a list the server has answered since the page loaded. */
 function whose(list: BoardTree, id: string): { kind: FileKind; name: string } | null {
   if (!list.fresh) return null;
@@ -459,10 +463,18 @@ function useFollowing(list: BoardTree, visit: (pairs: Record<string, string | nu
         return false;
       }
       const id = url.searchParams.get("ref");
-      if (!id || url.origin !== location.origin || url.pathname !== location.pathname) return false;
+      /* A `[[link]]` to a note nobody has written names it, having no id to carry (#418). */
+      const note = id ? null : url.searchParams.get("note");
+      if (!(id || note) || url.origin !== location.origin || url.pathname !== location.pathname) return false;
       if (url.searchParams.get("view") === "1") return false;
       const here = new URLSearchParams(location.search);
       if ((url.searchParams.get("ws") ?? "") !== (here.get("ws") ?? "")) return false;
+      if (note) {
+        visit({ ...pageQuery("note", note), ref: null });
+        setTarget(null);
+        return true;
+      }
+      if (!id) return false;
       const hit = whose(held.current, id);
       visit({ ...pageQuery(hit?.kind ?? "board", hit?.name ?? null), ref: hit ? null : id });
       /* The part it names — a block, an item — is the hash, which whoever opens the document reads. */
@@ -2509,6 +2521,7 @@ function NoteApp({
         onOpenNote={(n) => open("note", n)}
         taskFolder={list.taskFolder}
         onProblem={setProblem}
+        onCreate={makerOf(name, snapshot || locked ? null : sidebar)}
         onSearch={openBrowser}
         onTrash={openTrash}
         onHome={goHome}

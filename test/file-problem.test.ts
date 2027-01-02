@@ -35,6 +35,11 @@ describe("the reason to copy mapping", () => {
     expect(fileProblemCopy("note", "Plan", missing()).title).toBe("There's no note called \u201cPlan\u201d");
   });
 
+  it("offers to make a note that is not there in place of the search, where the page can make one (#418)", () => {
+    expect(fileProblemCopy("note", "Plan", missing(), true).actions).toEqual(["create", "trash"]);
+    expect(fileProblemCopy("note", "Plan", unreachable(), true).actions).toEqual(["retry"]);
+  });
+
   it("says the server is not answering and offers only Try again when it could not be reached", () => {
     expect(fileProblemCopy("table", "Q3", unreachable())).toEqual({
       title: "Couldn't open \u201cQ3\u201d",

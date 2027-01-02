@@ -288,6 +288,20 @@ export function useNoteKey(name: string): { key: string; moved(to: string): void
 }
 
 /**
+ * A note its page said was not there has been made (#418), from that page or by another writer: read it
+ * from the top, as any note is opened, by asking for one more attempt.
+ */
+function useMade(name: string, status: Status, snapshot: boolean, again: (next: (n: number) => number) => void): void {
+  const absent = !snapshot && status.kind === "problem" && status.problem.reason === "missing";
+  useEffect(() => {
+    if (!absent) return;
+    return onNote((change) => {
+      if (change.sha1 !== null && concerns(change, name)) again((n) => n + 1);
+    });
+  }, [name, absent, again]);
+}
+
+/**
  * A note, full-window, in the block editor.
  *
  * **The file is the document, and there is exactly one way a byte of it changes here**: the editor's
@@ -323,6 +337,7 @@ export function NoteView({
   below,
   onRenamed,
   onProblem,
+  onCreate,
   onSearch,
   onTrash,
   onHome,
@@ -372,6 +387,8 @@ export function NoteView({
   /** Why the note has no text, so the page's toolbar can stop naming a file that is not open. */
   onProblem?(problem: LoadProblem | null): void;
   /** The ways forward the missing-note card offers. */
+  /** Make this note, which is not there (#418): absent where none can be made. Answers why it was not. */
+  onCreate?(): Promise<string | null>;
   onSearch?(): void;
   onTrash?(): void;
   onHome?(): void;
@@ -1272,6 +1289,8 @@ export function NoteView({
     [adopt, askAgain, unsavedHere, flush],
   );
 
+  useMade(name, status, snapshot, setAttempt);
+
   /* The other writer. Its own echo is dropped by sha1, as `useBoard` drops a board's. */
   useEffect(() => {
     if (snapshot) return;
@@ -1577,6 +1596,7 @@ export function NoteView({
           kind="note"
           name={name}
           problem={problem}
+          onCreate={onCreate}
           onSearch={snapshot ? undefined : onSearch}
           onTrash={snapshot ? undefined : onTrash}
           onHome={snapshot ? undefined : onHome}
