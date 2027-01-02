@@ -138,3 +138,6 @@
 - name: "no-issue"
   color: "ededed"
   description: "A PR that does not need an issue (maintainer and bots)"
+- name: "bench"
+  color: "5319e7"
+  description: "Time this change against its base (bench.yml); advisory"

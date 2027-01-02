@@ -5,11 +5,15 @@
 #                                                   names for it and for the journeys it reaches — the
 #                                                   selection `.githooks/pre-push` runs — sharded five
 #                                                   ways, or eight when that is the whole suite (#828)
-#   push to develop                                 the `@smoke` tier, sharded three ways (#1008)
+#   push to develop                                 nothing when the merge queue passed this very
+#                                                   commit (#1266), which is nearly always; else the
+#                                                   `@smoke` tier, sharded three ways (#1008)
 #   push to release/**                              the whole suite, sharded eight ways
 #                                                   A burst of merges runs either once for the newest
 #   GitHub's merge queue (`merge_group`, #1009)     the same selection, for the whole group: what its
-#                                                   pull requests reach together, base to head
+#                                                   pull requests reach together, base to head. Nothing
+#                                                   when it is one pull request on the base it just
+#                                                   passed on (#1270, `scripts/tested-before.mjs`)
 #   workflow_call / workflow_dispatch               `scope: smoke | full`, for the nightly and
 #                                                   release workflows (`uses: ./.github/workflows/e2e.yml`)
 #
@@ -31,7 +35,7 @@
 # branch to be up to date, so the squash on `develop` holds the tree its pull request was tested on;
 # running everything again there took 10 min (p90 15) and four runners from the next landing, and
 # turned `develop` red on a flaky test. What the selection misses now shows in the next nightly
-# rather than the same day.
+# rather than the same day. And since #1266 only for a commit the merge queue did not pass.
 #
 # **Wide shards for the whole suite** (#1008): about 25 shard-minutes of tests behind a fixed cost
 # of about 1.2 min a shard (the container, `npm ci`, the dev server). Four shards took 7–10 min,
@@ -100,10 +104,15 @@ jobs:
     name: plan
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # A workflow that calls this one must grant at least these, or its run dies before any job (#950).
     permissions:
+      actions: read # the runs and the records `tested-before.mjs` reads
       contents: read
+      pull-requests: read
     outputs:
-      run: ${{ steps.plan.outputs.run }}
+      # The same files already passed: nothing is owed, and `e2e` says which run it relies on.
+      run: ${{ steps.tested.outputs.tested == 'true' && 'false' || steps.plan.outputs.run }}
+      relied_on: ${{ steps.tested.outputs.relied_on }}
       scope: ${{ steps.plan.outputs.scope }}
       shards: ${{ steps.plan.outputs.shards }}
       total: ${{ steps.plan.outputs.total }}
@@ -111,6 +120,28 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Have these files passed already?
+        id: tested
+        if: github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/develop')
+        # No answer is a no: everything runs.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/tested-before.mjs
+      # Without its record a pull request is only tested again in the queue, so neither step fails one.
+      - name: What this run tests, for the merge queue
+        id: record
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: node scripts/tested-before.mjs --record | tee record.txt
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request' && steps.record.outputs.name != ''
+        continue-on-error: true
+        with:
+          name: ${{ steps.record.outputs.name }}
+          path: record.txt
+          retention-days: 7
+          overwrite: true
       - id: plan
         env:
           EVENT: ${{ github.event_name }}
@@ -287,11 +318,16 @@ jobs:
       - env:
           PLAN: ${{ needs.plan.result }}
           RUN: ${{ needs.plan.outputs.run }}
+          RELIED_ON: ${{ needs.plan.outputs.relied_on }}
           SCOPE: ${{ needs.plan.outputs.scope }}
           SHARD: ${{ needs.shard.result }}
         run: |
           if [ "$PLAN" != success ]; then
             echo "::error::the plan job did not succeed ($PLAN)"; exit 1
+          fi
+          if [ "$RUN" != true ] && [ -n "$RELIED_ON" ]; then
+            echo "e2e: these files passed before, and nothing was run again. It relies on: $RELIED_ON"
+            exit 0
           fi
           if [ "$RUN" != true ]; then
             echo "e2e: no change the browser suite could see — nothing was run, and that is green"

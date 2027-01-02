@@ -4,7 +4,9 @@
 #   pull request into develop      fast tier (typecheck, lint, contracts, unit) + the desktop app on
 #   and GitHub's merge queue       Linux, when something it is made of changed; the queue's group is
 #                                  measured from its base to its head, all its pull requests at once
-#   push to develop                fast tier
+#   push to develop                when the merge queue passed this very commit (nearly always, #1266):
+#                                  the `fast tier` and `core` jobs alone, which save the `tsc` and cargo
+#                                  caches pull requests start from. Any other commit: all of the fast tier
 #   release/**, hotfix/**          fast tier + the desktop app — on a push, on a pull request into
 #   and a pull request into main   them, and on any pull request into main
 #
@@ -15,6 +17,11 @@
 #
 # **The fast tier always runs, whatever changed**, so a required check always reports. Only the
 # heavy job is skipped for a change that cannot touch the app (docs, issue templates, e2e specs…).
+#
+# **Except in the merge queue, for files that just passed** (#1270). A pull request alone in its group,
+# on the base it was last tested on, is the same tree a second time: `scripts/tested-before.mjs` finds
+# the runs that passed on it, `CI passed` goes green naming them, and only the secret scan runs again.
+# Anything it is not sure of runs in full.
 #
 # **`CI passed` is the one check to require.** A reusable workflow's jobs exist only when the job that
 # calls it runs, so "desktop / build (ubuntu-latest)" is never reported on a pull request that skipped
@@ -51,17 +58,42 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      actions: read # the runs and the records `tested-before.mjs` reads
       contents: read
       pull-requests: read
     outputs:
       desktop_os: ${{ steps.plan.outputs.desktop_os }}
       workflows: ${{ steps.filter.outputs.workflows }}
+      tested: ${{ steps.tested.outputs.tested }}
+      relied_on: ${{ steps.tested.outputs.relied_on }}
     steps:
       - uses: actions/checkout@v7
         with:
           # A merge group is not a pull request, so the filter diffs it with git: from the group's
           # base, which a one-commit clone lacks.
           fetch-depth: ${{ github.event_name == 'merge_group' && '0' || '1' }}
+      - name: Have these files passed already?
+        id: tested
+        if: github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/develop')
+        # No answer is a no: everything runs.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/tested-before.mjs
+      # Without its record a pull request is only tested again in the queue, so neither step fails one.
+      - name: What this run tests, for the merge queue
+        id: record
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: node scripts/tested-before.mjs --record | tee record.txt
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request' && steps.record.outputs.name != ''
+        continue-on-error: true
+        with:
+          name: ${{ steps.record.outputs.name }}
+          path: record.txt
+          retention-days: 7
+          overwrite: true
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
@@ -99,6 +131,7 @@ jobs:
           BASE: ${{ github.base_ref || github.event.merge_group.base_ref }}
           REF: ${{ github.ref_name }}
           DESKTOP: ${{ steps.filter.outputs.desktop }}
+          TESTED: ${{ github.event_name == 'merge_group' && steps.tested.outputs.tested }}
         run: |
           all='["ubuntu-latest"]'   # Linux only for now (#1021); was also windows-latest, macos-latest
           linux='["ubuntu-latest"]'
@@ -116,7 +149,7 @@ jobs:
               release/* | hotfix/*) os="$all" ;;
             esac
           fi
-          if [ "$DESKTOP" != "true" ]; then os=""; fi
+          if [ "$DESKTOP" != "true" ] || [ "$TESTED" = "true" ]; then os=""; fi
           echo "desktop_os=$os" >> "$GITHUB_OUTPUT"
           echo "desktop builds: ${os:-none}"
 
@@ -151,11 +184,26 @@ jobs:
             bash scripts/secrets.sh all
           fi
 
+  # A pull request's start at once: waiting for `changes` would add its quarter of a minute to every one.
   checks:
     name: checks
+    if: github.event_name != 'merge_group' && !(github.event_name == 'push' && github.ref == 'refs/heads/develop')
     uses: ./.github/workflows/checks.yml
     permissions:
       contents: read
+
+  # The same, where an earlier run may have done the work: the merge queue, and a push to `develop`.
+  checks-once:
+    name: checks
+    needs: changes
+    if: >-
+      (github.event_name == 'merge_group' && needs.changes.outputs.tested != 'true')
+      || (github.event_name == 'push' && github.ref == 'refs/heads/develop')
+    uses: ./.github/workflows/checks.yml
+    permissions:
+      contents: read
+    with:
+      caches_only: ${{ github.event_name == 'push' && needs.changes.outputs.tested == 'true' }}
 
   desktop:
     name: desktop
@@ -186,7 +234,7 @@ jobs:
 
   required:
     name: CI passed
-    needs: [changes, secrets, checks, desktop, actionlint]
+    needs: [changes, secrets, checks, checks-once, desktop, actionlint]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -195,7 +243,10 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           SECRETS: ${{ needs.secrets.result }}
-          CHECKS: ${{ needs.checks.result }}
+          # One of the two calls is the run's; the other is skipped.
+          CHECKS: ${{ needs.checks.result == 'skipped' && needs.checks-once.result || needs.checks.result }}
+          CHECKS_OWED: ${{ !(github.event_name == 'merge_group' && needs.changes.outputs.tested == 'true') }}
+          RELIED_ON: ${{ needs.changes.outputs.relied_on }}
           DESKTOP: ${{ needs.desktop.result }}
           DESKTOP_OS: ${{ needs.changes.outputs.desktop_os }}
           ACTIONLINT: ${{ needs.actionlint.result }}
@@ -211,7 +262,8 @@ jobs:
           }
           want changes "$CHANGES" true
           want secrets "$SECRETS" true
-          want checks "$CHECKS" true
+          want checks "$CHECKS" "$CHECKS_OWED"
           want desktop "$DESKTOP" "$([ -n "$DESKTOP_OS" ] && echo true || echo false)"
           want actionlint "$ACTIONLINT" "$([ "$WORKFLOWS" = true ] && echo true || echo false)"
+          if [ -n "$RELIED_ON" ]; then echo "these files passed before, so what is skipped relies on: $RELIED_ON"; fi
           exit $bad

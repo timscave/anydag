@@ -10,7 +10,8 @@
 #      runs a property on a random seed (#827) and the api server's suites, the full Playwright run
 #      (`e2e.yml`), and the desktop app — on Linux only for now (#1021), `desktop-build.yml`'s default.
 #      Beside them, **bench**: the two resource guards (`scripts/bench.mjs --guard`), and the whole
-#      bench with its JSON kept as an artifact (`bench, full`), which hold nothing back.
+#      bench with its JSON kept as an artifact (`bench, full`), and the edit timings against the last
+#      nightly's commit (`bench since the last nightly`, #1267), which hold nothing back.
 #   3. **publish** — the tag `v<version>`, and a pre-release with the AppImage and the nightly update file
 #      (`nightly-linux.yml`), and only if both are there (`scripts/check-release-assets.mjs`). While
 #      AnyDag ships for Linux alone (#1021) there is no `nightly.yml` or `nightly-mac.yml`.
@@ -67,6 +68,9 @@ jobs:
       version: ${{ steps.stamp.outputs.version }}
       tag: ${{ steps.stamp.outputs.tag }}
       branch: ${{ steps.stamp.outputs.branch }}
+      # `develop`'s head now, and when the last nightly was built (empty for the first one).
+      head: ${{ steps.decide.outputs.head }}
+      previous: ${{ steps.decide.outputs.previous }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,6 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           head=$(git rev-parse HEAD)
+          echo "head=$head" >> "$GITHUB_OUTPUT"
           # The newest nightly by its stamp (`…-nightly.<YYYYMMDDHHmm>`), not by name: `0.10.0` sorts
           # before `0.9.0`.
           newest=$(git ls-remote --heads origin 'refs/heads/nightly/*' \
@@ -94,6 +99,7 @@ jobs:
           fi
           git fetch --quiet --depth=2 origin "refs/heads/$newest:refs/remotes/origin/$newest"
           parent=$(git rev-parse "origin/$newest^")
+          echo "previous=$parent" >> "$GITHUB_OUTPUT"
           if [ "$parent" = "$head" ] && [ "$FORCE" != "true" ]; then
             echo "::notice::develop is at $head, which $newest was already built from — nothing new."
             echo "build=false" >> "$GITHUB_OUTPUT"
@@ -159,7 +165,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npm run report:duplication
       - run: npm run report:complexity
 
@@ -184,7 +190,9 @@ jobs:
     # `e2e.yml`'s `plan` job reads a pull request's labels (`pull-requests: read`, #560); a called
     # workflow cannot ask for more than its caller grants, and asking for more is a `startup_failure`
     # with no job and no message (#950).
+    # And `tested-before.mjs`'s `actions: read`, which a called run has no use for (#1270).
     permissions:
+      actions: read
       contents: read
       pull-requests: read
     with:
@@ -303,6 +311,25 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx vite build && node server/build.mjs
       - run: node scripts/bench.mjs --guard
+
+  # Did `develop` get slower since the last nightly (#1267)? The comparison a pull request labelled
+  # `bench` gets, between the commit the last nightly was built from and this one: both built and timed
+  # in turn on one runner. Red says a stable metric got much slower; its table is in the run summary.
+  # It holds nothing back, like the guards.
+  bench-since:
+    name: bench since the last nightly
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true' && needs.prepare.outputs.previous != ''
+    uses: ./.github/workflows/bench.yml
+    # `pull-requests: write` is `bench.yml`'s comment on a pull request, a job a nightly skips. A call
+    # must grant what the called file names all the same, or the run dies before any job (#950).
+    permissions:
+      contents: read
+      pull-requests: write
+    with:
+      base: ${{ needs.prepare.outputs.previous }}
+      head: ${{ needs.prepare.outputs.head }}
+      title: develop against the last nightly
 
   # The whole bench (#527): every group at every vault size, `edit.*` included, with its JSON and its
   # printed lines kept for ninety days as `bench-<version>`, so the numbers can be plotted night over

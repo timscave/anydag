@@ -210,8 +210,8 @@ job and the nightly run it too). `npm run checks` is the fast tier (Biome lint a
 `check:duplication`, `check:complexity`, `test/parity.test.ts`, vitest). It needs no browser and is the pre-commit hook. Pre-push runs `npm run lint:promises` and the
 store's contracts over a watched vault (about 30 s, the two checks only CI used to run). The
 Playwright suite is the slow tier and runs in the pinned Docker image, locally (`npm run e2e:docker`)
-and in CI (`e2e.yml`: on a pull request the `@smoke` tier plus the specs the change reaches, everything on
-a push); `ANYDAG_PREPUSH_E2E=1 git push` runs a pull request's selection before the push. Update baselines only deliberately, and read them. The required checks are
+and in CI (`e2e.yml`: on a pull request the `@smoke` tier plus the specs the change reaches, nothing on
+a push the merge queue passed); `ANYDAG_PREPUSH_E2E=1 git push` runs a pull request's selection before the push. Update baselines only deliberately, and read them. The required checks are
 `CI passed`, `e2e`, `PR title`, `PR target` and `Linked issue`. Hooks never stash; do not `--no-verify` past a failure, fix the cause. Details: [`gate-and-releases.md`](docs/architecture/gate-and-releases.md).
 
 ## Working on a change
