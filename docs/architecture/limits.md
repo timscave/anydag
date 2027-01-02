@@ -531,9 +531,11 @@ measures 0.97 s here and 1.8 s on two cores, which is about a runner). A ceiling
 runner measures, so the job goes red on a 2x regression and not on a slow night; it holds nothing
 back. Raise a ceiling only with a run that says why.
 
-**A pull request against its base** (`.github/workflows/bench.yml`, #527). When the change can reach
+**A change against its base** (`.github/workflows/bench.yml`, #527): a pull request labelled `bench`, and
+every night `develop` against the commit the last nightly was built from (`bench since the last nightly`);
+Actions → *bench* → Run workflow compares any two commits. When the change can reach
 the built page or server (`scripts/bench-plan.mjs`, `e2e-plan.mjs`'s rule read for the bench), the job
-installs and builds the pull request's head and its merge base on one runner, and
+installs and builds the head and its merge base on one runner, and
 `scripts/bench-compare.mjs` runs the head's `bench.mjs --only edit --sizes 1000` on each with `--app`,
 three rounds each, in turn (base then head, then head then base). A runner's absolute numbers move
 with whatever shares its host; two builds measured one after the other on it do not move between each
@@ -542,7 +544,11 @@ head round is above every base round, and the base's own three rounds are within
 a metric that moves that much between two runs of one build is reported as **noisy** and never
 flagged. The table goes in the job summary and in one comment on the pull request, edited in place.
 It is **advisory**: not a required check, so the merge queue, which reads only those, never waits on
-it. It joins them when its record says it does not go red on noise. The first record, on #527's own
+it, and a nightly publishes whatever it says. **It does not run on every pull request** (#1267), as it
+did from 18 November 2026 to 2 January 2027. That record: about 630 finished runs of some ten minutes
+each, 8.5% of CI's runner time in the last nine days of it, and one that said "slower", on the day the
+workflow was added; 19 runs died launching Chromium and 18 in the install and build. So a change that
+may cost time gets the label, and anything else shows the night after it lands. The first record, on #527's own
 pull requests: a deliberate 300 ms delay in the note's save path was flagged
 (`edit.1000.note.save` 264 → 565 ms locally, ×2.14), and the other eleven metrics read `same`, each
 within a few milliseconds. The 50 ms floor keeps a 20 ms card edit out of it, where one frame's

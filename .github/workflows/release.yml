@@ -123,6 +123,7 @@ jobs:
     # workflow cannot ask for more than its caller grants, and asking for more is a `startup_failure`
     # with no job and no message (#950).
     permissions:
+      actions: read
       contents: read
       pull-requests: read
     with:

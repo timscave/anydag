@@ -49,7 +49,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - name: The api's bundle, which its image builds from
         run: npm run api:build
       - name: age and rclone
