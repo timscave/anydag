@@ -27,7 +27,9 @@ const SHAPES =
   '```sketch {#sk-a x=0 y=0}\nbox b "Hello"\n```\n\n```sketch {#sk-b x=400 y=0}\nellipse e "World" icon=redis\n```\n';
 const NOTE = "---\ntitle: Field notes\ntags: [research]\n---\nWhat we heard.\n";
 const PROJECT = "---\ntitle: Launch\nkind: project\nstate: active\n---\nThe launch.\n";
-const EVENT = "---\ntitle: Review\nstart: 2026-12-10T14:00:00Z\nend: 2026-12-10T15:00:00Z\n---\nGo through it.\n";
+/* In this year whatever the date: a day outside it is written with its year, and the longer words wrap the time line. */
+const EVENT_DAY = `${new Date().getFullYear()}-12-10`;
+const EVENT = `---\ntitle: Review\nstart: ${EVENT_DAY}T14:00:00Z\nend: ${EVENT_DAY}T15:00:00Z\n---\nGo through it.\n`;
 const TASK = "---\ntitle: Write the copy\nkind: task\nstate: todo\n---\nThe landing page.\n\nThe release note.\n";
 
 test.beforeEach(async ({ page }, info) => {
@@ -286,7 +288,7 @@ test("an event's place is written from its line in Details", async ({ page }) =>
   await page.keyboard.press("Enter");
   await expect.poll(() => read("review.note.md"), { timeout: 5_000 }).toContain("\nwhere: Room 4\n");
   await expect(page.locator(".dag-note-view [data-dag-fileline-where]")).toHaveText("Room 4");
-  await expect(section(page, "event").locator("[data-dag-eventbar-start-day]")).toHaveAttribute("data-value", "2026-12-10");
+  await expect(section(page, "event").locator("[data-dag-eventbar-start-day]")).toHaveAttribute("data-value", EVENT_DAY);
 });
 
 test("a task's Details is its sheet, and a field written there over another writer's change meets the 409 and keeps both", async ({
