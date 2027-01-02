@@ -44,8 +44,8 @@ Fifteen things are load-bearing:
   changes nothing in any file, and every surface draws the target's *live* title — the words in the
   brackets are only a fallback, refreshed when the block holding them is next edited. **It is followed
   without loading the page**: `App` catches a plain click on a link to `?ref=` in its own
-  workspace, and `follow()` (`src/refs/follow.ts`, the `dag:follow` event) is how the two links that
-  navigate by hand ask — the editor's chip and a table's card. The id is resolved off the list when a
+  workspace, and `follow()` (`src/refs/follow.ts`, the `dag:follow` event) is how the links that
+  navigate by hand ask — the editor's chips (a `dag:` link, a `[[wikilink]]`, a `#31`) and a table's card. The id is resolved off the list when a
   list fetched on this page load knows it, and through `?ref=` otherwise, as a **pushed** history
   entry, so Back is the document it was followed from. A page nobody listens on — `?view=1` — and
   a click with a modifier still load.

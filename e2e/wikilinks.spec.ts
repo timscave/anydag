@@ -74,3 +74,16 @@ test("the editor draws it as a reference and writes it back as it was written", 
   expect(read()).toContain(`See [[${target()}|the target]] and [[Nowhere ${stem}]].`);
   expect(read()).not.toContain("dag:");
 });
+
+test("a click on a wikilink in the editor follows it without loading the page, and Back returns", async ({ page }) => {
+  await open(page, source());
+  /* A mark on the window outlives a move inside the app, and no page load (#420). */
+  await page.evaluate(() => void ((window as unknown as { __kept?: boolean }).__kept = true));
+  const kept = () => page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept === true);
+  await page.locator(`[data-dag-note-editor] [data-dag-wiki-target="${target()}"]`).click();
+  await expect(page.locator("[data-dag-note-editor]")).toContainText("The target.");
+  expect(await kept(), "the page was not loaded again").toBe(true);
+  await page.goBack();
+  await expect(page.locator("[data-dag-note-editor]")).toContainText("The second paragraph.");
+  expect(await kept(), "nor on the way back").toBe(true);
+});
