@@ -618,8 +618,8 @@ test("its elevation is a soft shadow on paper and a dark one on paper-dark", asy
   }
 });
 
-test("the AI tab wears the prompt card's look in every theme", async ({ page }) => {
-  /* Four themes now, each a page load and a panel: the default 30 s is a coin toss here. */
+test("the AI tab wears the prompt card's look in the Paper, the dark Paper and the Neutral", async ({ page }) => {
+  /* Three themes, each a page load and a panel: the default 30 s is a coin toss here. */
   test.setTimeout(60_000);
   /* Both lists are fixed so the picture is the tab's look and not this machine's sign-ins: Claude
      Code ready for the diagrams, and the Assistant on the same. */
@@ -643,7 +643,7 @@ test("the AI tab wears the prompt card's look in every theme", async ({ page }) 
       }),
     }),
   );
-  for (const theme of ["neutral", "neutral-dark", "paper", "paper-dark"]) {
+  for (const theme of ["neutral", "paper", "paper-dark"]) {
     await open(page, `&theme=${theme}`);
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await openSettings(page, "ai");

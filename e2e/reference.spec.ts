@@ -11,7 +11,39 @@ const boards = fs
   .filter((f) => f.endsWith(".board.md"))
   .map((f) => `reference/${f.replace(".board.md", "")}`);
 
-const THEMES = ["paper", "neutral", "neutral-dark", "paper-dark"];
+/**
+ * **What each theme draws.** Paper draws all sixteen: it is the default, the smoke tier's and the one a
+ * board is written in. The others draw the boards that can show what differs in them, so a diagram is
+ * still photographed in every theme, and a board added to the directory is drawn in Paper alone until it
+ * is named here.
+ *
+ * - **Paper Dark** has Paper's fonts and metrics to the last value (`theme.json`), so it differs
+ *   in colour alone. Nine boards draw every colour a diagram wears: a hued card with its icon tile, rows
+ *   with their key pills and the crow's foot (`erd`), the class box and its four markers, the swimlane
+ *   with its done, wait and stop states and the danger edge (`workflow`), the state card with its quiet
+ *   edge and its muted node (`state`), the C4 boxes and the system boundary (`c4`), every sketch shape
+ *   and control, the charts, and the sequence's lifelines and fragment. The groups are there in both
+ *   levels (`architecture`), and the dashed, labelled and ported edges.
+ * - **Neutral Dark** is the same nine: Neutral's metrics and font are the light Neutral's.
+ * - **Neutral** is the one theme whose sizes differ: its font is `system-ui`, and its tile, group,
+ *   header, row, edge and radius metrics are its own. It draws those nine and the four that lay a diagram
+ *   out on their own, which measure the font themselves (`gitgraph`, `mindmap`, `timeline`) or route
+ *   edges by its corner radius (`crossings`), so every layout and every metric Neutral overrides is read
+ *   on a board.
+ *
+ * Not drawn outside Paper: `activity` (the fork and join bars), `components`, `usecase`. They wear the
+ * same tokens as a board that is drawn: the card, the outline, the ink, the hues and their tints.
+ */
+const NEUTRAL_DARK = ["architecture", "c4", "chart", "class", "erd", "sequence", "sketch", "state", "workflow"];
+const DRAWN: Record<string, string[] | "all"> = {
+  paper: "all",
+  "paper-dark": NEUTRAL_DARK,
+  "neutral-dark": NEUTRAL_DARK,
+  neutral: [...NEUTRAL_DARK, "crossings", "gitgraph", "mindmap", "timeline"].sort(),
+};
+for (const [theme, names] of Object.entries(DRAWN))
+  for (const name of names === "all" ? [] : names)
+    if (!boards.includes(`reference/${name}`)) throw new Error(`reference.spec.ts: ${theme} names ${name}, which is no board`);
 
 /* **`crossings` is held to a count of pixels.** What it is for is a dozen hops, each a few dozen pixels
    of hairline (#1216), and the suite's one per cent of a picture is more than all of them together: the
@@ -36,8 +68,8 @@ const SMOKE = new Set([
   "paper-dark reference/architecture",
 ]);
 
-for (const theme of THEMES) {
-  for (const board of boards) {
+for (const [theme, names] of Object.entries(DRAWN)) {
+  for (const board of boards.filter((b) => names === "all" || names.includes(b.replace("reference/", "")))) {
     test(`${board} · ${theme}`, SMOKE.has(`${theme} ${board}`) ? { tag: "@smoke" } : {}, async ({ page }) => {
       const problems: string[] = [];
       page.on("console", (msg) => {

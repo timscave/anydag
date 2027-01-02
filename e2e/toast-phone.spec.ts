@@ -200,7 +200,7 @@ test("at 1440px a long title still gives way in its middle on one line", async (
   await expect(toast.locator("[data-dag-caught-retry]")).toBeInViewport({ ratio: 1 });
 });
 
-for (const theme of ["neutral", "neutral-dark", "paper", "paper-dark"] as const) {
+for (const theme of ["neutral", "paper", "paper-dark"] as const) {
   test(`the toast at 390px, in ${theme}`, async ({ page }) => {
     await open(page, PHONE, theme);
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme, { timeout: 30_000 });

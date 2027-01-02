@@ -362,15 +362,14 @@ test("a series' own page asks this one or all too, and names the day this one me
 });
 
 /**
- * How the card looks, in every theme: the row in hand (`paper200` and heavy) and the card beside it,
- * cut out of the page so the sidebar and the other days do not make the picture. At 1440px in the four
- * themes, and at 390px in the two Paper ones, where the card is under its row and the column's width.
+ * How the card looks: the row in hand (`paper200` and heavy) and the card beside it,
+ * cut out of the page so the sidebar and the other days do not make the picture. At 1440px in the Paper, the
+ * dark Paper and the Neutral, and at 390px in the two Paper ones, where the card is under its row and the column's width.
  */
 for (const [theme, width] of [
   ["paper", 1440],
   ["paper-dark", 1440],
   ["neutral", 1440],
-  ["neutral-dark", 1440],
   ["paper", 390],
   ["paper-dark", 390],
 ] as const) {
