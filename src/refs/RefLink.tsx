@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from "react";
 
-import { hrefFor, titleOf, useIndex, useSeek } from "./useIndex";
+import { hrefFor, missingNoteHref, titleOf, useIndex, useSeek } from "./useIndex";
 import { numberText } from "@/note/task";
 
 import { resolveTask, resolveWiki } from "./wikilinks";
@@ -33,23 +33,29 @@ export function RefLink({ id, part, fallback }: { id: string; part?: string; fal
   );
 }
 
+/** What a link that names nothing says under the pointer, and what following it offers when it goes anywhere. */
+export const missingWords = (target: string, makes: boolean): string =>
+  `Nothing in this vault is called ${target}${makes ? ". Open it to create the note" : ""}`;
+
 /**
  * A `[[wikilink]]`: followed by name, through the vault's list, and drawn with the words
  * it was written with — `[[Plan|the plan]]` says *the plan*, as it does in every other editor of the
- * same folder. One that names nothing yet is drawn as such, and its words stay.
+ * same folder. One that names nothing yet is drawn as such, its words stay, and following it opens
+ * the page that offers to make the note (#418).
  */
 export function WikiLink({ target, part, children }: { target: string; part?: string; children: ReactNode }) {
   const index = useIndex();
   const doc = target ? resolveWiki(target, index.docs) : undefined;
   const missing = index.loaded && !!target && !doc;
+  const make = missing ? missingNoteHref(target) : undefined;
   return (
     <a
       className={missing ? "dag-ref dag-ref--missing dag-ref--wiki" : "dag-ref dag-ref--wiki"}
-      href={doc ? hrefFor(doc.id, part) : !target && part ? `#${encodeURIComponent(part)}` : undefined}
+      href={doc ? hrefFor(doc.id, part) : !target && part ? `#${encodeURIComponent(part)}` : make}
       data-dag-ref={doc?.id}
       data-dag-wiki-target={target}
       data-dag-ref-kind={doc?.kind}
-      title={missing ? `Nothing in this vault is called ${target}` : doc?.name}
+      title={missing ? missingWords(target, !!make) : doc?.name}
     >
       {children}
     </a>

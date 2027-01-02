@@ -103,7 +103,7 @@ and the frame mark are the other two readers.
 
 **A file that cannot be opened at all is not a diagnostic.** `src/ui/FileProblem.tsx` is one card,
 drawn by a board, a note and a table, and chosen by a `switch` on the load's reason: a 404 is
-`missing` (search for it, look in the trash, go home), a `fetch` that rejected is `unreachable` (the
+`missing` (search for it, or for a note *Create this note*, and look in the trash), a `fetch` that rejected is `unreachable` (the
 server is not answering, and *Try again* asks once), and every other answer or failure is
 `unreadable` (*Open as text* when the bytes arrived, and go home). `LoadProblem` (`src/board/useBoard.ts`)
 carries the server's message and a code for the closed *Details for a bug report*; nothing outside

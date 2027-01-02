@@ -77,18 +77,35 @@ test("a missing board says which board and offers search and trash", { tag: "@sm
   await expect(page.locator("[data-dag-trash]")).toBeVisible();
 });
 
-test("a missing note draws the same page, with the same two actions", async ({ page }, info) => {
+test("a missing note draws the same page, and offers to create it or look in the trash", async ({ page }, info) => {
   const name = `e2e-file-problem-note-${info.testId}`;
   await page.goto(`/?note=${name}`);
 
   const shown = card(page, "missing");
   await expect(shown).toBeVisible({ timeout: 20_000 });
   await expect(shown).toContainText(`There's no note called \u201c${name}\u201d`);
-  for (const action of ["search", "trash"]) await expect(page.locator(`[data-dag-file-problem-act="${action}"]`)).toBeVisible();
+  for (const action of ["create", "trash"]) await expect(page.locator(`[data-dag-file-problem-act="${action}"]`)).toBeVisible();
+  await expect(page.locator('[data-dag-file-problem-act="search"]')).toHaveCount(0);
   await asksFor(page, name);
 
-  await page.locator('[data-dag-file-problem-act="search"]').click();
-  await expect(page.locator("[data-dag-search-page]")).toBeVisible();
+  await page.locator('[data-dag-file-problem-act="trash"]').click();
+  await expect(page.locator("[data-dag-trash]")).toBeVisible();
+});
+
+test("a missing note the server will not make says why, and Try again makes it", async ({ page }, info) => {
+  const name = `e2e-file-problem-make-${info.testId}`;
+  file = path.join(BOARDS, `${name}.md`);
+  await page.route("**/__board/create*", (route) => route.abort());
+  await page.goto(`/?note=${name}`);
+  await page.locator('[data-dag-file-problem-act="create"]').click({ timeout: 20_000 });
+  const said = page.locator("[data-dag-caught-refused]");
+  await expect(said).toContainText("Not made");
+  expect(fs.existsSync(file)).toBe(false);
+
+  await page.unroute("**/__board/create*");
+  await said.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("[data-dag-note-editor]")).toBeVisible({ timeout: 20_000 });
+  expect(fs.existsSync(file)).toBe(true);
 });
 
 test("a missing table is the same card", async ({ page }, info) => {

@@ -89,6 +89,12 @@ Fifteen things are load-bearing:
   `/__board/index` on 5,000 notes with thirty links each ran for over four minutes and held the
   server's only thread. `test/wikilinks.test.ts` holds the lookup to the three passes on vaults made
   to collide.
+- **A `[[wikilink]]` that names nothing goes to the page that makes it** (#418). `missingNoteHref`
+  (`src/refs/useIndex.ts`) sends it to `?note=<target>`, and the missing-note page (`FileProblem`)
+  offers *Create this note*, in the folder the target names. Following it writes nothing, so a stray
+  click leaves no empty file; the note is made by the button, and the link comes alive with the next
+  index. Read-only pages link there too, out of `?view=1`. A target naming a board, a table or an
+  attachment (`[[plan.pdf]]`) still goes nowhere. A locked app offers the search instead.
 - **`#31` is a reference by a task's number** (#716). `taskRefsIn` reads `#` and one to nine digits
   standing on their own — not after a letter, a digit, `_`, `&`, `#`, `/` or `\\`, not before a letter,
   a digit or `_` — outside code, a link's text and a wikilink (`[[Plan#31]]` is a heading). The remark

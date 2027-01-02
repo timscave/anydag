@@ -86,8 +86,9 @@ Twelve things are load-bearing:
   (F-72, #961), which a failure never covers. **The read that opens a note is never left
   blank**: a 5xx or no answer at all is not "there is no such note", so the page draws `FileProblem`
   with the unreadable or unreachable reason and reads again on the save's own backoff (#123, #201).
-  A 404 is the one answer that says the note is missing, and that card offers to search for it,
-  look in the trash or go home.
+  A 404 is the one answer that says the note is missing, and that card offers to create it
+  (#418; search for it instead where nothing can be made) and to look in the trash,
+  and opens the note by itself once the change feed says it is there.
   **A note sent to the trash while it is open is a problem, said once** (#853): the page keeps what
   is on screen, read-only, and a toast in the alert role (`data-dag-note-deleted`, with its ×) offers
   the way on — *Restore* (`data-dag-note-restore`) finds the note's entry in the trash, restores it

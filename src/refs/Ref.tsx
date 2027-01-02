@@ -49,10 +49,10 @@ import { ProjectGlyph } from "@/ui/ProjectBar";
 import { DueLabel, StatusButton, TaskGlyph } from "@/ui/TaskGlyph";
 
 import { parseDagUrl, isRefUrl } from "./extract";
-import { RefLink, TaskNumberLink, WikiLink } from "./RefLink";
+import { missingWords, RefLink, TaskNumberLink, WikiLink } from "./RefLink";
 import { follow } from "./follow";
 import { parseTaskUrl, parseWikiUrl, resolveTask, resolveWiki, wikiLabel, wikilinksIn } from "./wikilinks";
-import { hrefFor, titleOf, useIndex, useSeek } from "./useIndex";
+import { hrefFor, missingNoteHref, titleOf, useIndex, useSeek } from "./useIndex";
 
 /** Whether the image being drawn is a paragraph of its own — the only place a block may go. */
 const OnItsOwn = createContext(false);
@@ -741,14 +741,15 @@ function WikiChip({ target, part, raw }: { target: string; part?: string; raw: s
   const index = useIndex();
   const doc = target ? resolveWiki(target, index.docs) : undefined;
   const [w] = wikilinksIn(raw);
-  const to = doc ? hrefFor(doc.id, part) : undefined;
+  const make = index.loaded && target && !doc ? missingNoteHref(target) : undefined;
+  const to = doc ? hrefFor(doc.id, part) : make;
   return (
     <a
       className={index.loaded && target && !doc ? "dag-ref dag-ref--missing dag-ref--wiki" : "dag-ref dag-ref--wiki"}
       href={to}
       data-dag-ref={doc?.id}
       data-dag-wiki-target={target}
-      title={doc ? doc.name : `Nothing in this vault is called ${target}`}
+      title={doc ? doc.name : missingWords(target, !!make)}
       onClick={(e) => {
         e.preventDefault();
         if (to) follow(to);

@@ -313,6 +313,8 @@
 .dag-ref:hover { border-bottom-color: var(--dag-color-accent); }
 /* Two classes deep, so it outranks `.dag-md a` inside a note or a card. */
 .dag-ref.dag-ref--missing { color: var(--dag-color-slate); text-decoration: line-through; border-bottom: none; cursor: default; }
+/* A link to a note nobody has written yet (#418) goes to the page that makes it: unfinished, not struck out. */
+.dag-ref.dag-ref--missing[href] { text-decoration: none; border-bottom: 1px dashed var(--dag-color-slate); cursor: pointer; }
 .dag-embed .dag-embed__title, .dag-embed.dag-embed--card { color: var(--dag-color-ink); text-decoration: none; }
 
 .dag-embed-block { margin: 12px 0; }

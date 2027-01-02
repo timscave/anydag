@@ -87,3 +87,36 @@ test("a click on a wikilink in the editor follows it without loading the page, a
   await expect(page.locator("[data-dag-note-editor]")).toContainText("The second paragraph.");
   expect(await kept(), "nor on the way back").toBe(true);
 });
+
+test("a wikilink to a note nobody has written goes to the page that makes it, and is a live link after", async ({ page }) => {
+  const folder = `${stem} later`;
+  const later = `${folder}/Later Note`;
+  try {
+    fs.writeFileSync(fileOf(source()), `# Source\n\nSee [[${later}]] and [[${stem}.pdf]].\n`);
+    /* The read view links there too, and a link to a file that is no note still goes nowhere. */
+    await open(page, source(), true);
+    const link = page.locator(`[data-dag-wiki-target="${later}"]`);
+    await expect(link).toHaveClass(/dag-ref--missing/);
+    await expect(link).toHaveAttribute("href", /note=/);
+    await expect(page.locator(`[data-dag-wiki-target="${stem}.pdf"]`)).toHaveClass(/dag-ref--missing/);
+    await expect(page.locator(`[data-dag-wiki-target="${stem}.pdf"]`)).not.toHaveAttribute("href", /./);
+
+    await open(page, source());
+    await expect(link).toHaveClass(/dag-ref--missing/);
+    await link.click();
+    const create = page.locator('[data-dag-file-problem-act="create"]');
+    await expect(create).toBeVisible();
+    expect(fs.existsSync(fileOf(later)), "following the link writes nothing").toBe(false);
+    await create.click();
+    await expect(page.locator("[data-dag-note-editor]")).toBeVisible();
+    expect(fs.existsSync(fileOf(later)), "made in the folder the link names").toBe(true);
+
+    await page.goBack();
+    await expect(link).not.toHaveClass(/dag-ref--missing/, { timeout: 15_000 });
+    await expect(link).toHaveAttribute("href", /ref=[0-9a-z]{10}/);
+    /* The note that was not there, asked for: the browser's own line for a 404. */
+    problems = problems.filter((p) => !p.includes("404"));
+  } finally {
+    fs.rmSync(path.join(BOARDS, folder), { recursive: true, force: true });
+  }
+});
