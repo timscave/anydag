@@ -9,9 +9,9 @@ import { openSidebar } from "./sidebar";
  * **The accent means act** (#683, decisions 7.0 and 7.1 of the design refresh): the accent is on
  * what can be acted on and what the keyboard is on — the primary action, the focus ring, a selected
  * row's outline, tick and tint, a drop target and a link. Where you are is grey and weight: the
- * current row on a strip is `card` with the heavy weight, the current tab is `paper`, and a
- * segmented switch's chosen view is `paper200`; a row under the pointer is `paper200` on a strip and
- * `paper100` on the page. Current is grey and weight; selected is accent. A toggle is a setting,
+ * current row in the sidebar is a soft grey with the heavy weight (#1259), the current tab is `paper`, and
+ * a segmented switch's chosen view is `paper200`; a row under the pointer is a fainter grey in the
+ * sidebar and `paper100` on the page. Current is grey and weight; selected is accent. A toggle is a setting,
  * not the segmented switch, so its on state keeps #666's accent fill.
  *
  * Read from computed styles, because the point is the role each surface wears rather than the exact
@@ -39,13 +39,14 @@ test.afterEach(() => {
   fs.rmSync(file, { force: true });
 });
 
-/** A theme token's computed value, resolved on the page, so it is the value the surface wears. */
+/** A token's computed value, resolved on the page, so it is the value the surface wears. Resolved in the
+    sidebar when it is open, since the column's own greys (`--sidebar-*`) are set there. */
 async function token(page: Page, name: string, property: "background-color" | "color" = "background-color"): Promise<string> {
   return page.evaluate(
     ([variable, prop]) => {
       const probe = document.createElement("span");
       probe.style.setProperty(prop, `var(${variable})`);
-      document.body.append(probe);
+      (document.querySelector(".dag-sidebar") ?? document.body).append(probe);
       const value = getComputedStyle(probe).getPropertyValue(prop);
       probe.remove();
       return value;
@@ -71,7 +72,7 @@ test("the current row and the current tab keep their roles at 1440 and 1024", as
     await openSidebar(page);
     const current = page.locator(".dag-sidebar__row--on").first();
     await expect(current).toBeVisible();
-    expect(await current.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await token(page, "--dag-color-card"));
+    expect(await current.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await token(page, "--sidebar-current"));
     expect(await current.evaluate((el) => getComputedStyle(el).fontWeight)).toBe("600");
     const tab = page.locator('[data-dag-doctab][aria-selected="true"]');
     await expect(tab).toBeVisible();
@@ -82,22 +83,22 @@ test("the current row and the current tab keep their roles at 1440 and 1024", as
   }
 });
 
-for (const theme of ["paper", "paper-dark", "neutral"]) {
+for (const theme of ["paper", "paper-dark", "neutral", "neutral-dark"]) {
   test(`current is grey and weight, the accent is for what acts · ${theme}`, async ({ page }) => {
     await openBoard(page, theme);
 
-    /* The open file comes forward to the raised surface and the heavy weight. */
+    /* The open file wears the soft grey and the heavy weight. */
     const current = page.locator(".dag-sidebar__row--on").first();
     await expect(current).toBeVisible();
-    expect(await current.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await token(page, "--dag-color-card"));
+    expect(await current.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await token(page, "--sidebar-current"));
     expect(await current.evaluate((el) => getComputedStyle(el).fontWeight)).toBe("600");
 
-    /* A row under the pointer on the strip is one step deeper. */
+    /* A row under the pointer wears the fainter one. */
     const home = page.locator('[data-dag-sidebar-place="home"]');
     await home.hover();
     await expect
       .poll(() => home.evaluate((el) => getComputedStyle(el).backgroundColor))
-      .toBe(await token(page, "--dag-color-paper200"));
+      .toBe(await token(page, "--sidebar-hover"));
 
     /* The tab in front joins the page it opens, heavy, and no accent marks where you are. */
     const tab = page.locator('[data-dag-doctab][aria-selected="true"]');
@@ -131,17 +132,17 @@ for (const theme of ["paper", "paper-dark", "neutral"]) {
       .poll(() => loose.evaluate((el) => getComputedStyle(el).backgroundColor))
       .toBe(await token(page, "--dag-color-paper100"));
 
-    /* A place is a row on the same strip: the current one comes forward and is heavy too, and it
-       keeps its card under the pointer rather than reading as a row being hovered. All tasks is a
+    /* A place is a row on the same strip: the current one wears the soft grey and is heavy too, and it
+       keeps that grey under the pointer rather than reading as a row being hovered. All tasks is a
        row inside the Tasks folder (#724). */
     await page.goto(`/?theme=${theme}&tasks=1`);
     const place = page.locator('[data-dag-sidebar-task-place="all"]');
     await expect(place).toHaveAttribute("aria-current", "page", { timeout: 15_000 });
-    expect(await place.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await token(page, "--dag-color-card"));
+    expect(await place.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await token(page, "--sidebar-current"));
     expect(await place.evaluate((el) => getComputedStyle(el).fontWeight)).toBe("600");
     await place.hover();
     await expect
       .poll(() => place.evaluate((el) => getComputedStyle(el).backgroundColor))
-      .toBe(await token(page, "--dag-color-card"));
+      .toBe(await token(page, "--sidebar-current"));
   });
 }

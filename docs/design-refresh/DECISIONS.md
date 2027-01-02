@@ -799,6 +799,10 @@ with three specifics of their own, written in the issue's last comment. It amend
 - **Favourites sit in a raised well**: `card` on the column's `paper100`, ringed in `outlineSoft`, so
   they are told from the tree before their label is read. On the well a row follows the page's map
   (`paper100` under the pointer, `paper200` and heavy for the open file), since `card` is the well.
+- **Amended (2027-01-02, #1259): the well is gone.** The maintainer found two white boxes in one column,
+  the well and the open file's `card`, unpleasant to look at. Favourites are a plain list under their
+  label, and the open row is a soft grey mixed from the ink, with a fainter one under the pointer. It
+  amends decision 7.1's `card` for the sidebar too.
 - **The order is Places, Favourites, Files.** The maintainer's *Favourites at the top* is read as the
   top of the files, set apart from them: above the Files label and the tree, under the places, as
   every direction drew it.

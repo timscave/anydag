@@ -220,9 +220,10 @@ for (const r of rules)
  * DESIGN.md's *Colour roles* and *The map from each surface to its role*: the accent has one job —
  * the primary action, the focus ring, a selection, a drop target and a link — and where you are is
  * grey and weight. The map's surfaces are closed here: a current row and the current tab do not
- * read the accent (a focus ring may), a row under the pointer is `paper200` on a strip and
- * `paper100` on the page, and a selected list row draws its outline and tick in the accent. The
- * segmented switch already reads `paper200` for its choice; the toggle keeps #666's fill.
+ * read the accent (a focus ring may), a row in the sidebar is `--sidebar-current` where you are and the
+ * fainter `--sidebar-hover` under the pointer (#1259), a row under the pointer on the page is
+ * `paper100`, and a selected list row draws its outline and tick in the accent. The segmented switch
+ * already reads `paper200` for its choice; the toggle keeps #666's fill.
  */
 const colourProblems = [];
 const hasDeclaration = (match, declaration) => rules.some((r) => match(r.selector) && r.decls.includes(declaration));
@@ -232,12 +233,12 @@ for (const current of [
   {
     name: "the current sidebar row",
     match: (s) => /(^|[,\s])\.dag-sidebar__row--on(?![\w-])/.test(s),
-    surface: "background: var(--dag-color-card)",
+    surface: "background: var(--sidebar-current)",
   },
   {
     name: "the current place in the sidebar",
     match: (s) => s.includes('.dag-sidebar__act[aria-current="page"]'),
-    surface: "background: var(--dag-color-card)",
+    surface: "background: var(--sidebar-current)",
   },
   {
     name: "the current tab",
@@ -258,25 +259,21 @@ for (const hover of [
   {
     name: "a row under the pointer in the sidebar",
     match: (s) => s.includes(".dag-sidebar__row:hover"),
-    fill: "--dag-color-paper200",
+    fill: "--sidebar-hover",
   },
   { name: "a tab under the pointer", match: (s) => s.includes(".dag-doctabs__tab:hover"), fill: "--dag-color-paper200" },
   { name: "a list row under the pointer", match: (s) => s.includes(".dag-listrow:hover"), fill: "--dag-color-paper100" },
-  /* The favourites' well is a card on the strip (#995, decision 9.1), so its rows follow the page's map. */
-  {
-    name: "a favourite under the pointer, on its well",
-    match: (s) => s.includes(".dag-sidebar__favs .dag-sidebar__row:hover"),
-    fill: "--dag-color-paper100",
-  },
-  {
-    name: "the open file among the favourites, on their well",
-    match: (s) => s.includes(".dag-sidebar__favs .dag-sidebar__row--on"),
-    fill: "--dag-color-paper200",
-  },
-  { name: "the favourites' well", match: (s) => /(^|[,\s])\.dag-sidebar__favs\s*$/.test(s), fill: "--dag-color-card" },
 ])
   if (!hasDeclaration(hover.match, `background: var(${hover.fill})`))
     colourProblems.push(`${hover.name} is not drawn on ${hover.fill}`);
+/* Favourites are a plain list (#1259): a fill or a border round them is the well coming back. */
+if (
+  rules.some(
+    (r) =>
+      /(^|[,\s])\.dag-sidebar__favs\s*$/.test(r.selector) && /(^|[;\s])(background|border|box-shadow)[a-z-]*\s*:/.test(r.decls),
+  )
+)
+  colourProblems.push("the favourites (.dag-sidebar__favs) are drawn in a box; they are a plain list under their label");
 /* The segmented switch is the map's fourth surface; the `dag-switch` toggle is a setting. */
 if (!hasDeclaration((s) => s.includes('.dag-tasks__layout-choice[aria-checked="true"]'), "background: var(--dag-color-paper200)"))
   colourProblems.push("a segmented switch's chosen view (.dag-tasks__layout-choice) is not drawn on --dag-color-paper200");

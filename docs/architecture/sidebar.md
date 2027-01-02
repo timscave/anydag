@@ -20,8 +20,8 @@ below), and its full page from that panel's *Open in Assistant* or find and run.
 
 Three groups, in this order: the **places** — Home, Tasks, Calendar — named rows under
 no heading, since they need no title (#1206; the group is named *Places* for a screen reader);
-**Favourites**, drawn only when something is one, in a raised well (`dag-sidebar__favs`: `card` on the
-column's `paper100`) so a pinned file is told from the tree before the label is read; then **Files**,
+**Favourites**, drawn only when something is one, a plain list (`dag-sidebar__favs`) whose rows are the
+tree's, with no box round it (#1259); then **Files**,
 the label right above the tree, with the filter beside it. The two labels are the `dag-voice-label`
 (#663), and the space above each divides one section from the next: there is no rule between them
 (decision 5.2) until somebody moves the line above Files, below. **Each label is also the button that folds its section** (`SectionLabel`,
@@ -46,7 +46,7 @@ and never between it and the list: the heading names the top level while a file 
 by being the element directly before it (#1205). Five things about it:
 
 - **Until somebody moves it the wrapper is no box** (`display: contents`) and the separator's margins
-  give back its 12px, so the places, the well and the tree are the column's own flex items and lay
+  give back its 12px, so the places, the favourites and the tree are the column's own flex items and lay
   out as they did before there was a line. With a position (`data-sized`) the wrapper is a flex item
   that tall which scrolls as one; the places and the favourites give up the scrolls of their own.
 - **The floors are the stylesheet's**: `--sidebar-least`, three of `--sidebar-row` and 12px of

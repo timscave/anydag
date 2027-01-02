@@ -261,10 +261,16 @@ html[data-dag-sidepanel-sizing] .dag-sidepanel__grip::after { background: var(--
   align-items: flex-end;
   gap: 2px;
   min-width: 0;
-  padding-top: var(--dag-ui-space-2);
+  /* A pixel lower than the row's own box, over the line under it, and that pixel is padding (#1260). The tab
+     in front hangs over the line by it: outside the padding it was cut off, and keeping that tab in view
+     scrolled the strip down by it. */
+  margin-bottom: -1px;
+  padding: var(--dag-ui-space-2) 0 1px;
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: thin;
+  /* No bar: on Linux and Windows it takes its height from the row, so it came between the tab and its
+     page and pushed the tops of the tabs out. The wheel, the keys and the tab in front scroll it. */
+  scrollbar-width: none;
 }
 .dag-doctabs__wrap { position: relative; display: inline-flex; align-items: stretch; flex: none; height: 32px; }
 .dag-doctabs__tab {
@@ -292,7 +298,7 @@ html[data-dag-sidepanel-sizing] .dag-sidepanel__grip::after { background: var(--
 /* The one tab has no close, so no room is kept for one. */
 .dag-doctabs[data-dag-doctabs-alone] .dag-doctabs__tab { padding-right: 10px; }
 /* The tab in front is lifted onto the page it opens and joins it: `paper` against the strip's
-   `paper100`, an `outline` edge and the heavy weight. Where you are is grey and weight, so the cap
+   `paper100`, an `outline` edge, no line under it (the last pixel covers the row's) and the heavy weight. Where you are is grey and weight, so the cap
    that used to be the accent is gone (#683, decisions 7.0 and 7.1); the accent is kept for what
    can be acted on. */
 .dag-doctabs__wrap--on .dag-doctabs__tab {
