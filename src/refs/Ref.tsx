@@ -751,7 +751,7 @@ function WikiChip({ target, part, raw }: { target: string; part?: string; raw: s
       title={doc ? doc.name : `Nothing in this vault is called ${target}`}
       onClick={(e) => {
         e.preventDefault();
-        if (to) location.assign(to);
+        if (to) follow(to);
       }}
     >
       {w ? wikiLabel(w) : raw}
