@@ -138,7 +138,7 @@ Decisions QP1 and QP2 of #814. Two environment variables, read once by the vites
 
 | | `QA_RUNS` | `QA_SEED` | Where |
 |---|---|---|---|
-| **The gate** | 100 | 827, fixed | `npm run checks` (the commit hook and CI's `unit` job), `npm test`, `npm run qa` |
+| **The gate** | 100 | 827, fixed | `npm run checks` (the push hook and CI's `unit` job), `npm test`, `npm run qa` |
 | **Deep** | 10,000 | `random`: drawn per run, printed | `npm run qa:deep`; the nightly and a release (`checks.yml`'s `qa` job, with the seed in the run summary) |
 
 - **The gate's seed is fixed** so that a pull request never fails on a case its change did not reach:

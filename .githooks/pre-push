@@ -1,32 +1,46 @@
 #!/usr/bin/env bash
 #
-# Before a push: the two cheap checks that only CI used to run, the two waste checks, and — when
-# asked — the browser suite the push can have changed.
+# Before a push: the unit suite, the two waste checks, and — when asked — the browser suite the push
+# can have changed.
 #
-# **What it runs, and why that and nothing else** (#258, which has the numbers). The checks that
-# went red on a pull request were the ones no hook ran: `npm run lint:promises` (typescript-eslint's
-# promise rules over `e2e/` and `desktop/` too, ~27 s) and the store's contracts over a watched vault
-# (`ANYDAG_TEST_WATCH=1 vitest run test/server`, ~18 s). They run here side by side, about half a
-# minute, so a push that would fail them does not leave the machine. The duplication and complexity
-# checks (#526) cost a second between them and are in the fast tier already; they run here too, so a
-# commit made with `ANYDAG_NO_HOOK=1` still does not push a new clone or a function over the
-# complexity threshold. The browser suite does **not** run by default any more: it was the same
-# `@smoke` grep, in the same image, that the pull request's `e2e` run starts a minute later
-# (`.github/workflows/e2e.yml`, which now also runs the specs the change reaches) — a minute of
-# every push spent repeating CI.
+# **What it runs, and why that and nothing else** (#258, #1275). The commit hook runs the static
+# half of the fast tier (`scripts/checks.sh static`: lint, format, knip, the typechecks and the
+# `check:*` contracts), so a commit is quick and can be made as often as the work asks. **The unit
+# suite is run here, once per push** (`scripts/checks.sh unit`, a minute or two on four workers),
+# which is where the tests a change can break are found before it leaves the machine. Its api
+# server tests are run only when the change can reach them (`API_SELECT`, the `api` field of
+# `scripts/e2e-plan.mjs`; #1274) — the push to `develop`, the nightly and a release run them all.
+# The duplication and complexity checks (#526) cost a second between them and are in the static half
+# already; they run here too, so a commit made with `ANYDAG_NO_HOOK=1` still does not push a new
+# clone or a function over the complexity threshold.
+#
+# **Two checks are left to CI**: `npm run lint:promises` (typescript-eslint's promise rules over
+# `e2e/` and `desktop/` too, given a 6 GB heap) and the store's contracts over a watched vault
+# (`ANYDAG_TEST_WATCH=1 vitest run test/server`), each a required job of its own in
+# `.github/workflows/checks.yml`. They were run here side by side with the rest (#258) and, with
+# several worktrees in use, made the load that failed the timing-sensitive tests (#1097). The cost
+# is that a promise-rule or watched-store failure is found on the pull request, minutes after the
+# push, and not before it. `npm run checks` still runs the static and unit halves, and the two can be
+# run by hand.
+#
+# The browser suite does **not** run by default: it was the same `@smoke` grep, in the same image,
+# that the pull request's `e2e` run starts a minute later (`.github/workflows/e2e.yml`, which now also
+# runs the specs the change reaches) — a minute of every push spent repeating CI.
 #
 #   1. **Nothing new** — every pushed commit is already on a remote (`git rev-list <sha> --not
 #      --remotes` is empty: a new branch pointing at an existing commit, a tag) → skipped, with a line.
 #   2. **A deleted branch** — git writes an all-zero sha for it → nothing to check.
 #   3. **Only prose** — every changed path is a `.md` outside `boards/`, or under `docs/` → nothing to
 #      check; neither check reads one.
-#   4. **Otherwise** the two checks, and with `ANYDAG_PREPUSH_E2E=1` also the browser selection
-#      `scripts/e2e-plan.mjs` answers — prose and CI config nothing; application code the `@smoke`
-#      tier and the specs of the journeys it reaches (`scripts/journeys.mjs`; a path the map does not
-#      know, the whole suite); what can move pixels also the 45 reference screenshots; `api/` also `sync.spec.ts`; a
-#      change under `e2e/` the specs Playwright's `--only-changed` traces it to — in Playwright's
-#      Docker image (`scripts/e2e-docker.sh`), or on the host with no screenshots when Docker is not
-#      running (`scripts/e2e-local.sh`), which says so. `ANYDAG_E2E_HOST=1` asks for the host.
+#   4. **Otherwise** the unit suite and the two waste checks, and with `ANYDAG_PREPUSH_E2E=1` also the
+#      browser selection `scripts/e2e-plan.mjs` answers — prose and CI config nothing; application
+#      code the `@smoke` tier and the specs of the journeys it reaches (`scripts/journeys.mjs`; a path
+#      the map does not know, the whole suite), without what a pull request leaves out
+#      (`doctabs-memory.spec.ts` unless `src/ui/tabs/` changed); what can move pixels also the 45
+#      reference screenshots; `api/` also `sync.spec.ts`; a change under `e2e/` the specs Playwright's
+#      `--only-changed` traces it to — in Playwright's Docker image (`scripts/e2e-docker.sh`), or on
+#      the host with no screenshots when Docker is not running (`scripts/e2e-local.sh`), which says
+#      so. `ANYDAG_E2E_HOST=1` asks for the host.
 #
 # `ANYDAG_NO_HOOK=1` is the escape hatch beside `--no-verify`, and a checkout with no `node_modules`
 # is skipped with a word rather than refused — the same argument `.githooks/pre-commit` and
@@ -91,23 +105,29 @@ if [ -z "$code" ]; then
   exit 0
 fi
 
-# The checks side by side, each into its own log, and the log of one that failed printed whole.
-echo "pre-push: lint:promises, the store's contracts over a watched vault, duplication and complexity"
+plan_args=()
+for h in "${heads[@]}"; do plan_args+=(--head "$h"); done
+
+# The api server's tests run only when the push can reach them; could not say → all of them.
+if ! api="$(ANYDAG_E2E_PLAN_TRACE=0 node scripts/e2e-plan.mjs "${plan_args[@]}" --field api 2>/dev/null)"; then
+  api=all
+fi
+
+# The unit suite and the waste checks side by side, each into its own log, and the log of one that
+# failed printed whole.
+echo "pre-push: the unit suite (api server tests: $api), duplication and complexity"
 logs="$(mktemp -d)"
 trap 'rm -rf "$logs"' EXIT
-npm run --silent lint:promises >"$logs/promises" 2>&1 &
-promises=$!
-ANYDAG_TEST_WATCH=1 ANYDAG_CLOUD=on npx vitest run test/server >"$logs/watched" 2>&1 &
-watched=$!
-# The fast tier runs both already, but a commit made with ANYDAG_NO_HOOK=1 never saw it, and the
+API_SELECT="$api" bash scripts/checks.sh unit >"$logs/unit" 2>&1 &
+unit=$!
+# The static half runs both already, but a commit made with ANYDAG_NO_HOOK=1 never saw it, and the
 # two cost a second between them (#526).
 node scripts/check-duplication.mjs >"$logs/duplication" 2>&1 &
 duplication=$!
 node scripts/check-complexity.mjs >"$logs/complexity" 2>&1 &
 complexity=$!
 failed=
-wait "$promises" || { echo; echo "pre-push: npm run lint:promises failed:"; cat "$logs/promises"; failed=yes; }
-wait "$watched" || { echo; echo "pre-push: ANYDAG_TEST_WATCH=1 vitest run test/server failed:"; cat "$logs/watched"; failed=yes; }
+wait "$unit" || { echo; echo "pre-push: the unit suite failed:"; cat "$logs/unit"; failed=yes; }
 wait "$duplication" || { echo; echo "pre-push: the duplication check failed:"; cat "$logs/duplication"; failed=yes; }
 wait "$complexity" || { echo; echo "pre-push: the complexity check failed:"; cat "$logs/complexity"; failed=yes; }
 [ -n "$failed" ] && exit 1
@@ -120,8 +140,6 @@ if [ -z "${ANYDAG_PREPUSH_E2E:-}" ]; then
   exit 0
 fi
 
-plan_args=()
-for h in "${heads[@]}"; do plan_args+=(--head "$h"); done
 plan="$(node scripts/e2e-plan.mjs "${plan_args[@]}")"
 field() { printf '%s' "$plan" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const v=JSON.parse(s)[process.argv[1]];process.stdout.write(v==null?"":String(v))})' "$1"; }
 
@@ -134,6 +152,8 @@ fi
 selection=(--reporter=line)
 grep="$(field grep)"
 [ -n "$grep" ] && selection+=(--grep "$grep")
+invert="$(field grepInvert)"
+[ -n "$invert" ] && selection+=(--grep-invert "$invert")
 echo "pre-push: $(field why)"
 
 use_docker=yes

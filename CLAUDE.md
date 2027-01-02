@@ -40,8 +40,9 @@ the app's home).
 - `npm ci` — install (Node ≥ 24.7); it also installs the git hooks.
 - `npm run dev` — Vite + the local server. `npm run desktop:dev` — the Electron app.
 - `npm run checks` — the fast tier: Biome lint and format check, knip, typechecks, the `check:*` contracts, parity, the
-  unit suite with the QA suite's properties (`qa/`, 100 runs on a fixed seed). No browser, about half a minute. **Run it
-  before every push**; it is also the pre-commit hook.
+  unit suite with the QA suite's properties (`qa/`, 100 runs on a fixed seed). No browser. **Run it before every push**.
+  It has two halves: `npm run checks -- static` (everything before the unit suite, about 15 s; the pre-commit hook) and
+  `npm run checks -- unit` (the unit suite; the pre-push hook, once per push).
 - `npm run qa` — the QA suite alone; `npm run qa:deep` — 10,000 runs a property on a random seed, the nightly's.
   `QA_RUNS` and `QA_SEED` replay a run; a counterexample becomes an `it.fails` and an issue (`qa/README.md`).
 - `ANYDAG_CLOUD_BUILD=on|off` and `ANYDAG_CLOUD=on|off` — the build's feature switch (`server/features.ts`,
@@ -205,10 +206,9 @@ card's system prompt), `docs/parity.json` and `docs/PARITY.md`, `skills/anydag/`
 ## Gate
 
 The pre-commit hook first runs `scripts/secrets.sh` (gitleaks over the staged change; CI's `secrets`
-job and the nightly run it too). `npm run checks` is the fast tier (Biome lint and format check, knip, typecheck of all three tsconfigs, `check:version`,
+job and the nightly run it too), then `checks.sh static`. `npm run checks` is the fast tier (Biome lint and format check, knip, typecheck of all three tsconfigs, `check:version`,
 `check:case`, `check:theme`, `check:literals`, `check:icons`, `check:skill`, `check:design`, `check:states`, `check:site-colours`, `check:openapi`,
-`check:duplication`, `check:complexity`, `test/parity.test.ts`, vitest). It needs no browser and is the pre-commit hook. Pre-push runs `npm run lint:promises` and the
-store's contracts over a watched vault (about 30 s, the two checks only CI used to run). The
+`check:duplication`, `check:complexity`, then `test/parity.test.ts` and the rest of vitest). It needs no browser. Its static half (everything before vitest) is the pre-commit hook, so a commit runs no unit test; its unit half is the pre-push hook, once per push, with the api server's tests left out unless the change can reach them. `npm run lint:promises` and the store's contracts over a watched vault are CI's own jobs and no hook's (#1275): a failure of either is found on the pull request. The
 Playwright suite is the slow tier and runs in the pinned Docker image, locally (`npm run e2e:docker`)
 and in CI (`e2e.yml`: on a pull request the `@smoke` tier plus the specs the change reaches, everything on
 a push); `ANYDAG_PREPUSH_E2E=1 git push` runs a pull request's selection before the push. Update baselines only deliberately, and read them. The required checks are

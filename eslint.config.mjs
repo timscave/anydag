@@ -6,7 +6,7 @@
 // unawaited) and flag the ordinary `Promise | undefined` guard (`if (running) return running`).
 //
 // It is slow for what it checks (the type information is the cost), so it is `npm run lint:promises`
-// and its own CI job, and is not part of `scripts/checks.sh`, which sits in the commit hook.
+// and its own CI job, and is not part of `scripts/checks.sh` or of any hook (#1275).
 import tseslint from "typescript-eslint";
 
 /* Source carries `eslint-disable … react-hooks/exhaustive-deps` comments from before the codebase
