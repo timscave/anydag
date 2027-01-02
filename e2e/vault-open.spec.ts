@@ -63,7 +63,7 @@ const param: Record<Doc["kind"], string> = { note: "note", board: "board", table
 function pages(id: string, v: Vault): string[] {
   const at = (q: string) => `/?vault=${id}&${q}`;
   const docs = v.docs.map((d) => at(`${param[d.kind]}=${encodeURIComponent(d.name)}`));
-  return [at("tasks=1"), at("calendar=week"), at("calendar=month"), at("graph=1"), at("search=plan"), ...docs, `/?vault=${id}`];
+  return [at("tasks=1"), at("calendar=week"), at("calendar=month"), at("search=plan"), ...docs, `/?vault=${id}`];
 }
 
 let parent: string | null = null;

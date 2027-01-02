@@ -1085,8 +1085,8 @@ html[data-dag-sidebar-drag] * { cursor: grabbing !important; }
 /*
  * A header's popover (#668): Display on every page, and Tasks' Filter. A quiet button with its word,
  * a number after it while options in it are not at rest, and a card under it that holds any control.
- * Names grepped first: `dag-headerpop*`, `data-dag-display`, `data-dag-tasks-filters*` and
- * `data-dag-graph-display` were nobody's.
+ * Names grepped first: `dag-headerpop*`, `data-dag-display` and `data-dag-tasks-filters*`
+ * were nobody's.
  */
 .dag-headerpop { position: relative; display: flex; flex: none; }
 .dag-headerpop__toggle { color: var(--dag-color-slate); }

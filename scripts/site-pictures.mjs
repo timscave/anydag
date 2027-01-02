@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * **The landing page's pictures** (#706): the app, run on the two showcase vaults, drawn into
- * `site/assets/pictures/` — nine pictures, each in Paper and Paper Dark and in a desktop and a phone
- * crop, the Graph on the accent field, and a few seconds of the Graph coming to rest.
+ * `site/assets/pictures/` — seven pictures, each in Paper and Paper Dark and in a desktop and a phone
+ * crop.
  *
  *     npm run site:pictures                       everything, in Playwright's image
- *     npm run site:pictures -- --only note,graph  some of them
+ *     npm run site:pictures -- --only note,week   some of them
  *     npm run site:pictures -- --local            on this machine's browser: a look, never a commit
  *
  * Run by hand, its output committed; not part of CI. Decisions L1.2, L4.0 and L5.0 to L5.2 under
@@ -34,15 +34,6 @@
  * the server started them, so nothing one picture did reaches the next. A board is drawn once
  * `data-dag-ready` says every item is laid out; a page without a board waits for its own content.
  *
- * **The Graph on the field** is the one picture that is not a theme: white marks on Paper's accent,
- * kinds not shown, a hub told by size (L5.1). Its two colours are {@link FIELD} here, handed to the
- * page as `?snapshot=1&field=&marks=` (`onField` in `src/ui/graph/look.ts`), which paints the files and
- * links; the stage behind them and the page's controls are set by a style this script adds. The
- * field is the same in both themes, so the Graph is one picture per crop. The simulation is
- * deterministic (`docs/architecture/graph-simulation.md`), so the still, taken with reduced motion
- * once it rests, is the same every run; the recording is a capture of real frames, and only its
- * timing can differ by a frame between runs.
- *
  * Exit codes: 0 done · 1 a picture failed or the server never answered · 2 a wrong argument.
  */
 import { spawn, spawnSync } from "node:child_process";
@@ -58,9 +49,6 @@ import { authed, enter, signIn } from "./session.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The Graph's field: Paper's accent, and the marks drawn on it (L5.1). The palette is this script's. */
-const FIELD = { field: "235edf", marks: "ffffff" };
-
 /** The day the vaults are written for, and the one instant every copied file was last changed. */
 const CLOCK = "2026-11-12T10:00:00Z";
 const MTIME = new Date("2026-11-11T16:00:00Z");
@@ -71,8 +59,6 @@ const SCALE = 2;
 const QUALITY = 0.86;
 /** How many notches the phone crop of the window pinches out from 100 %: to 71 %, the map's words near 11 px. */
 const PINCH = 2;
-/** The recording's longest run, should the Graph never say it rests. */
-const RECORD_MS = 12_000;
 
 const VAULTS = {
   study: path.join(root, "docs/showcase/study/My notebook"),
@@ -87,15 +73,10 @@ const VAULT_IDS = { study: "mynbk00003", engineering: "ptfrm00001" };
 
 /** Styles a picture adds to the page: no caret and no scrollbar, which are the browser's, not the app's. */
 const QUIET = `*{caret-color:transparent!important}::-webkit-scrollbar{display:none}*{scrollbar-width:none!important}`;
-/** The Graph on its field: the stage is the field, and nothing but the graph is drawn on it. */
-const ON_FIELD = `.dag-graph__stage{background:#${FIELD.field}!important}
-.dag-graph__find,.dag-graph__panel,.dag-graph__hint,.dag-graph__labels,.dag-zoombar,.dag-graph__empty{display:none!important}`;
-
 const q = (o) => `/?${new URLSearchParams(o)}`;
 
 /**
- * The nine pictures. `size` is each crop's viewport in CSS px; `theme: false` is one picture for
- * both themes; `window: true` opens the page with the window round it. `ready` waits for what the
+ * The seven pictures. `size` is each crop's viewport in CSS px; `window: true` opens the page with the window round it. `ready` waits for what the
  * picture shows, `prepare` brings the page there, and `region` names the element a picture is clipped
  * to when it is not the whole viewport.
  */
@@ -124,15 +105,6 @@ const PICTURES = [
     url: () => q({ note: "Learning/How memory works", snapshot: "1" }),
     size: { desktop: [1200, 440], phone: [358, 330] },
     ready: board,
-  },
-  {
-    name: "graph",
-    vault: "study",
-    theme: false,
-    url: () => q({ graph: "1", snapshot: "1", ...FIELD }),
-    style: ON_FIELD,
-    size: { desktop: [1920, 620], phone: [390, 420] },
-    ready: (page) => page.locator('[data-dag-graph="rest"]').waitFor({ timeout: 60_000 }),
   },
   {
     name: "erd",
@@ -243,7 +215,7 @@ async function tasksAsBoard(page, crop) {
 const args = process.argv.slice(2);
 if (args.includes("--help") || args.includes("-h")) {
   console.log(`usage: npm run site:pictures [-- --only <name,…>] [--local] [--out <dir>]
-  --only    some pictures: ${PICTURES.map((p) => p.name).join(", ")}, graph-settling
+  --only    some pictures: ${PICTURES.map((p) => p.name).join(", ")}
   --local   run on this machine rather than in Playwright's image (a look, not a picture to commit)
   --out     where to write (default site/assets/pictures)
   --no-build  draw with the page and server already built`);
@@ -254,7 +226,7 @@ const opt = (name) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const only = opt("--only")?.split(",").filter(Boolean) ?? null;
-const known = new Set([...PICTURES.map((p) => p.name), "graph-settling"]);
+const known = new Set(PICTURES.map((p) => p.name));
 for (const n of only ?? []) {
   if (!known.has(n)) {
     console.error(`site:pictures: no picture is called \`${n}\` — ${[...known].join(", ")}`);
@@ -438,13 +410,13 @@ async function homeState(api, origin, ids) {
 }
 
 /** A browser context as every picture has it: its size, its theme's scheme, the clock, the token. */
-async function contextFor(browser, origin, token, { size, scale = SCALE, motion = "reduce", dark = false }) {
+async function contextFor(browser, origin, token, { size, scale = SCALE, dark = false }) {
   const context = await browser.newContext({
     viewport: { width: size[0], height: size[1] },
     deviceScaleFactor: scale,
     locale: "en-GB",
     timezoneId: "UTC",
-    reducedMotion: motion,
+    reducedMotion: "reduce",
     colorScheme: dark ? "dark" : "light",
   });
   await context.clock.setFixedTime(new Date(CLOCK));
@@ -519,8 +491,8 @@ async function capture(browser, encoder, env, pic, theme, crop, size) {
   const page = await context.newPage();
   const problems = [];
   page.on("pageerror", (e) => problems.push(String(e)));
-  await addStyle(page, QUIET + (pic.style ?? ""));
-  const url = `${pic.url(crop)}&${new URLSearchParams({ vault: ids[pic.vault], ...(theme ? { theme } : {}) })}`;
+  await addStyle(page, QUIET);
+  const url = `${pic.url(crop)}&${new URLSearchParams({ vault: ids[pic.vault], theme })}`;
   await page.goto(`${origin}${url}`);
   await pic.ready(page);
   await page.evaluate(() => document.fonts.ready);
@@ -540,33 +512,6 @@ async function capture(browser, encoder, env, pic, theme, crop, size) {
   await context.close();
   if (problems.length) throw new Error(`${pic.name}: ${problems.join("; ")}`);
   return webp(encoder, png);
-}
-
-/**
- * The Graph coming to rest, recorded: the page opened with no reduced motion and the recording
- * started before it, so it runs from the first spiral to the frame the scene stops on. Muted, since
- * a screencast has no sound; VP8 in WebM, which every browser the page meets plays.
- */
-async function record(browser, env, file) {
-  const pic = PICTURES.find((p) => p.name === "graph");
-  const size = pic.size.desktop;
-  const context = await contextFor(browser, env.origin, env.token, { size, scale: 1, motion: "no-preference" });
-  const page = await context.newPage();
-  await addStyle(page, `html,body{background:#${FIELD.field}!important}${QUIET}${ON_FIELD}`);
-  /* The data and the chunks are fetched once before the recording, so it opens on the graph, not on a load. */
-  const url = `${env.origin}${pic.url()}&vault=${env.ids.study}`;
-  await page.goto(url);
-  await pic.ready(page);
-  await page.goto("about:blank");
-  await page.setContent(`<body style="margin:0;background:#${FIELD.field}"></body>`);
-  const tmp = `${file}.part`;
-  await page.screencast.start({ path: tmp, size: { width: size[0], height: size[1] } });
-  await page.goto(url);
-  await page.locator('[data-dag-graph="rest"]').waitFor({ timeout: RECORD_MS });
-  await page.waitForTimeout(600);
-  await page.screencast.stop();
-  await context.close();
-  fs.renameSync(tmp, file);
 }
 
 const kb = (n) => `${(n / 1024).toFixed(1)} kB`;
@@ -609,17 +554,13 @@ async function drawAll(browser, env, written) {
     const sizes = pic.item
       ? await itemSize(browser, env.origin, env.token, pic, `${env.origin}${pic.url()}&vault=${env.ids[pic.vault]}`)
       : pic.size;
-    for (const theme of pic.theme === false ? [null] : THEMES) {
+    for (const theme of THEMES) {
       for (const crop of ["desktop", "phone"]) {
-        const file = path.join(out, `${[pic.name, theme, crop].filter(Boolean).join("-")}.webp`);
+        const file = path.join(out, `${pic.name}-${theme}-${crop}.webp`);
         const draw = async (f) => fs.writeFileSync(f, await capture(browser, encoder, env, pic, theme, crop, sizes[crop]));
         if (!(await write(file, sizes[crop], draw, written))) failed++;
       }
     }
-  }
-  if (!only || only.includes("graph-settling")) {
-    const size = PICTURES.find((p) => p.name === "graph").size.desktop;
-    if (!(await write(path.join(out, "graph-settling.webm"), size, (f) => record(browser, env, f), written))) failed++;
   }
   return failed;
 }

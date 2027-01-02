@@ -1042,6 +1042,8 @@ on a phone. The headings already carry the loop.
 
 #### L4.2 The Graph runs edge to edge
 
+**Withdrawn** 1 January 2027: the Graph was removed (#1258), and *Connect* is words alone.
+
 **Decided.** In *Connect* the Graph is the full width of the screen and 620 px tall: the one place
 the page leaves its container.
 
@@ -1077,6 +1079,8 @@ the page leaves its container.
 
 #### L5.1 The Graph sits on an accent field
 
+**Withdrawn** 1 January 2027: the Graph was removed (#1258), and *Connect* is words alone.
+
 **Decided.** In *Connect* the Graph is drawn in white on a field of the accent, edge to edge
 (L4.2). The field is Paper's accent, `#235EDF`, in both themes: white measures 5.62 on it and the
 sentence under the heading, at 90% white, 4.83. Paper Dark's own accent is too light to carry white
@@ -1095,6 +1099,8 @@ kinds; a hub is told by size. The script draws this picture with a palette no th
 is the accent, the marks are white), so it is not a plain capture of the app.
 
 #### L5.2 The Graph settles once
+
+**Withdrawn** 1 January 2027: the Graph was removed (#1258), and *Connect* is words alone.
 
 **Decided.** When the section comes into view the Graph plays a few seconds of itself coming to
 rest, recorded from the app by the script, and then stops for good. With reduced motion, or with

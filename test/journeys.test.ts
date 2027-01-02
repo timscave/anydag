@@ -222,8 +222,8 @@ describe("the baseline", () => {
     });
   });
 
-  it("is the twenty-five journeys of phase 1 today", () => {
-    expect(baseline().total).toBe(25);
-    expect(Object.keys(JOURNEYS)).toHaveLength(26);
+  it("is the twenty-four journeys left of phase 1 today", () => {
+    expect(baseline().total).toBe(24);
+    expect(Object.keys(JOURNEYS)).toHaveLength(25);
   });
 });

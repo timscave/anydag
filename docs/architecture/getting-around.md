@@ -18,11 +18,6 @@ on a canvas holding one graph sized to fit, wrong on a plane you travel across.
 | middle-drag | move, over an item, without a modifier |
 | arrows · `F` · `+` `-` · `0` | move · fit · zoom · 100% — arrows nudge the selection instead when there is one |
 
-**The Graph page is the exception: its wheel zooms**, about the pointer, and a drag on the paper
-moves it (*The Graph page* in [`graph.md`](graph.md)). A graph is one picture sized to fit, the
-case the earlier code was right about: there is no up and down to travel through, and a person
-looking at one reaches for the wheel to look closer. Its `F`, `+` `-` and `0` are the board's.
-
 The pan modifier is load-bearing rather than a convenience: a press on an item *moves the item*, so
 on a full board there is no paper left to grab and the view could only be reached with the wheel.
 `Viewport` paints `data-pan` on `.dag-viewport` while one is held and `Item` reads it back off the
@@ -123,7 +118,7 @@ key with `⌃`, as it always has. `check:design` holds `DESIGN.md`'s table to it
 ### F6, the regions
 
 `F6` and `Shift+F6` walk the window's regions in reading order — sidebar, window row, the page's
-controls (wherever its `place` draws them: a bar, a corner, a head or the Graph's one button, #1150),
+controls (wherever its `place` draws them: a bar, a corner or a head, #1150),
 page, side panel (`REGIONS`, `src/ui/regions.ts`) — and wrap. Each region is found by what the window
 already marks it with (`[data-dag-sidebar]`, `[data-dag-windowrow]`, the front tab's
 `[data-dag-pageheader]` and `.dag-docs__page`, the side panel when it is not `hidden`); none was given
@@ -146,7 +141,7 @@ a dialog closes on the key aimed at it, the board's chain lets go of the pick an
 went wrong was the things further out answering the same press. So **every handler for a layer
 further out than a menu asks `escapeLayer(e)`** which layer the press is for, and lets it go by unless
 it is its own: the board's chain (`escapeOver` in `useEditor`), the library's tray, the drawer
-(`useAppKeys`), the selection of Tasks and This week (`taskList.tsx`) and of the Graph page. The answer is worked out once per
+(`useAppKeys`), the selection of Tasks and This week (`taskList.tsx`). The answer is worked out once per
 press, by `installEscape` — the window's first key listener, installed in `main.tsx` before the first
 render — from the document as the key found it, so a handler that closes something cannot change
 what the next handler is told. That listener also puts a tooltip away itself and stops the press:
@@ -156,11 +151,11 @@ Every Escape handler in `src/`, and where it sits in the order:
 
 | Layer | Handlers |
 |---|---|
-| a menu, popover or tooltip | `Tooltip` (through `installEscape`); `menuCard.ts` (the page's `⋯` in `PageMore`); the dock's `⋯` and the selection bar's menus; `TasksMenu`; `HeaderPopover`; `TagPopover`, `TagChip`, `TagFilter`, `TagEditor`; `Palette`; `ModelPicker`; the Assistant's scope and mentions (`Composer`); `IconPicker`; the sidebar's New, filter and row menus; `Vaults`; `CalendarFrame`'s jump; `Backlinks`; the table's option lists (`Grid`); the graph's matches (`graph/Find.tsx`) |
+| a menu, popover or tooltip | `Tooltip` (through `installEscape`); `menuCard.ts` (the page's `⋯` in `PageMore`); the dock's `⋯` and the selection bar's menus; `TasksMenu`; `HeaderPopover`; `TagPopover`, `TagChip`, `TagFilter`, `TagEditor`; `Palette`; `ModelPicker`; the Assistant's scope and mentions (`Composer`); `IconPicker`; the sidebar's New, filter and row menus; `Vaults`; `CalendarFrame`'s jump; `Backlinks`; the table's option lists (`Grid`) |
 | find and run or a dialog | `Dialog` (find and run, Settings, feedback, the logs question), with what their fields take first — `FindRun` empties its words, then shuts; `Settings` and its panes (`Ai`, `Files`, `Sync`, `Tags`); `FeedbackCard`; *What's sent* (`telemetry/Prompt`); `Export`; `RewriteDialog`; `GenerateCards` |
 | the dock's tray | `Library` (its search empties first) and the board's chain (`onTrayEscape`) |
 | the side panel, as a drawer | under 720px a sheet over the window, from wherever the focus is: `useAppKeys` (`closeDrawer`); the drawer over the page's edge (#671, *What gives way* in `sidebar.md`), from inside it only, after its own controls: `SidePanel` |
-| what is selected | the board's chain in `useEditor` (the pick, the selection, a picked link, then the pen); Tasks and This week, through `useListKeys` and `usePageKeys` (`taskList.tsx`) — on This week the selection, then the Todo column it pulled out; `GraphPage`; the sidebar's chosen rows; a table's active cell (`Grid`) |
+| what is selected | the board's chain in `useEditor` (the pick, the selection, a picked link, then the pen); Tasks and This week, through `useListKeys` and `usePageKeys` (`taskList.tsx`) — on This week the selection, then the Todo column it pulled out; the sidebar's chosen rows; a table's active cell (`Grid`) |
 | not in the order: a gesture or a field let go | a drag in flight (`useEditor`, `trayDrag`, `Calendar`); a rename or an edit in place (`Rename`, the page's title in `Toolbar`, `NoteTitle`, `PlaceRow`, `PageFoot`, `EventBar`, `NewTask`, the Tasks filter's words, `SearchPage`'s field, `CardText`, `PromptItem`, `callout`, `math`, `RichField`, `FieldEditor`, the sidebar's rename); the Inspector's source, which hands the focus back to the board and leaves the panel open (`editor.leave`) |
 
 **Before #681 the board's chain closed the editor panel** between the pick and the selection, and the

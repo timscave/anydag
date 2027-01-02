@@ -18,7 +18,7 @@ column, and the Home place is the way home. The Assistant has no row (#669, deci
 tool beside the page, opened from the window row's *Assistant* into the side panel (*The side panel*,
 below), and its full page from that panel's *Open in Assistant* or find and run.
 
-Three groups, in this order: the **places** — Home, Tasks, Calendar, Graph — named rows under
+Three groups, in this order: the **places** — Home, Tasks, Calendar — named rows under
 no heading, since they need no title (#1206; the group is named *Places* for a screen reader);
 **Favourites**, drawn only when something is one, in a raised well (`dag-sidebar__favs`: `card` on the
 column's `paper100`) so a pinned file is told from the tree before the label is read; then **Files**,
@@ -67,7 +67,7 @@ by being the element directly before it (#1205). Five things about it:
 
 `e2e/sidebar-split.spec.ts` holds all of it.
 
-**A place is put away, not deleted.** The four places are `PLACES` in `src/ui/places.ts`, one list
+**A place is put away, not deleted.** The three places are `PLACES` in `src/ui/places.ts`, one list
 for the column and for find and run. A place's `⋯` (`data-dag-sidebar-place-more`), a right-click or
 `shift+F10` opens one menu whose entry is *Put away*; the preference is `dag:sidebar-places` in
 `PREF_KEYS` — a comma list of what is away, so a place added later is drawn by default, read with
@@ -757,12 +757,10 @@ as it was. Before #667 a page had one, two or three rows above it depending on t
   - `head`: the first line of the page's own column (`dag-pagehead`), where the page is a list or a
     form whose controls are its first line — the Trash and Search — and a
     table, whose head is the end of the facts line over its grid (`dag-tablepage__top`).
-  - `menu`: one floating button that opens a card holding the rest (`dag-corner--menu`), the Graph's
-    *Display*, with *Find a file* at its head and the `⋯` rows at its foot (`PageHeaderParts.menu`).
   - `bar`: the old header (`dag-toolbar`), only on Tasks and the Calendar. Its fold is below.
   Home has none: its cards are its page. Every place is a landmark (`role="region"`, *Page controls*),
   as the bar was a `banner`, and carries `data-dag-pageheader`, which is how F6
-  finds it (*F6, the regions*, `getting-around.md`). Tasks, the Calendar, the Graph and the
+  finds it (*F6, the regions*, `getting-around.md`). Tasks, the Calendar and the
   Trash, whose controls live in their own state, are handed a `PageHeader` (`usePageHeader` in
   `App.tsx`, with the place) and call it with their parts; while a page's chunk is still coming,
   `part` in `src/ui/chunks.tsx` draws the bare controls in its place. A project's properties stay a
@@ -772,7 +770,7 @@ as it was. Before #667 a page had one, two or three rows above it depending on t
 - **Display is the one name for view options** (decisions 3.0 and 4.0). `DisplayPopover` and Tasks'
   `FilterPopover` are `HeaderPopover` (`src/ui/HeaderPopover.tsx`): a quiet button with its word and
   a number for the options held back, over a non-modal dialog that holds any control, opened by the
-  popover itself or held by its page (`open`, `onOpen`: the Graph opens it on `/`). It shuts on
+  popover itself. It shuts on
   Escape (once a control inside has not taken the key) and on a press outside, but not on a press in
   a menu opened from inside it. `folded` is where the bar's other view controls land at its second
   fold step. Tasks' Display is its `TasksMenu`. Under 720px a popover keeps its mark and number and
@@ -799,8 +797,8 @@ each a column of their own, added side by side: with all of them open a 1440px w
 - **Where each right-hand panel went.** The board's editor panel (`Inspector`) is the top of the
   board's Details, drawn in the side panel, or the board's own properties with nothing selected (#670, #1217); a
   task's properties were a task's Details until #1167 moved them to its sheet under its title; the Assistant's panel is
-  the other tenant. The library was already a tray over the canvas (`dag-library`), and the Graph's
-  panel a card over its stage: neither is docked, so neither is a tenant.
+  the other tenant. The library was already a tray over the canvas (`dag-library`): it is not
+  docked, so it is not a tenant.
 - **Details is the page's state, drawn by the window.** A page says what Details is with
   `useDetailsPanel` and draws it with `DetailsSlot` (`src/ui/details.ts`), a portal into the panel's
   Details half, so the inspector keeps its React tree, its editor and its draft. The half is always
@@ -885,14 +883,14 @@ Names claimed, grepped first: `dag-windowrow*`, `data-dag-windowrow*`, `data-dag
 `data-dag-doctabs-fold*`, `data-dag-doctabs-alone`, `data-dag-pageheader`, `data-dag-fold`,
 `data-dag-part`, `data-dag-action-verb`, `dag-toolbar__views`, `dag-toolbar__others`, `dag-toolbar__own`,
 `dag-toolbar__display`, `dag-toolbar__action` and `dag-toolbar__more`, and for #668 `dag-headerpop*`,
-`data-dag-display`, `data-dag-tasks-filters*`, `data-dag-graph-display` and `data-dag-calendar-make`;
+`data-dag-display`, `data-dag-tasks-filters*` and `data-dag-calendar-make`;
 the diagram owns none of them.
 
 ## The document tabs
 
 `src/ui/tabs/`, across the top of the page: the window's documents, as a browser's tabs are (#264).
 Every kind of document has one — board, note, table, attachment — and so do Tasks, the
-Calendar, the Graph, the Trash, the Assistant, Search (#677) and Home, which is what a new
+Calendar, the Trash, the Assistant, Search (#677) and Home, which is what a new
 tab shows. Which page a tab is, its
 label and its mark are each a `switch` ending in `assertNever` (`kindOf`, `tabLabel`, `identity` in
 `model.ts`). The Tasks module has four places, so four tabs: *This week* (`?tasks=week`), which the

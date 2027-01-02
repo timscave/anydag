@@ -616,11 +616,11 @@ test("the sidebar is the places, two labelled sections and the vault at the foot
   expect(await top(".dag-sidebar__places")).toBeLessThan(await top("#dag-sidebar-files"));
   expect(await top("[data-dag-sidebar] .dag-sidebar__tree")).toBeLessThan(await top("[data-dag-sidebar] .dag-sidebar__foot"));
 
-  /* The five places, in the order the app opens them — Home on a desktop too. */
+  /* The three places, in the order the app opens them — Home on a desktop too. */
   const places = await page
     .locator("[data-dag-sidebar-place]")
     .evaluateAll((els) => els.map((el) => el.getAttribute("data-dag-sidebar-place")));
-  expect(places).toEqual(["home", "tasks", "calendar", "graph"]);
+  expect(places).toEqual(["home", "tasks", "calendar"]);
 
   /* Each label is the label voice: 11px, heavy, quiet — and no capitals. */
   const label = await filesLabel.evaluate((el) => {

@@ -27,8 +27,6 @@ Generated from the code (`server/openapi.ts`, `server/schema/`): do not edit it 
 | `PUT` | [`/api/vault/settings`](#op-putvaultsettings) | Replace the vault's preferences |
 | `GET` | [`/api/tabs`](#op-tabs) | The window's saved tabs in this vault |
 | `PUT` | [`/api/tabs`](#op-puttabs) | Save the window's tabs |
-| `GET` | [`/api/graph-view`](#op-graphview) | The Graph page's saved view in this vault |
-| `PUT` | [`/api/graph-view`](#op-putgraphview) | Save the Graph page's view |
 | `GET` | [`/__board/components`](#op-components) | The saved components |
 | `POST` | [`/__board/components/delete`](#op-deletecomponent) | Delete a saved component |
 | `GET` | [`/__board/library`](#op-library) | The component library |
@@ -48,7 +46,6 @@ Generated from the code (`server/openapi.ts`, `server/schema/`): do not edit it 
 | `GET` | [`/__board/list`](#op-list) | Every document in the vault |
 | `GET` | [`/__board/get`](#op-get) | A document's text |
 | `GET` | [`/__board/index`](#op-index) | Every document and its references |
-| `GET` | [`/__board/graph`](#op-graph) | The vault as a graph |
 | `GET` | [`/__board/refs`](#op-refs) | One document's references and backlinks |
 | `GET` | [`/__board/corpus`](#op-corpus) | Every text cut into search units |
 | `GET` | [`/__board/search`](#op-search) | Search the vault |
@@ -351,23 +348,6 @@ Token: `token` (This launch's token: what `anydag serve` prints, kept in the app
 | Status | Body | Description |
 |---|---|---|
 | 200 | [`Index`](#schema-index) | The index, streamed. |
-| 401 | [`Refusal`](#schema-refusal) | The request did not carry this launch's token (`X-AnyDag-Token`, or the cookie under `/s/<secret>/`): `{code: "token"}`. |
-| 403 | [`Refusal`](#schema-refusal) | A chat's tools asked for something the chat may not reach: `chat-refused`, `not-granted`, `read-only`, or `declined` when the person said no. |
-| 404 | [`Refusal`](#schema-refusal) | No vault is open, or `?vault=` names one that is not: `{code: "vault"}`. |
-| 409 | [`Refusal`](#schema-refusal) | A request carrying `X-AnyDag-Chat` for a chat with no turn running: `{code: "no-turn"}`. |
-| 500 | `text/plain` | A defect in the server: its error is logged here, never sent. |
-
-<a id="op-graph"></a>
-
-### `GET /__board/graph`
-
-**The vault as a graph.** The index without the references' text, a fraction of its size: what the graph view draws.
-
-Token: `token` (This launch's token: what `anydag serve` prints, kept in the app's home as `server.json` while it runs), or `cookie` (The token as a browser holds it: set by `/s/<secret>/?token=…`, sent only under that path). Operation id: `graph`.
-
-| Status | Body | Description |
-|---|---|---|
-| 200 | [`Graph`](#schema-graph) | The graph, streamed. |
 | 401 | [`Refusal`](#schema-refusal) | The request did not carry this launch's token (`X-AnyDag-Token`, or the cookie under `/s/<secret>/`): `{code: "token"}`. |
 | 403 | [`Refusal`](#schema-refusal) | A chat's tools asked for something the chat may not reach: `chat-refused`, `not-granted`, `read-only`, or `declined` when the person said no. |
 | 404 | [`Refusal`](#schema-refusal) | No vault is open, or `?vault=` names one that is not: `{code: "vault"}`. |
@@ -1994,44 +1974,6 @@ Body (`application/json`): [`TabsBody`](#schema-tabsbody).
 | 413 | [`Refusal`](#schema-refusal) | Over 65536 bytes. |
 | 500 | `text/plain` | A defect in the server: its error is logged here, never sent. |
 
-<a id="op-graphview"></a>
-
-### `GET /api/graph-view`
-
-**The Graph page's saved view in this vault.** Kept in the app's home by the vault's id (#459).
-
-Token: `token` (This launch's token: what `anydag serve` prints, kept in the app's home as `server.json` while it runs), or `cookie` (The token as a browser holds it: set by `/s/<secret>/?token=…`, sent only under that path). Operation id: `graphView`.
-
-| Status | Body | Description |
-|---|---|---|
-| 200 | { view: object, or `null` } | What was saved, `null` for nothing. |
-| 401 | [`Refusal`](#schema-refusal) | The request did not carry this launch's token (`X-AnyDag-Token`, or the cookie under `/s/<secret>/`): `{code: "token"}`. |
-| 403 | [`Refusal`](#schema-refusal) | A chat's tools asked for something the chat may not reach: `chat-refused`, `not-granted`, `read-only`, or `declined` when the person said no. |
-| 404 | [`Refusal`](#schema-refusal) | No vault is open, or `?vault=` names one that is not: `{code: "vault"}`. |
-| 409 | [`Refusal`](#schema-refusal) | A request carrying `X-AnyDag-Chat` for a chat with no turn running: `{code: "no-turn"}`. |
-| 500 | `text/plain` | A defect in the server: its error is logged here, never sent. |
-
-<a id="op-putgraphview"></a>
-
-### `PUT /api/graph-view`
-
-**Save the Graph page's view.**
-
-Token: `token` (This launch's token: what `anydag serve` prints, kept in the app's home as `server.json` while it runs), or `cookie` (The token as a browser holds it: set by `/s/<secret>/?token=…`, sent only under that path). Operation id: `putGraphView`.
-
-Body (`application/json`): [`GraphViewBody`](#schema-graphviewbody).
-
-| Status | Body | Description |
-|---|---|---|
-| 200 | { view: object, or `null` } | What was saved. |
-| 400 | [`Refusal`](#schema-refusal) | `view` is neither an object nor `null`. A body that is not a JSON object, or a field of a type its schema does not take, which the refusal names (`` `to` is a string, not a number ``): nothing is read or written. |
-| 401 | [`Refusal`](#schema-refusal) | The request did not carry this launch's token (`X-AnyDag-Token`, or the cookie under `/s/<secret>/`): `{code: "token"}`. |
-| 403 | [`Refusal`](#schema-refusal) | A chat's tools asked for something the chat may not reach: `chat-refused`, `not-granted`, `read-only`, or `declined` when the person said no. A write whose only credential is the cookie came from another origin: `origin`. |
-| 404 | [`Refusal`](#schema-refusal) | No vault is open, or `?vault=` names one that is not: `{code: "vault"}`. |
-| 409 | [`Refusal`](#schema-refusal) | A request carrying `X-AnyDag-Chat` for a chat with no turn running: `{code: "no-turn"}`. |
-| 413 | [`Refusal`](#schema-refusal) | Over 32768 bytes. |
-| 500 | `text/plain` | A defect in the server: its error is logged here, never sent. |
-
 ## library
 
 The component library, icons and the grammar's reference.
@@ -2857,16 +2799,6 @@ Which documents the window has open in this vault, and which is in front: opaque
 |---|---|---|---|
 | `tabs` | object, or `null` | yes | An object, at most 65536 bytes as JSON; `null` forgets it. |
 
-<a id="schema-graphviewbody"></a>
-
-### `GraphViewBody`
-
-What the Graph page colours, filters and groups by, and its sliders: opaque here (`src/graph/view.ts` reads it back).
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `view` | object, or `null` | yes | An object, at most 32768 bytes as JSON; `null` forgets it. |
-
 <a id="schema-savedcomponent"></a>
 
 ### `SavedComponent`
@@ -3197,32 +3129,6 @@ A reference out of a document: a `dag:` id, an embed or a `[[wikilink]]`, resolv
 | `type` | string | yes |  |
 | `part` | string | no | A block anchor or an item id inside the target. |
 | `text` | string | yes |  |
-
-<a id="schema-graph"></a>
-
-### `Graph`
-
-The vault as a graph (`src/graph/wire.ts`): documents as parallel arrays, links as pairs of indexes into them, and the fields a view colours, filters and groups by.
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `v` | `1` | yes | The wire's version. |
-| `ids` | list of string | yes |  |
-| `names` | list of string | yes |  |
-| `titles` | list of string, or `null` | yes |  |
-| `links` | list of integer | yes | Pairs of document indexes, flat: `[from, to, from, to, …]`. |
-| `fields` | list of { key, label, none, type, tree, values, of, start, items } | yes |  |
-| `fields[].key` | string | yes |  |
-| `fields[].label` | string | yes |  |
-| `fields[].none` | string | yes |  |
-| `fields[].type` | `"one"` or `"many"` | yes |  |
-| `fields[].tree` | `true` | no |  |
-| `fields[].values` | list of { key, label } | yes |  |
-| `fields[].values[].key` | string | yes |  |
-| `fields[].values[].label` | string | yes |  |
-| `fields[].of` | list of integer | no |  |
-| `fields[].start` | list of integer | no |  |
-| `fields[].items` | list of integer | no |  |
 
 <a id="schema-refs"></a>
 

@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   colourBlock,
-  fieldOf,
   problems,
   spliceBlock,
   strayColours,
@@ -23,8 +22,7 @@ const css = read("site/styles.css");
 const html = read("site/index.html");
 const light = JSON.parse(read("themes/paper/theme.json")).color;
 const dark = JSON.parse(read("themes/paper-dark/theme.json")).color;
-const field = fieldOf(read("scripts/site-pictures.mjs"));
-const page = { css, html, light, dark, field };
+const page = { css, html, light, dark };
 
 describe("the page's colours", () => {
   it("are the themes' own, with nothing typed outside the block", () => {
@@ -33,15 +31,10 @@ describe("the page's colours", () => {
 
   it("fail when a theme's value and the page's differ", () => {
     const drifted = { ...light, accent: "#2F6BF0" };
-    const css2 = spliceBlock(css, colourBlock(drifted, dark, field));
+    const css2 = spliceBlock(css, colourBlock(drifted, dark));
     const found = problems({ ...page, css: css2 });
     expect(found).toHaveLength(1);
     expect(found[0]).toMatch(/--accent: #2F6BF0/);
-  });
-
-  it("fail when the field drifts from the picture script's", () => {
-    const found = problems({ ...page, field: { field: "2f6bf0", marks: "ffffff" } });
-    expect(found.join("\n")).toMatch(/site-colours block differs/);
   });
 
   it("fail on a colour typed outside the block, in any notation", () => {
@@ -60,30 +53,6 @@ describe("the page's colours", () => {
   it("fail when a theme-color tag is not its theme's ground", () => {
     const html2 = html.replace(`content="${light.paper}"`, `content="#FFFFFF"`);
     expect(problems({ ...page, html: html2 })).toEqual(["site/index.html: a theme-color tag is not its theme's paper"]);
-  });
-
-  /* WCAG 2 relative luminance and contrast. */
-  const luminance = (rgb: number[]) => {
-    const [r, g, b] = rgb.map((c) => {
-      const s = c / 255;
-      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-  };
-  const rgb = (hex: string) => [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-  const contrast = (a: number[], b: number[]) => {
-    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-    return (hi! + 0.05) / (lo! + 0.05);
-  };
-
-  it("give the heading and the sentence on the Graph's field 4.5:1 or more (L5.1)", () => {
-    const ground = rgb(field.field);
-    const marks = rgb(field.marks);
-    /* The sentence is the marks at 90% over the field, as `.field p` mixes them. */
-    const sentence = marks.map((c, i) => Math.round(c * 0.9 + ground[i]! * 0.1));
-    expect(contrast(marks, ground)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(sentence, ground)).toBeGreaterThanOrEqual(4.5);
-    expect(css).toContain("color: color-mix(in srgb, var(--on-field) 90%, var(--field));");
   });
 });
 
@@ -130,8 +99,8 @@ describe("the page's words", () => {
     for (const aside of prose.querySelectorAll("pre, dl, .downloads, .links")) aside.remove();
     /* `textContent` leaves out comments, and nothing else on the page is hidden text. */
     const words = text(prose).split(" ").filter(Boolean);
-    /* The 281 of SECTIONS.md less the 29 of *Remember* (#1211), the line under Yours, and that Windows and macOS are coming (#1021). */
-    expect(words.length).toBe(268);
+    /* The 281 of SECTIONS.md less the 29 of *Remember* (#1211) and the 6 of the Graph (#1258), the line under Yours, and that Windows and macOS are coming (#1021). */
+    expect(words.length).toBe(262);
     expect(words.length).toBeLessThanOrEqual(300);
   });
 
@@ -152,15 +121,13 @@ describe("the page's pictures", () => {
       expect(src).toMatch(/^assets\/pictures\/[a-z-]+\.webp$/);
       expect(fs.existsSync(`site/${src}`)).toBe(true);
     }
-    expect(read("site/main.js")).toContain('"assets/pictures/graph-settling.webm"');
   });
 
-  it("each have a phone crop, and the Graph's recording never loops", () => {
+  it("each have a phone crop, and none is a recording", () => {
     for (const desktop of sources.filter((src) => src.endsWith("-desktop.webp"))) {
       expect(sources).toContain(desktop.replace("-desktop.webp", "-phone.webp"));
     }
     expect(doc.querySelector("video")).toBeNull();
-    expect(read("site/main.js")).not.toMatch(/\bloop\b\s*=\s*true|autoplay/);
   });
 
   it("are readable where they stand: no lightbox, and no picture is a link", () => {

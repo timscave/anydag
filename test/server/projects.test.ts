@@ -307,7 +307,7 @@ describe("opening a vault with projects", () => {
     const before = ["launch.md", "a.md", "b.md"].map((f) => readText(env.root, f));
     await get("/__board/list");
     await get("/__board/project?name=Launch");
-    await get("/__board/graph");
+    await get("/__board/index");
     expect(["launch.md", "a.md", "b.md"].map((f) => readText(env.root, f))).toEqual(before);
   });
 });

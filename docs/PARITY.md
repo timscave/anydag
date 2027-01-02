@@ -2,7 +2,7 @@
 
 Generated from `docs/parity.json` by `npm run parity` — edit that file, never this one.
 
-**159 features, 0 gaps, 104 outside the admin CLI.** Each row is one thing the backend can do, and what reaches it
+**158 features, 0 gaps, 103 outside the admin CLI.** Each row is one thing the backend can do, and what reaches it
 through each of the three ways in: a route the page calls, an `anydag` command, an MCP tool. A name is
 done; ↳ is covered by something more general in that interface; ✗ is refused on purpose; · is outside the
 admin CLI — `anydag` administers vaults, files as whole documents, the trash, sync, logs, pictures and
@@ -36,7 +36,6 @@ above must say so. The one switch today is `cloud`, and no release build says it
 | Serve a vault and the page to a browser on this machine, behind a token printed once | ✗ [7] | `serve` | ✗ [8] |
 | A vault's preferences — the settings card's vault half, the favourites, the attachments folder | `GET /api/vault/settings` `PUT /api/vault/settings` | `settings` | `settings` |
 | The window's document tabs in a vault, and which is in front — kept in the app's home, restored when the window opens | `GET /api/tabs` `PUT /api/tabs` | · | ✗ [9] |
-| The Graph page's view in a vault — colour by, the filters, group by, the layout's sliders — kept in the app's home, restored when the page opens | `GET /api/graph-view` `PUT /api/graph-view` | · | ✗ [10] |
 | Move a file, or a folder whole, to another open vault | `POST /__board/transfer` | `vault transfer` | `board_transfer` |
 
 ## Files
@@ -44,9 +43,9 @@ above must say so. The one switch today is `cloud`, and no release build says it
 | Feature | REST | CLI | MCP |
 |---|---|---|---|
 | Every board, note, table, attachment and folder, with titles, ids, tasks and projects | `GET /__board/list` | `ls` | `board_list` `note_list` `table_list` |
-| Hear each change as it happens | `GET /__board/events` | · | ✗ [11] |
+| Hear each change as it happens | `GET /__board/events` | · | ✗ [10] |
 | What a permanent id names | `GET /__board/resolve` | · | `resolve` |
-| What refers to what: references, backlinks and the vault as a graph | `GET /__board/index` `GET /__board/refs` `GET /__board/graph` | · | `refs` |
+| What refers to what: references and backlinks | `GET /__board/index` `GET /__board/refs` | · | `refs` |
 | Every place some words appear, ranked; or one tag's documents | `GET /__board/search` `GET /__board/corpus` | · | `search` |
 
 ## Boards
@@ -63,7 +62,7 @@ above must say so. The one switch today is `cloud`, and no release build says it
 | Call a board something, and let its name follow | `POST /__board/retitle` | · | `board_title` |
 | What is wrong with a board's text — or a draft's — as codes | `GET /__board/diagnostics` `POST /__board/diagnostics` | `board diagnose` | `board_diagnose` |
 | What items are on a board, without its whole text | `GET /__board/fences` | · | `board_fences` |
-| Bring a `.board.md` file in as a new board | `POST /__board/create` `POST /__board/asset` | · | ↳ `board_create` `image_add` [12] |
+| Bring a `.board.md` file in as a new board | `POST /__board/create` `POST /__board/asset` | · | ↳ `board_create` `image_add` [11] |
 
 ## Notes
 
@@ -90,9 +89,9 @@ above must say so. The one switch today is `cloud`, and no release build says it
 | Add a line to a task's log, the last section of its file; the app adds its own on a change of state, project or who | `POST /__board/task/log` | · | `task_log` |
 | An agent takes a task: In progress, its `who:` naming the agent, and the log saying so | `POST /__board/task/take` | · | `task_take` |
 | Hand a task back to the person: what was done in the log, then In review with no `who:`; taken back from the Assistant, its turn stops | `POST /__board/task/back` | · | `task_hand_back` |
-| Hand a task to the app's Assistant: written over to it, and worked in a chat tied to the task whose end writes to the log and hands it back In review; nothing is written with no model set up | `POST /__board/task/hand` | · | ✗ [13] |
-| Give a task the vault's next number (#31), never one given before, also after its task was trashed | `POST /__board/task/number` | · | ↳ `task_create` `task_set` [14] |
-| Convert the task, project and event files written before `kind:` lines, with a dry run that prints every line and writes nothing; only when a person runs it | `GET /__board/list` `GET /__board/get` `GET /__board/task/number` `POST /__board/task/number` `POST /__board/put` | `tasks convert` | ✗ [15] |
+| Hand a task to the app's Assistant: written over to it, and worked in a chat tied to the task whose end writes to the log and hands it back In review; nothing is written with no model set up | `POST /__board/task/hand` | · | ✗ [12] |
+| Give a task the vault's next number (#31), never one given before, also after its task was trashed | `POST /__board/task/number` | · | ↳ `task_create` `task_set` [13] |
+| Convert the task, project and event files written before `kind:` lines, with a dry run that prints every line and writes nothing; only when a person runs it | `GET /__board/list` `GET /__board/get` `GET /__board/task/number` `POST /__board/task/number` `POST /__board/put` | `tasks convert` | ✗ [14] |
 | Plan a task: set or clear the week it is planned for (2026-W49) and its pick for a day inside that week, with its state in the same write when one is sent | `POST /__board/task/plan` | · | `task_plan` |
 | A week's tasks, with what is carried into this week from a week that ended, left this week, picked for today or overdue — worked out, never written | `GET /__board/week` | · | `task_week` |
 | Make a task a sub-task of another by its number, or of none; a loop through any chain is refused in words | `POST /__board/task/parent` | · | `task_parent` |
@@ -114,11 +113,11 @@ above must say so. The one switch today is `cloud`, and no release build says it
 | Move or change one occurrence of an event that repeats alone (this one): a file of its own, and the date in the series' skip | `POST /__board/event/occurrence` | · | `event_set` |
 | What a day, a week or a month holds: each day's marks, events, picked tasks and count of notes; the week's tasks with no day yet and what next week holds; a month's count for each week — worked out from the index, never written | `GET /__board/calendar` | · | `calendar_range` |
 | The person's other calendars, by name and when each was last read — never an address | `GET /api/calendars` | · | `calendar_list` |
-| The other calendars' events between two days, repeats worked out, from the last copy of each | `GET /api/calendars/events` | · | ↳ `event_list` [16] |
-| Add another calendar by the address it publishes, or from a calendar file | `POST /api/calendars/add` | · | ✗ [17] |
-| Read the other calendars again: the stale ones when the calendar opens, one at once on asking | `POST /api/calendars/read` | · | ✗ [18] |
-| Forget another calendar: its address and its copy | `POST /api/calendars/remove` | · | ✗ [19] |
-| How the outside events kept files name stand in their calendars' last copies: there and when, gone, a series, or no such calendar here — reading only, never writing | `POST /api/calendars/kept` | · | ↳ `event_list` [20] |
+| The other calendars' events between two days, repeats worked out, from the last copy of each | `GET /api/calendars/events` | · | ↳ `event_list` [15] |
+| Add another calendar by the address it publishes, or from a calendar file | `POST /api/calendars/add` | · | ✗ [16] |
+| Read the other calendars again: the stale ones when the calendar opens, one at once on asking | `POST /api/calendars/read` | · | ✗ [17] |
+| Forget another calendar: its address and its copy | `POST /api/calendars/remove` | · | ✗ [18] |
+| How the outside events kept files name stand in their calendars' last copies: there and when, gone, a series, or no such calendar here — reading only, never writing | `POST /api/calendars/kept` | · | ↳ `event_list` [19] |
 | Keep an outside event in the vault: a note of its own with from: (the calendar's name) and uid:, drawn as one row with it | `POST /__board/event/keep` | · | `event_keep` |
 | Take the offer a kept event makes when its outside event moved: its start and end set to the outside event's, with the base it was read at | `POST /__board/event/kept` | · | `event_follow` |
 
@@ -157,8 +156,8 @@ above must say so. The one switch today is `cloud`, and no release build says it
 | What is wrong with a table — or a draft — as codes | `GET /__board/diagnostics` `POST /__board/diagnostics` | `table check` | `table_check` |
 | A table's tabs, columns and rows as data, each addressed by id | `GET /__board/table` | · | `table_get` |
 | Set cells; add, remove, move and size rows and columns; add, rename, sort, filter, remove and move tabs | `POST /__board/table` | · | `table_edit` |
-| A CSV as a new table, or as a new tab of one | `POST /__board/create` `POST /__board/table` | · | ↳ `table_create` `table_edit` [21] |
-| A tab as CSV | `GET /__board/get` | · | ↳ `table_get` [22] |
+| A CSV as a new table, or as a new tab of one | `POST /__board/create` `POST /__board/table` | · | ↳ `table_create` `table_edit` [20] |
+| A tab as CSV | `GET /__board/get` | · | ↳ `table_get` [21] |
 
 ## Folders
 
@@ -182,26 +181,26 @@ above must say so. The one switch today is `cloud`, and no release build says it
 | Feature | REST | CLI | MCP |
 |---|---|---|---|
 | Whether a vault syncs to a sync server, and how it is going † | `GET /api/sync` | `sync status` | `sync_status` |
-| Pair a vault with a sync server, with a one-time code † | `POST /api/sync/pair` | `sync pair` | ✗ [23] |
-| The remote vaults the paired account holds † | `GET /api/sync/remotes` | `sync remotes` | ✗ [24] |
-| Link a vault: upload it as a new remote, download a remote into an empty vault, or merge the two † | `POST /api/sync/link` | `sync link` | ✗ [23] |
-| Stop syncing a vault, keeping its files and the remote † | `POST /api/sync/unlink` | `sync unlink` | ✗ [25] |
+| Pair a vault with a sync server, with a one-time code † | `POST /api/sync/pair` | `sync pair` | ✗ [22] |
+| The remote vaults the paired account holds † | `GET /api/sync/remotes` | `sync remotes` | ✗ [23] |
+| Link a vault: upload it as a new remote, download a remote into an empty vault, or merge the two † | `POST /api/sync/link` | `sync link` | ✗ [22] |
+| Stop syncing a vault, keeping its files and the remote † | `POST /api/sync/unlink` | `sync unlink` | ✗ [24] |
 | Pull and push now † | `POST /api/sync/now` | `sync now` | `sync_now` |
-| The devices paired into the sync account † | `GET /api/sync/devices` | `sync devices` | ✗ [26] |
-| Sign a device out of the sync account † | `POST /api/sync/devices/revoke` | `sync devices revoke` | ✗ [27] |
+| The devices paired into the sync account † | `GET /api/sync/devices` | `sync devices` | ✗ [25] |
+| Sign a device out of the sync account † | `POST /api/sync/devices/revoke` | `sync devices revoke` | ✗ [26] |
 
 ## Inside a board
 
 | Feature | REST | CLI | MCP |
 |---|---|---|---|
 | One item's fence line and body | `GET /__board/get` | · | `board_read` |
-| Duplicate, restack, group, rename, convert or re-lay-out items | `POST /__board/patch` `POST /__board/put` | · | ↳ `board_patch` `board_write` [28] |
-| A board's pages: list, add, rename, remove, reorder | `GET /__board/get` `POST /__board/patch` | · | ↳ `board_patch` [29] |
-| Lines between items: list, add, change, remove | `GET /__board/get` `POST /__board/patch` | · | ↳ `board_patch` [30] |
-| The cards inside one diagram | `GET /__board/get` `POST /__board/patch` | · | ↳ `board_patch` [28] |
-| The edges inside one diagram | `POST /__board/patch` | · | ↳ `board_patch` [28] |
-| A card's rows: columns, members | `GET /__board/get` `POST /__board/patch` | · | ↳ `board_patch` [28] |
-| A chart's own statements: form, legend, scale, categories | `POST /__board/patch` | · | ↳ `board_patch` [28] |
+| Duplicate, restack, group, rename, convert or re-lay-out items | `POST /__board/patch` `POST /__board/put` | · | ↳ `board_patch` `board_write` [27] |
+| A board's pages: list, add, rename, remove, reorder | `GET /__board/get` `POST /__board/patch` | · | ↳ `board_patch` [28] |
+| Lines between items: list, add, change, remove | `GET /__board/get` `POST /__board/patch` | · | ↳ `board_patch` [29] |
+| The cards inside one diagram | `GET /__board/get` `POST /__board/patch` | · | ↳ `board_patch` [27] |
+| The edges inside one diagram | `POST /__board/patch` | · | ↳ `board_patch` [27] |
+| A card's rows: columns, members | `GET /__board/get` `POST /__board/patch` | · | ↳ `board_patch` [27] |
+| A chart's own statements: form, legend, scale, categories | `POST /__board/patch` | · | ↳ `board_patch` [27] |
 
 ## Images
 
@@ -229,8 +228,8 @@ above must say so. The one switch today is `cloud`, and no release build says it
 | Feature | REST | CLI | MCP |
 |---|---|---|---|
 | The person's saved components | `GET /__board/components` | · | `library` |
-| Keep items as a component | `POST /__board/create` | · | ↳ `board_create` [31] |
-| Put a saved component on a board | `GET /__board/components` `POST /__board/patch` | · | ↳ `library` `board_patch` [32] |
+| Keep items as a component | `POST /__board/create` | · | ↳ `board_create` [30] |
+| Put a saved component on a board | `GET /__board/components` `POST /__board/patch` | · | ↳ `library` `board_patch` [31] |
 | Delete a saved component | `POST /__board/components/delete` | · | `component_delete` |
 
 ## Grammar
@@ -248,33 +247,33 @@ above must say so. The one switch today is `cloud`, and no release build says it
 | Which model providers could answer | `GET /__board/llm` | · | `llm` |
 | Make one short call to a provider, to see that it really answers | `POST /__board/llm/test` | · | `llm` |
 | Ask a model to draw a diagram | `POST /__board/generate` | · | `generate` |
-| Run a prompt card on a board | `POST /__board/generate` `POST /__board/patch` | · | ↳ `generate` `board_patch` [33] |
-| Ask a model to rewrite one diagram | `POST /__board/generate` `POST /__board/patch` | · | ↳ `generate` `board_patch` [34] |
+| Run a prompt card on a board | `POST /__board/generate` `POST /__board/patch` | · | ↳ `generate` `board_patch` [32] |
+| Ask a model to rewrite one diagram | `POST /__board/generate` `POST /__board/patch` | · | ↳ `generate` `board_patch` [33] |
 
 ## Pictures
 
 | Feature | REST | CLI | MCP |
 |---|---|---|---|
-| A picture of a board, with what is wrong with the drawing | ✗ [35] | `snapshot` | ✗ [36] |
-| A board as SVG or PNG, a note as PDF | ✗ [35] | `board export` `note export` | ✗ [36] |
+| A picture of a board, with what is wrong with the drawing | ✗ [34] | `snapshot` | ✗ [35] |
+| A board as SVG or PNG, a note as PDF | ✗ [34] | `board export` `note export` | ✗ [35] |
 
 ## Assistant
 
 | Feature | REST | CLI | MCP |
 |---|---|---|---|
-| The chats in a vault, newest first | `GET /__board/chats` | · | ✗ [37] |
-| The providers, models and effort levels a chat can run on | `GET /__board/chat/models` | · | ✗ [37] |
-| Start a chat | `POST /__board/chat` | · | ✗ [37] |
-| A chat read whole: its turns, steps, changes and undo history | `GET /__board/chat` | · | ✗ [37] |
-| Send a turn, with the documents it names with `@`, and follow the answer as it is written | `POST /__board/chat/turn` `GET /__board/chat/events` | · | ✗ [37] |
-| Stop the turn that is answering | `POST /__board/chat/stop` | · | ✗ [37] |
-| Answer a write or a vault request the assistant is waiting on | `POST /__board/chat/approve` | · | ✗ [37] |
-| Let a chat reach another vault, or take the grant back | `POST /__board/chat/grant` | · | ✗ [37] |
-| Take back, or put back, one block of changes a turn made | `POST /__board/chat/undo` `POST /__board/chat/redo` | · | ✗ [37] |
-| Give a chat a title | `POST /__board/chat/rename` | · | ✗ [37] |
-| Delete a chat and its turns | `POST /__board/chat/delete` | · | ✗ [37] |
-| The chat's own recorder: group the writes that follow into one undoable block | `POST /__board/chat/block` | ✗ [38] | ✗ [39] |
-| The chat's own request to reach another vault, put to the person | `POST /__board/chat/access` | ✗ [40] | ✗ [41] |
+| The chats in a vault, newest first | `GET /__board/chats` | · | ✗ [36] |
+| The providers, models and effort levels a chat can run on | `GET /__board/chat/models` | · | ✗ [36] |
+| Start a chat | `POST /__board/chat` | · | ✗ [36] |
+| A chat read whole: its turns, steps, changes and undo history | `GET /__board/chat` | · | ✗ [36] |
+| Send a turn, with the documents it names with `@`, and follow the answer as it is written | `POST /__board/chat/turn` `GET /__board/chat/events` | · | ✗ [36] |
+| Stop the turn that is answering | `POST /__board/chat/stop` | · | ✗ [36] |
+| Answer a write or a vault request the assistant is waiting on | `POST /__board/chat/approve` | · | ✗ [36] |
+| Let a chat reach another vault, or take the grant back | `POST /__board/chat/grant` | · | ✗ [36] |
+| Take back, or put back, one block of changes a turn made | `POST /__board/chat/undo` `POST /__board/chat/redo` | · | ✗ [36] |
+| Give a chat a title | `POST /__board/chat/rename` | · | ✗ [36] |
+| Delete a chat and its turns | `POST /__board/chat/delete` | · | ✗ [36] |
+| The chat's own recorder: group the writes that follow into one undoable block | `POST /__board/chat/block` | ✗ [37] | ✗ [38] |
+| The chat's own request to reach another vault, put to the person | `POST /__board/chat/access` | ✗ [39] | ✗ [40] |
 
 ## Why
 
@@ -287,35 +286,34 @@ above must say so. The one switch today is `cloud`, and no release build says it
 7. It is the server the routes are answered by.
 8. An agent is already connected to a server; starting another is the person's.
 9. Which documents a window has open is the person's window; an agent opens a document by the url every document tool returns.
-10. How one person looks at the graph is their window's; an agent reads the links themselves through refs.
-11. A change feed is a stream a page holds open, and a stateless tool call answers once. The `base` every read returns is how an agent knows a document moved.
-12. Importing is reading a file off the disk the CLI runs on; an agent hands the text to `board_create` and each picture to `image_add`.
-13. An MCP client is itself an agent: it takes a task under its own name with task_take rather than handing it to the person's Assistant, which would be one agent driving another's chat through the person's subscription.
-14. An agent never asks for a number on its own: making a task, or making a note one, is what mints it, in the same write.
-15. A one-off upgrade of a vault that a person runs from a terminal after reading its dry run, with no undo; an agent changes one file with turn_into, task_set or note_write.
-16. event_list answers them as `outside` beside the vault's own events when it is given `since` and `until`.
-17. The address is the person's secret — whoever holds it reads the calendar — and adding one makes this machine fetch from a host somebody else runs. It is the person's to type, in Settings; no tool takes one or answers one (#738).
-18. Each read is a request to a host somebody else runs, at an address the person gave: it is made when the person opens the calendar or asks in Settings, never by an agent (#738). event_list reads the last copy.
-19. Adding and removing a calendar are the person's, in Settings, like the address itself (#738).
-20. event_list says each kept event's `kept` state and leaves out the outside entry a kept file stands for (#739).
-21. Importing is reading a file off the disk the CLI runs on; an agent hands the CSV's text to `table_edit`'s `importCsv` op, on a table `table_create` made or one that exists.
-22. CSV is a file for a spreadsheet on somebody's disk; `table_get` answers every row and cell as data, which is what an agent reads and writes out in whatever shape it needs.
-23. A passphrase is the person's: pairing and linking take a one-time code and a passphrase they type, in Settings → Sync or a terminal, and an agent is never handed either.
-24. It is the list a link chooses from, and linking is the person's: a passphrase is the person's.
-25. Undoing a link is the person's, as making one is: a passphrase is the person's, and so is the decision to stop using it.
-26. The account's devices are the person's to manage, beside the passphrase that is theirs.
-27. Signing a device out is the person's, beside the passphrase that is theirs.
-28. An agent writes the DSL itself: `board_patch` changes one item's fence line or body, `board_write` the whole file. The CLI's version computes the same edit with the page's TypeScript for a person at a terminal.
-29. Pages are the frontmatter's `pages:` and each item's `page=`: `board_patch`'s `{meta}` op and `{id, attrs}` op write them.
-30. A link is a line of a page's `edges` fence: `board_patch` rewrites that fence's body, or inserts one.
-31. A component is a board under `components/`: `board_create` with that name keeps one, with the text of the items to keep.
-32. `library` answers every saved component's text, and `board_patch`'s `{insert}` places it.
-33. `generate` answers the draft and `board_patch` puts it where the card was: `{insert}` after it, `{remove}` on it.
-34. `generate` with `source` answers the rewritten body, and `board_patch`'s `{id, body}` lands it on the item.
-35. Drawn by the page: the layout runs in a browser against the real webfonts, and ELK reaches it through a specifier only Vite resolves, so there is no server route to call. The CLI drives the page in Playwright.
-36. A picture and an SVG, PNG or PDF are made by the page laid out in a browser, in the real webfonts, and this server has none. Every tool that names a document returns the `url` a person opens instead.
-37. An MCP client is itself an agent. A chat is a person's conversation, driven from the page or the CLI; an agent driving another model's chat through the person's own subscription is not something to offer.
-38. Only a chat's own MCP server calls this: it answers a request carrying `X-AnyDag-Chat` for a turn that is running, and 403s anything else. It is not a command: nothing outside a running turn has a block to start.
-39. Only a chat's own MCP server calls this: it answers a request carrying `X-AnyDag-Chat` for a turn that is running, and 403s anything else. A chat's own MCP server offers it as `change_block` (server/mcp/chat.ts), which is not one of this server's tools.
-40. Only a chat's own MCP server calls this: it answers a request carrying `X-AnyDag-Chat` for a turn that is running, and 403s anything else. It is not a command: the person answers it with `chat approve`, and grants a vault up front with `chat grant`.
-41. Only a chat's own MCP server calls this: it answers a request carrying `X-AnyDag-Chat` for a turn that is running, and 403s anything else. A chat's own MCP server offers it as `vault_request` (server/mcp/chat.ts), which is not one of this server's tools.
+10. A change feed is a stream a page holds open, and a stateless tool call answers once. The `base` every read returns is how an agent knows a document moved.
+11. Importing is reading a file off the disk the CLI runs on; an agent hands the text to `board_create` and each picture to `image_add`.
+12. An MCP client is itself an agent: it takes a task under its own name with task_take rather than handing it to the person's Assistant, which would be one agent driving another's chat through the person's subscription.
+13. An agent never asks for a number on its own: making a task, or making a note one, is what mints it, in the same write.
+14. A one-off upgrade of a vault that a person runs from a terminal after reading its dry run, with no undo; an agent changes one file with turn_into, task_set or note_write.
+15. event_list answers them as `outside` beside the vault's own events when it is given `since` and `until`.
+16. The address is the person's secret — whoever holds it reads the calendar — and adding one makes this machine fetch from a host somebody else runs. It is the person's to type, in Settings; no tool takes one or answers one (#738).
+17. Each read is a request to a host somebody else runs, at an address the person gave: it is made when the person opens the calendar or asks in Settings, never by an agent (#738). event_list reads the last copy.
+18. Adding and removing a calendar are the person's, in Settings, like the address itself (#738).
+19. event_list says each kept event's `kept` state and leaves out the outside entry a kept file stands for (#739).
+20. Importing is reading a file off the disk the CLI runs on; an agent hands the CSV's text to `table_edit`'s `importCsv` op, on a table `table_create` made or one that exists.
+21. CSV is a file for a spreadsheet on somebody's disk; `table_get` answers every row and cell as data, which is what an agent reads and writes out in whatever shape it needs.
+22. A passphrase is the person's: pairing and linking take a one-time code and a passphrase they type, in Settings → Sync or a terminal, and an agent is never handed either.
+23. It is the list a link chooses from, and linking is the person's: a passphrase is the person's.
+24. Undoing a link is the person's, as making one is: a passphrase is the person's, and so is the decision to stop using it.
+25. The account's devices are the person's to manage, beside the passphrase that is theirs.
+26. Signing a device out is the person's, beside the passphrase that is theirs.
+27. An agent writes the DSL itself: `board_patch` changes one item's fence line or body, `board_write` the whole file. The CLI's version computes the same edit with the page's TypeScript for a person at a terminal.
+28. Pages are the frontmatter's `pages:` and each item's `page=`: `board_patch`'s `{meta}` op and `{id, attrs}` op write them.
+29. A link is a line of a page's `edges` fence: `board_patch` rewrites that fence's body, or inserts one.
+30. A component is a board under `components/`: `board_create` with that name keeps one, with the text of the items to keep.
+31. `library` answers every saved component's text, and `board_patch`'s `{insert}` places it.
+32. `generate` answers the draft and `board_patch` puts it where the card was: `{insert}` after it, `{remove}` on it.
+33. `generate` with `source` answers the rewritten body, and `board_patch`'s `{id, body}` lands it on the item.
+34. Drawn by the page: the layout runs in a browser against the real webfonts, and ELK reaches it through a specifier only Vite resolves, so there is no server route to call. The CLI drives the page in Playwright.
+35. A picture and an SVG, PNG or PDF are made by the page laid out in a browser, in the real webfonts, and this server has none. Every tool that names a document returns the `url` a person opens instead.
+36. An MCP client is itself an agent. A chat is a person's conversation, driven from the page or the CLI; an agent driving another model's chat through the person's own subscription is not something to offer.
+37. Only a chat's own MCP server calls this: it answers a request carrying `X-AnyDag-Chat` for a turn that is running, and 403s anything else. It is not a command: nothing outside a running turn has a block to start.
+38. Only a chat's own MCP server calls this: it answers a request carrying `X-AnyDag-Chat` for a turn that is running, and 403s anything else. A chat's own MCP server offers it as `change_block` (server/mcp/chat.ts), which is not one of this server's tools.
+39. Only a chat's own MCP server calls this: it answers a request carrying `X-AnyDag-Chat` for a turn that is running, and 403s anything else. It is not a command: the person answers it with `chat approve`, and grants a vault up front with `chat grant`.
+40. Only a chat's own MCP server calls this: it answers a request carrying `X-AnyDag-Chat` for a turn that is running, and 403s anything else. A chat's own MCP server offers it as `vault_request` (server/mcp/chat.ts), which is not one of this server's tools.

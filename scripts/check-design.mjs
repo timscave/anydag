@@ -614,7 +614,6 @@ const HEADER_PAGES = [
   { page: "Tasks", file: "src/ui/Tasks.tsx", bar: "dag-tasks__bar" },
   { page: "This week", file: "src/ui/ThisWeek.tsx", bar: null },
   { page: "the Calendar", file: "src/ui/Calendar.tsx", bar: "dag-calendar__bar" },
-  { page: "the Graph", file: "src/ui/graph/GraphPage.tsx", bar: "dag-graph__hint" },
   { page: "the Trash", file: "src/ui/Trash.tsx", bar: "dag-trash__bar" },
 ];
 /** The words a view option was called before Display, as a control's whole label. */

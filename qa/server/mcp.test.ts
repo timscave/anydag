@@ -742,7 +742,6 @@ const RUN = new Set(
 const REFUSED_BY_DESIGN = "has no MCP tool by design — docs/parity.json says why: ";
 const LEFT_OUT: Record<string, string> = {
   "PUT /api/tabs": `${REFUSED_BY_DESIGN}which documents a window has open is the person's window`,
-  "PUT /api/graph-view": `${REFUSED_BY_DESIGN}how one person looks at the graph is their window's`,
   "PUT /api/telemetry": `${REFUSED_BY_DESIGN}consent is the person's to give`,
   "POST /api/telemetry/events": `${REFUSED_BY_DESIGN}events are what the page observes about itself`,
   "POST /api/calendars/add": `${REFUSED_BY_DESIGN}a calendar's address is the person's secret`,

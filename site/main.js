@@ -1,7 +1,6 @@
-/* AnyDag.com — what this page's script does: switch the theme, put the visitor's system first among
-   the download buttons, and play the Graph coming to rest once. Without it the page is whole: the
-   system's theme, three plain download links per group, and the Graph's still. No analytics, no
-   cookies, and no request to another host. */
+/* AnyDag.com — what this page's script does: switch the theme, and put the visitor's system first
+   among the download buttons. Without it the page is whole: the system's theme, and three plain
+   download links per group. No analytics, no cookies, and no request to another host. */
 
 (() => {
   const root = document.documentElement;
@@ -105,47 +104,4 @@
     .catch(() => {
       /* A browser that refuses the question gets Apple Silicon. */
     });
-
-  /* -------------------------------------------------------------- the Graph */
-
-  /* When the Graph comes into view it plays a few seconds of itself coming to rest, once, and then
-     the still takes its place for good (L5.2). Not with reduced motion, not on the phone crop (the
-     recording is the desktop crop), and never in a loop. Any failure leaves the still. */
-  const graph = document.querySelector("[data-graph]");
-  const still = matchMedia("(prefers-reduced-motion: reduce), (max-width: 759px)");
-  if (!graph || still.matches || !("IntersectionObserver" in globalThis)) return;
-
-  const video = document.createElement("video");
-  video.muted = true;
-  video.playsInline = true;
-  video.preload = "none";
-  video.setAttribute("aria-hidden", "true");
-  video.setAttribute("tabindex", "-1");
-
-  let done = false;
-  const rest = () => {
-    if (done) return;
-    done = true;
-    graph.classList.remove("graph--waiting");
-    video.remove();
-  };
-
-  graph.classList.add("graph--waiting");
-  video.addEventListener("ended", rest);
-  video.addEventListener("error", rest);
-  still.addEventListener("change", () => {
-    if (still.matches) rest();
-  });
-
-  const watch = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      watch.disconnect();
-      video.src = "assets/pictures/graph-settling.webm";
-      graph.append(video);
-      video.play().catch(rest);
-    },
-    { threshold: 0.4 },
-  );
-  watch.observe(graph);
 })();

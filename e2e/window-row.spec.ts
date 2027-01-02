@@ -211,7 +211,7 @@ test("under 720px the tabs fold into the title and a count, and the count lists 
 });
 
 /**
- * Every place on the page header (#668): Tasks, the calendar, the Graph and the trash draw
+ * Every place on the page header (#668): Tasks, the calendar and the trash draw
  * their controls on the one header — no bar of their own under it, nothing floating over the page —
  * so above each there are the same two 40px rows. Their view options are one button called
  * *Display*, never *Show* or *Colour*, reached by the keyboard as by the pointer, ringed when focused.
@@ -225,7 +225,6 @@ const PLACES = [
     here: "[data-dag-calendar]",
     display: "[data-dag-calendar-show]",
   },
-  { what: "the Graph", url: "/?graph=1", here: "[data-dag-graph-page]", display: "[data-dag-graph-display]" },
   { what: "the trash", url: "/?trash=1", here: "[data-dag-trash]", display: null },
 ];
 
@@ -331,7 +330,6 @@ test("no place draws a top bar of its own, with or without the bar", async ({ pa
 const PHONE_PAGES = [
   { what: "All tasks", url: "/?tasks=1" },
   { what: "the calendar", url: "/?calendar=month&date=2031-03-15" },
-  { what: "the Graph", url: "/?graph=1" },
   { what: "a board", url: () => `/?board=${name("a")}` },
   { what: "a note", url: () => `/?note=${name("idea")}` },
   { what: "Settings", url: "/?settings=1" },

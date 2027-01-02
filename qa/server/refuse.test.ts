@@ -597,7 +597,6 @@ const WITH_BODY = (() => {
       "PUT /api/settings",
       "PUT /api/vault/settings",
       "PUT /api/tabs",
-      "PUT /api/graph-view",
       "POST /__board/components/delete",
       "POST /__board/llm/test",
       "POST /__board/generate",

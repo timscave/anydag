@@ -62,7 +62,7 @@ export async function tasksLayout(page: Page, layout: "list" | "board"): Promise
 
 /**
  * Open a page's Display card, by the hook the page gave it: `data-dag-calendar-show` (its card
- * `data-dag-calendar-show-menu`) or `data-dag-graph-display` (its card `data-dag-graph-panel`).
+ * `data-dag-calendar-show-menu`).
  */
 export async function openDisplay(page: Page, button: string, card: string): Promise<void> {
   await openCard(page, `[${button}]`, `[${card}]`);

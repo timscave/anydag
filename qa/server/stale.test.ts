@@ -296,7 +296,6 @@ const LEFT_OUT: Record<string, string> = {
   "PUT /api/settings": `${NOT_A_DOCUMENT}; one writer, the page, replacing the whole bundle by design`,
   "PUT /api/vault/settings": `${NOT_A_DOCUMENT}; one writer, the page, replacing the whole bundle by design`,
   "PUT /api/tabs": `${NOT_A_DOCUMENT}; the window's tabs, replaced whole by the one window`,
-  "PUT /api/graph-view": `${NOT_A_DOCUMENT}; the Graph page's view, replaced whole by the one window`,
   "POST /__board/components/delete":
     "a saved component is a board under `components/`: its writes are the board family's, run here",
   "POST /__board/llm/test": OUTSIDE,

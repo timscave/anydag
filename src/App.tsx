@@ -147,7 +147,6 @@ import {
   FindRun,
   CalendarView,
   FeedbackCard,
-  GraphPage,
   SearchPage,
   Settings,
   TablePage,
@@ -211,9 +210,9 @@ import { useDocFile } from "@/ui/docFile";
 import { carrying, holdFile } from "@/ui/carry";
 import { NotePrint } from "@/view/NotePrint";
 import { leaf } from "@/ui/tree";
-import { hrefFor, useIndex } from "@/refs/useIndex";
+import { useIndex } from "@/refs/useIndex";
 import { clearTarget, setTarget, useTarget } from "@/refs/target";
-import { FOLLOW, follow as followRef } from "@/refs/follow";
+import { FOLLOW } from "@/refs/follow";
 import { useAccount } from "@/auth/useAuth";
 import { FileView } from "@/files/FileView";
 import { fileUrl } from "@/files/upload";
@@ -532,25 +531,23 @@ function pagesOf(query: URLSearchParams, assistantOn: boolean) {
   /* `?calendar=` is the Calendar page — `day`, `week`, `month`, or `1` for the range this
      browser used last — exclusive with the rest as they are with each other. */
   const calendar = !tasks && !!query.get("calendar");
-  /* `?graph=1` is the Graph page: the vault drawn as dots and lines (#459), exclusive with the rest. */
-  const graph = !tasks && !calendar && query.get("graph") === "1";
   /* `?trash=1` is the Trash page, exclusive with the rest. */
-  const trash = !tasks && !calendar && !graph && query.get("trash") === "1";
+  const trash = !tasks && !calendar && query.get("trash") === "1";
   /* `?chat=` is the Assistant page: a chat's id, `new`, or `1` for the newest — a page with no
      canvas, exclusive with the rest as they are with each other. With the Assistant turned off
      (#296) the address names no page, and home is drawn. */
-  const assistant = assistantOn && !tasks && !calendar && !graph && !trash && !!query.get("chat");
+  const assistant = assistantOn && !tasks && !calendar && !trash && !!query.get("chat");
   /* `?search=` is the Search page (#677): its value is the query, empty for a page waiting for one.
      A listing page, exclusive with the rest, and one tab whatever the words are. */
-  const search = !tasks && !calendar && !graph && !trash && !assistant && query.has("search");
-  const listing = tasks || calendar || graph || trash || assistant || search;
+  const search = !tasks && !calendar && !trash && !assistant && query.has("search");
+  const listing = tasks || calendar || trash || assistant || search;
   /* `?table=` is a table's page, `&tab=` the tab it shows. */
   const table = listing ? null : query.get("table");
   /* `?file=` is an attachment's own page, exclusive with the rest. */
   const file = listing || table ? null : query.get("file");
   const note = listing || table || file ? null : query.get("note");
   const board = listing || table || file || note ? null : query.get("board");
-  return { tasks, calendar, graph, trash, assistant, search, table, file, note, board };
+  return { tasks, calendar, trash, assistant, search, table, file, note, board };
 }
 
 /**
@@ -574,7 +571,7 @@ export function App() {
   const snapshot = query.get("snapshot") === "1";
   const ai = useAi();
   const shown = pagesOf(query, ai.assistant);
-  const { tasks, calendar, graph, trash, assistant, search, table, file, note, board } = shown;
+  const { tasks, calendar, trash, assistant, search, table, file, note, board } = shown;
 
   /* The document tabs. The first set is the address this page loaded on; the tab in front is the
      one the history entry names while the window still has it. */
@@ -689,7 +686,6 @@ export function App() {
     [visit],
   );
   useReminders(list, openReminder, snapshot);
-  const openGraph = useCallback(() => visit({ ...pageQuery("board", null), graph: "1" }), [visit]);
   const openTrash = useCallback(() => visit({ ...pageQuery("board", null), trash: "1" }), [visit]);
   /* The Search page (#677), with the words the field's last row carried. Empty is a page waiting for
      a query; it is still the one Search tab. */
@@ -890,8 +886,6 @@ export function App() {
           openTasks={openTasks}
           calendarOpen={calendar}
           openCalendar={openCalendar}
-          graphOpen={graph}
-          openGraph={openGraph}
           trashOpen={trash}
           openTrash={openTrash}
           assistantOpen={assistant}
@@ -1175,14 +1169,13 @@ function TabPage(props: TabPageProps) {
 
 /**
  * Which page the address draws, as a sequence of early returns: a listing page first — Tasks, the
- * Calendar, the Graph, the Trash, the Assistant, Search — then a file, by the order `App`
+ * Calendar, the Trash, the Assistant, Search — then a file, by the order `App`
  * has always read it. One `if` a page keeps the branch shallow enough to read, where the nested
  * ternary it replaced grew one level per page.
  */
 function PageInFront({ shown, query, setQuery, goSet, list, open, openTasks, openTrash, goHome }: TabPageProps): ReactNode {
   if (shown.tasks) return <TasksApp query={query} setQuery={setQuery} list={list} open={open} openTasks={openTasks} />;
   if (shown.calendar) return <CalendarApp query={query} setQuery={setQuery} list={list} open={open} openTasks={openTasks} />;
-  if (shown.graph) return <GraphApp query={query} setQuery={setQuery} list={list} open={open} />;
   if (shown.trash) return <TrashApp query={query} setQuery={setQuery} list={list} open={open} />;
   if (shown.assistant) return <AssistantApp query={query} setQuery={setQuery} list={list} open={open} />;
   if (shown.search) return <SearchApp query={query} setQuery={setQuery} list={list} open={open} />;
@@ -1470,10 +1463,8 @@ function SearchApp({ query, setQuery, list, open }: ListingProps) {
 }
 
 /**
- * The controls of a page that hands them over (#668): Tasks, the Calendar, the Graph and the
- * Trash. The page calls it with its parts; `place` says where they are drawn (#1150, decision
- * 3.5) — the page header on Tasks and the Calendar, the Graph's one floating button, the head of
- * the Trash's column. A snapshot draws none.
+ * The controls of a page that hands them over (#668): Tasks, the Calendar and the Trash. The page calls it with its parts; `place` says where they are drawn (#1150, decision
+ * 3.5) — the page header on Tasks and the Calendar, the head of the Trash's column. A snapshot draws none.
  */
 function usePageHeader(snapshot: boolean, title: string, onBoards: () => void, place: PagePlace): PageHeader {
   return useCallback(
@@ -1491,7 +1482,7 @@ interface PageProps {
   open: OpenFile;
 }
 
-/** A page with nothing but its header and the cards every page carries: the Graph, the Trash. */
+/** A page with nothing but its header and the cards every page carries: the Trash. */
 function useHeaderPage(props: PageProps, title: string, place: PagePlace) {
   const snapshot = props.query.get("snapshot") === "1";
   const chrome = usePageChrome(props);
@@ -1724,24 +1715,6 @@ function HomeApp({
       {/* No controls of its own (#1150, decision 3.5): its header said *Home*, which the tab says,
           and held only *Lock: read only*, which find and run and the lock's chord have. */}
       <Home list={list} locked={locked} onStart={start} onOpenFile={open} />
-      {cards}
-    </div>
-  );
-}
-
-/**
- * The Graph page: the vault as dots and lines, coloured, filtered and grouped by any field —
- * `?graph=1` (#459). A page without a canvas of the board's kind, for the Tasks page's reason:
- * `useEditor` is not mounted, so the wheel, `F`, `+` and `-` are the graph's. Its code is a chunk of
- * its own (`ui/chunks.tsx`), and so is its worker, made only while it is open. A file is opened by
- * following its id (`follow`), as a reference is, so Back comes back here with the graph as it was.
- */
-function GraphApp(props: PageProps) {
-  const { snapshot, theme, header, cards } = useHeaderPage(props, "Graph", "menu");
-  const onOpen = useCallback((id: string) => followRef(hrefFor(id)), []);
-  return (
-    <div className="dag-app dag-app--graph" data-snapshot={snapshot ? "1" : undefined}>
-      <GraphPage header={header} theme={theme} onOpen={onOpen} />
       {cards}
     </div>
   );

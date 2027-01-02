@@ -30,7 +30,17 @@ export const LAST = "dag:vault";
 export const GONE = "dag:vault-gone";
 
 /** The query keys that open something, so an address carrying one is not a bare `/`. */
-const OPENS = ["board", "note", "table", "file", "calendar", "graph", "ref", "tasks", "chat", "view", "snapshot"];
+const OPENS = ["board", "note", "table", "file", "calendar", "ref", "tasks", "chat", "view", "snapshot"];
+
+/**
+ * `?graph=1` opened the Graph page, which is gone (#1258): an address that names it names no page, which
+ * is Home. Changes `q` and says whether it did.
+ */
+export function dropGraph(q: URLSearchParams): boolean {
+  if (!q.has("graph")) return false;
+  q.delete("graph");
+  return true;
+}
 
 let pinned: string | null = null;
 
@@ -175,6 +185,7 @@ export function settleVault(open: readonly string[] | null, fallback: string | n
   }
   /* A link made before a quiz's file was a note (#1211), made the note's before anything reads it. */
   quizAddressAsNote(q);
+  dropGraph(q);
   let id = q.get(PARAM) ?? "";
   if (!id && location.pathname === "/" && !OPENS.some((k) => q.has(k))) id = readLast();
   if (id && open && !open.includes(id)) id = "";

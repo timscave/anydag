@@ -38,7 +38,7 @@ A new setting that never leaves the computer says so in its row's hint, in eight
 
 | Group | Tab | Holds |
 |---|---|---|
-| App | Appearance | the theme, the **accent** (#1207), the **text size** and the **density** (#1208) — the person's, in every vault (#191, #325) — and which of the sidebar's four places are shown (#674) |
+| App | Appearance | the theme, the **accent** (#1207), the **text size** and the **density** (#1208) — the person's, in every vault (#191, #325) — and which of the sidebar's places are shown (#674) |
 | | AI | the AI features switches — a master switch and one per feature (#296, *Turning AI off* below) — then one searchable model picker and one effort scale, shared by the prompt cards, Rewrite, and what a new Assistant chat starts on — the person's, in every vault (#191) |
 | | Providers | every provider in its own row, with its logo, a status pill (Ready, Needs a key, Not signed in, Not installed, Needs an address…) and what it takes to set it up: in the desktop app a key field, and for OpenAI-compatible its address and model too; in a browser, the variable the server reads. *Save and test* stores, waits for the server, then makes one short call. *Check again* asks afresh. The tab carries a dot when a provider in use cannot answer |
 | | Calendar | the time zone times are shown and written in, where a week starts, and which kinds the calendar shows — the Calendar page's own switches, through one hook |
@@ -93,7 +93,7 @@ names in both, so one choice is right in either. It is in the person's half of `
 
 - **It is laid over the theme, in one place.** `withAccent` (`src/theme/accent.ts`) answers the theme
   with `color.accent` and `color.accentSoft` replaced, and `useTheme` hands that out, so the stylesheet
-  (`applyTheme`) and what is drawn from numbers (the Graph's `lookOf`) both get it. The hook reads the
+  (`applyTheme`) and what is drawn from numbers both get it. The hook reads the
   preference through `usePref`, so choosing one repaints every page that is up. A page that wants the
   drawn theme takes it from `useTheme`, never from `THEMES` by name.
 - **A theme with no `accents` has no row**: the two Neutrals, whose accent is ink by design. The choice
@@ -144,7 +144,7 @@ finger's in both. `e2e/density.spec.ts`, `e2e/touch-targets.spec.ts` in both den
 `sidebar-compact-*` in `surfaces.spec.ts` hold it. Refused: a third density, and one per vault.
 
 **Which places the sidebar shows is the person's, in every vault (#674).** `dag:sidebar-places` is a
-comma list of the four places that are away — Home, Tasks, Calendar, Graph — stored as what
+comma list of the places that are away — of Home, Tasks and Calendar — stored as what
 is away so a place added later is drawn by default. The column's own `⋯` writes it, and Appearance's
 *Places in the sidebar* draws one switch per place (`data-dag-setting-place`) to bring one back; both
 read it through `usePref`, so the two cannot disagree. A place put away still opens from find and

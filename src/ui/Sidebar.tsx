@@ -499,8 +499,6 @@ export function Sidebar({
   onTaskPlace,
   calendarOpen = false,
   onCalendar,
-  graphOpen = false,
-  onGraph,
   assistantOpen = false,
   searchOpen = false,
   trashOpen = false,
@@ -578,9 +576,6 @@ export function Sidebar({
   /** Whether the Calendar page is what is open, and the way there. */
   calendarOpen?: boolean;
   onCalendar?(): void;
-  /** And the Graph page. */
-  graphOpen?: boolean;
-  onGraph?(): void;
   /** Whether the Assistant page is what is open, so Home is not marked current under it. The
       Assistant has no row here (#669, decision 2.4): it is a tool beside the page, opened from the
       window row's *Assistant*, and its full page from a control inside that panel. */
@@ -1441,7 +1436,7 @@ export function Sidebar({
     },
   };
 
-  /* The four places, the ones still drawn, and the one in front: what the Places section is. A
+  /* The places, the ones still drawn, and the one in front: what the Places section is. A
      place with no page to open — a page that is not there — is not drawn, so the list can never
      offer a row that does nothing. */
   const [away, setAway] = useAwayPlaces();
@@ -1457,20 +1452,10 @@ export function Sidebar({
     home: onHome,
     tasks: onTasks,
     calendar: onCalendar,
-    graph: onGraph,
   } satisfies Record<PlaceId, (() => void) | undefined>;
   const places = PLACES.filter((p) => !away.has(p.id) && (p.id === "home" || placeOpen[p.id]));
   const homeOpen =
-    !board &&
-    !note &&
-    !table &&
-    !file &&
-    !tasksOpen &&
-    !calendarOpen &&
-    !graphOpen &&
-    !trashOpen &&
-    !assistantOpen &&
-    !searchOpen;
+    !board && !note && !table && !file && !tasksOpen && !calendarOpen && !trashOpen && !assistantOpen && !searchOpen;
   /* The place row is current; the Tasks row is too only while its places are not drawn. */
   const taskPlaceDrawn =
     TASK_PLACES_SHOWN.some((p) => p.id === taskPlace) ||
@@ -1479,7 +1464,6 @@ export function Sidebar({
     home: homeOpen,
     tasks: tasksOpen && (!tasksUnfolded || !taskPlaceDrawn),
     calendar: calendarOpen,
-    graph: graphOpen,
   };
   /* A place put away takes its row with it; the focus goes to the place after it, or back to the
      one before, so a keyboard press does not land on `<body>` — and on Settings when none is left. */
@@ -1549,9 +1533,8 @@ export function Sidebar({
       {/* What is above the files, and the line under it that gives the tree more of the column (#1209).
           Directly above the heading and never between it and the list, which are one drop target. */}
       <SidebarSplit divided={!sheet && !folded.has("files") && places.length + favs.length > 0} files={listRef}>
-        {/* Places: the four named views over the whole vault, in the order the app opens them —
-            Home, Tasks, Calendar, Graph (decisions 2.0 and 2.1 of the design refresh). A
-            row is a place, so it is a `dag-sidebar__act` rather than a file's `dag-sidebar__row`; its
+        {/* Places: the three named views over the whole vault, in the order the app opens them —
+            Home, Tasks, Calendar (decisions 2.0 and 2.1 of the design refresh). A row is a place, so it is a `dag-sidebar__act` rather than a file's `dag-sidebar__row`; its
             own menu puts it away, and Settings brings it back. They are what the column begins with, under
             no heading (#1206): the group is named for a screen reader alone. */}
         {places.length ? (

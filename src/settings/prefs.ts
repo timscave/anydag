@@ -82,7 +82,7 @@ export const SIDEBAR_WIDTH = "dag:sidebar-w";
  */
 export const FAVOURITES = "dag:favourites";
 /**
- * Which of the sidebar's four places are put away — a comma list of what is away, so a place added
+ * Which of the sidebar's places are put away — a comma list of what is away, so a place added
  * later is shown by default (#674). **The person's, in every vault, and in `PREF_KEYS`**: the
  * places are the app's rather than a folder's, so putting Tasks away on the laptop puts it away on
  * the phone too. `src/ui/places.ts` owns the list and the reading; a snapshot reads none of it.
